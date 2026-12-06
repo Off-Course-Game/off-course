@@ -1,14 +1,8 @@
 
-export function createMovementSystem({ scene, player, walkSpeed }) {
-
-    const keys = scene.input.keyboard.addKeys({
-        up: "UP",
-        down: "DOWN",
-        left: "LEFT",
-        right: "RIGHT"
-    }, false);
-
+export function createMovementSystem({ player, inputSystem, walkSpeed, runSpeed = walkSpeed, allowRunning = false
+}) {
     let active = false;
+
     let lastDirection = "S";
     const DIRECTION_CHANGE_DELAY = 100;
 
@@ -52,53 +46,82 @@ export function createMovementSystem({ scene, player, walkSpeed }) {
 
     function start() {
         active = true;
-        player.play(`player-idle-${lastDirection}`, true);
+
+        player.anims.resume();
+
+        player.play(`player-idle-${lastDirection}`, false);
     }
 
     function pause() {
         active = false;
+
         player.setVelocity(0, 0);
+
+        player.anims.pause();
+
+        pendingDirection = null;
+        pendingDirectionTime = 0;
+    }
+
+    function resume() {
+        active = true;
+
+        player.anims.resume();
     }
 
     function update(deltaMs) {
-        if (!active) {
-            return;
-        }
+        if (!active) return;
 
-        let x = Number(keys.right.isDown) -
-            Number(keys.left.isDown);
+        let { x, y } = inputSystem.getMovementInput();
 
-        let y = Number(keys.down.isDown) -
-            Number(keys.up.isDown);
+        const running =
+            allowRunning && inputSystem.isRunPressed();
 
         const length = Math.hypot(x, y);
 
         if (length > 0) {
-
             updateDirection(getDirection(x, y), deltaMs);
 
             x /= length;
             y /= length;
 
-            player.play(`player-walk-${lastDirection}`, true);
+            const action = running ? "run" : "walk";
 
+            player.play(
+                `player-${action}-${lastDirection}`,
+                true
+            );
         } else {
-
             pendingDirection = null;
             pendingDirectionTime = 0;
 
-            player.play(`player-idle-${lastDirection}`, true);
+            player.play(
+                `player-idle-${lastDirection}`,
+                true
+            );
         }
 
-        player.setVelocity(
-            x * walkSpeed,
-            y * walkSpeed
-        );
+        const speed = running ? runSpeed : walkSpeed;
+
+        player.setVelocity(x * speed, y * speed);
+    }
+
+    function reset() {
+        pause();
+
+        lastDirection = "S";
+    }
+
+    function destroy() {
+        pause();
     }
 
     return {
         start,
         pause,
-        update
+        resume,
+        reset,
+        update,
+        destroy
     };
 }

@@ -13,14 +13,16 @@ const DIRECTION_OFFSETS = {
     SE: { x: 18,  y: -3 }
 };
 
-export function createPlayer(scene, x, y) {
-
+export function createPlayer(scene, x, y, scale = 1) {
     const player = scene.physics.add.sprite(
         x,
         y,
         "player-idle",
         "idle_S_00"
     );
+
+    player.setScale(scale);
+
 
     player.body.setSize(BODY_WIDTH, BODY_HEIGHT, false);
 
@@ -52,7 +54,7 @@ export function createPlayer(scene, x, y) {
     player.on("animationupdate", alignPlayer);
 
     alignPlayer();
-    
+
     player.setCollideWorldBounds(true);
 
     return player;
