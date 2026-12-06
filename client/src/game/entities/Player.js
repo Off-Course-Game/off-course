@@ -52,6 +52,8 @@ export function createPlayer(scene, x, y) {
     player.on("animationupdate", alignPlayer);
 
     alignPlayer();
+    
+    player.setCollideWorldBounds(true);
 
     return player;
 }
