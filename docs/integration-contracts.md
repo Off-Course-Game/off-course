@@ -1,0 +1,588 @@
+# OFF COURSE — Shared Game & API Integration Contracts
+
+גרסה 1.0 | 3 בדצמבר 2026 | משימה A02
+
+סטטוס: החלטות שלבים 1–13 אושרו בשיחת התכנון; אישור פרטני של חמש המפתחות, אימות מול הקוד ו־Code Review עדיין נדרשים לפני סימון Approved ומיזוג ל־dev.
+
+## 1. מטרת המסמך ומעמדו
+
+מסמך זה הוא חוזה הממשקים המשותפים של גרסת הבסיס (MVP): הוא מאפשר לפתח את חמשת שלבי המשחק, ממשק המשתמש והשרת במקביל, תוך שמירה על תאימות. הוא מאגד את ההחלטות שאושרו ב־13 סבבי התכנון, ללא קיבוע פרטי משחקיות שלא נקבעו. שמות פונקציות ושדות שהוסכמו הם החוזה המיועד; דוגמאות הקוד אינן קוד מאומת מהמאגר ואינן מימוש מלא.
+
+מקורות: Off Course Game Design v4.0 (סעיפים 5–9, 11–12); Off Course Technical Specification v4.0 (סעיפים 2–16); Off Course GitHub Workflow Guide; Off-Course-GitHub-Task-Center-HE (45 משימות); החלטות A02 בשיחה. האפיון קובע משחקיות ועלילה, המפרט קובע ארכיטקטורה וטכנולוגיות, מסמך זה קובע חוזים מדויקים, מרכז המשימות קובע תכולה ותלויות, נוהל GitHub קובע תהליך עבודה והקוד קובע את מצב המימוש בפועל. אין להכריע עצמאית בסתירה; יש לתעד, לתאם ולאשר שינוי. A01–E09 הם מזהי משימה פנימיים, לא מספרי GitHub ולא שיוך קשיח למפתחת. חלוקת עבודה לפי משימות בפועל.
+
+תחום: משחק יחיד בדפדפן מחשב, 2.5D, חמישה שלבים ליניאריים; JavaScript, React, Phaser, Tiled, Vite, React Router, Node.js, Express, MongoDB/Mongoose, JWT, bcrypt ו־AWS. אין שינוי Stack, תמיכה במובייל, Replay של שלבים קודמים, מערכת חיים/מטבעות/ציוד גלובלית, מערכת Anti-Cheat מלאה או הרחבות עלילה שלא אושרו. Assets בהתאם לרישוי ולמוסכמות E01.
+
+## 2. ארכיטקטורה וחלוקת אחריות (שלב 1)
+
+| שכבה | אחריות | גבול אחריות |
+|---|---|---|
+| React | מסכים, ניווט, פרופיל, Context/Hooks, HUD, הוראות ותפריטים, תוצאות, שירותי HTTP | אינו מחשב חוקי משחק ואינו שומר ישירות במסד |
+| Phaser | סצנות, מפות, מצלמה, קלט, תנועה, פיזיקה, אויבים, אנימציות, מכניקות, מדדים ותוצאה בזמן אמת | אינו פונה לשרת או למסד הנתונים |
+| Express | הזדהות והרשאות, ולידציה, ניהול התקדמות, שמירה וטיפול בשגיאות | אינו מריץ את המשחק בזמן אמת |
+| MongoDB | חשבון, הדרכה, התקדמות, תוצאות מוצלחות ומצב ספינה שמור | אינו שומר מצב ניסיון חלקי |
+
+React → Commands → Phaser; Phaser → Event Bus → React; React Services → REST/JSON → Express → Mongoose → MongoDB. התשובה חוזרת ל־React, ולא ישירות לסצנה. השרת הוא מקור האמת להתקדמות; Phaser הוא מקור האמת למכניקות ולמדדים במהלך ניסיון. React רשאי לעצב ולהמיר יחידות לתצוגה אך לא לחשב נזק, ניצחון או כשירות. מסך הצלחה סופי מוצג רק לאחר אישור שמירה מהשרת. כישלון או יציאה אינם שומרים ניסיון חלקי.
+
+## 3. מעטפת המשחק (שלב 2)
+
+רכיב React משותף אחד לכל השלבים (שם מוצע GameScreen) יכיל את GameHost, ה־HUD התחתון ורכיבי הוראות ותפריטים משותפים. GameHost מנהל מופע Phaser יחיד; BootScene ו־PreloadScene משמשות תשתית טעינה לפי המפרט, ואינן שלבי משחק. כל אחד מחמשת השלבים הוא סצנת Phaser עצמאית, לא מסך React נפרד. מיפוי מרכזי בוחר סצנה לפי levelId. אין להריץ יותר ממופע מנוע אחד; יצירה בכניסה למסך, השמדה ביציאה, וניסיון חוזר באמצעות ניקוי והפעלה מחדש של הסצנה באותו מופע.
+
+| רכיב / מסך | אחריות / משימה |
+|---|---|
+| Welcome, App Layout, routes | E02: פתיחה, ניווט, שלד ונתיבים |
+| Register, Login, Auth | D04: טפסים, ולידציה, מצב הזדהות |
+| Tutorial, Info, Status | E03: הסבר ראשון, מידע חוזר, דמות, שלבים וסטטוס |
+| GameScreen | E02/E06: שילוב רכיבים, נתוני פתיחה, ניווט ושמירה |
+| GameHost | A03: אירוח Phaser, טעינה ומחזור חיים, Sandbox |
+| HUD | B03: מדדים, יעד וכפתורי שליטה |
+| PauseMenu, SettingsMenu, ExitConfirmation | B04: השהיה, הגדרות MVP ואישור יציאה |
+| LevelInstructions, SuccessScreen, FailureScreen, VictoryScreen | E04: הוראות ותוצאות משותפות |
+| סצנות | A05–A07, B05–B07, C05–C07, D05–D07, E05/E07 |
+
+הוראות ראשוניות מוצגות בביקור הראשון ונגישות שוב מכפתור מידע. הוראות קצרות לפני כל ניסיון. Status מציג דמות/אווטאר קבוע, מסלול, שלבים שהושלמו/פתוחים/נעולים, מידע, הגדרות והתנתקות. מסכי ההצלחה והכישלון יכולים להיות מוצגים מעל המשחק או במסך תוצאה נפרד לפי ה־Layout המוסכם, בלי לייצר מימוש לכל שלב. שמות רכיבים ומיקום קבצים להמחשה בלבד, עד בדיקת המאגר.
+
+## 4. חוזה הפעלת שלב (שלב 3)
+
+| levelId (Number שלם) | Scene | שם המשימה |
+|---|---|---|
+| 1 | TownScene | The Burning Trail — המרדף |
+| 2 | ShipRepairScene | Ready to Sail — הכנת הספינה |
+| 3 | SeaScene | Into the Unknown — ההפלגה |
+| 4 | FortressScene | Behind Enemy Lines — המבצר |
+| 5 | CaveScene | More Than Gold — האוצר הנסתר |
+
+מבנה LevelStartData: שני שדות חובה, levelId ו־initialData (Object שאינו null או מערך). בשלבים 1, 2, 4, 5 הוא אובייקט ריק ב־MVP. שלב 3 חייב לקבל shipState מההתקדמות שאושרה בשרת.
+
+```javascript
+{ levelId: 1, initialData: {} }
+{ levelId: 3, initialData: { shipState: { shipIntegrity: 85 } } }
+```
+
+שומרים עותק מקורי בלתי משתנה של initialData לכל כניסה; כל ניסיון מאתחל עותק עבודה חדש. Level Configuration (מהירויות, מפות, ספים וכו') נפרד מנתוני הפתיחה; Game State משתנה בתוך Phaser בלבד. GameHost אינו מוסמך לפתוח שלב: E06 בודק את ההתקדמות ומעביר רק את השלב הנוכחי אם gameCompleted=false. שרת אוכף זאת גם בשמירה. מזהה לא תקין, שלב נעול, מצב ספינה חסר או ערך שגוי מונעים טעינה. בכשל קריאת התקדמות: הצגת שגיאה וניסיון טעינה חוזר; אין המצאת ערך או מעבר ל־100%. Mock מותר רק בסביבת פיתוח/בדיקות מופרדת.
+
+## 5. מחזור החיים ו־Game Controller (שלבים 4, 11)
+
+מצבי המשחק המוסכמים: LOADING (הכנת משאבים), READY (מוכן, ממתין לאישור), RUNNING (פעיל), PAUSED (מושהה), COMPLETED (הצלחה במשחק, לא בהכרח שמורה), FAILED (כישלון), DESTROYED (משאבים שוחררו). לפני יצירת מופע ניתן להתייחס למצב כ־DESTROYED ללא מזהה ניסיון פעיל.
+
+| פעולה | מצב מותר / תוצאה |
+|---|---|
+| loadLevel(levelStartData) | ללא מופע / DESTROYED → LOADING → READY |
+| startLevel() | READY → RUNNING |
+| pauseLevel() | RUNNING → PAUSED |
+| resumeLevel() | PAUSED → RUNNING |
+| restartLevel() | RUNNING / PAUSED / FAILED → LOADING → READY; ניסיון חדש באותו מנוע |
+| destroyLevel() | כל מצב פעיל → DESTROYED לאחר ניקוי |
+| getState() | קריאה בלבד; עותק של state, levelId, attemptId |
+| זיהוי הצלחה / כישלון | RUNNING → COMPLETED / FAILED, תוצאה אחת בלבד |
+| כשל טעינה | LOADING → LEVEL_LOAD_FAILED → ניקוי → DESTROYED |
+
+כל שש פעולות השינוי מחזירות Promise<CommandResult>. הממשק אסינכרוני גם כשהפעולה עצמה מיידית. פעולה לא מותרת/כפולה נדחית ללא שינוי מצב; פעולות מתחרות מסודרות כך שלא ייווצר מופע נוסף. getState הוא ממשק קריאה בלבד, ללא הפניות לאובייקטים פנימיים. צורת ערכי החזרה שאושרה:
+
+```javascript
+{ ok: true, state: "PAUSED", levelId: 2, attemptId: "attempt-002" }
+{ ok: false, code: "INVALID_STATE", state: "LOADING" }
+```
+
+מזהה ניסיון חדש נוצר בתשתית לפני טעינת הסצנה, ייחודי בין ניסיונות וידוע לשכבת React לפני אירועים ראשונים; אופן יצירתו אינו מחייב פורמט מסוים. פעולות לא חוקיות או מתחרות לא יגרמו למעברי מצב כפולים. במקרה כשל טעינה נשלח LEVEL_LOAD_FAILED, מבוצע ניקוי, ו־LEVEL_DESTROYED נשלח רק כשניקוי המופע הושלם; אם הניקוי נכשל, לא מייצרים מופע חדש עד טיפול בטוח. פרטי קודי כשל טכניים נוספים והחזרה בכשל ניקוי דורשים תיאום A03/E06 (ראו סעיף 15).
+
+טעינה אינה התחלה: גם אם הסצנה וה־HUD מוכנים, לא מפעילים תנועה, תקלות, אויבים, שעונים או מכניקות עד startLevel. סדר: רישום מאזינים → הקצאת attemptId → טעינה → מדדים ומטרה ראשוניים → LEVEL_READY → אישור השחקנית → RUNNING ו־LEVEL_STARTED. Retry חוזר ל־READY עם הוראות לפני התחלה. אין restart לאחר COMPLETED; יש לטפל בשמירה או ביציאה. מעבר לשלב הבא לאחר שמירה יתבצע דרך טעינת מעטפת השלב הבא וניקוי הקודם, בלי שני מנועים פעילים.
+
+Pause: עצירת תנועת שחקנית/ספינה, אויבים, אנימציות, פיזיקה, קליעים, שעונים, הצפה, תקלות, זיהוי ואתגרי תזמון. React ותפריטי השהיה/המשך נשארים פעילים. Resume מחזיר לאותו מצב וזמן. קלט משחק לא מתקבל כשהשלב לא RUNNING. Restart מבטל משאבים של הניסיון הישן, מאפס HUD ומצב משחק, ומפעיל מחדש את הסצנה מאותם נתוני פתיחה. Exit בזמן משחק דורש אישור ואזהרה שאין שמירה חלקית; לאחר אישור משמיד את המופע וחוזר לסטטוס. תפריטים לא מפעילים לוגיקה בזמן אמת. כל מערכת משחררת משאבים שהיא יצרה (מאזינים, שעונים, callbacks, colliders, אנימציות ואובייקטים זמניים); A03 מנהל את סדר הניקוי. אין להסיר מאזינים של רכיבים אחרים.
+
+## 6. Event Bus (שלב 5)
+
+התקשורת מ־React למנוע היא באמצעות פעולות ה־Controller, ומהמנוע ל־React באמצעות Event Bus משותף אחד המבוסס Phaser.Events.EventEmitter, ללא ספרייה נוספת. אין Event Bus פר סצנה. קבועי שמות האירועים בקובץ מרכזי (שם מוצע gameEvents.js), ומופע משותף נפרד מהסצנות (שם מוצע eventBus.js). כל אירוע כולל מעטפת אחידה, עם data כאובייקט גם אם ריק; אין אובייקטי Phaser או callbacks במעטפת.
+
+```javascript
+import Phaser from "phaser";
+export const eventBus = new Phaser.Events.EventEmitter();
+// Example envelope
+{ levelId: 2, attemptId: "attempt-002", data: {} }
+```
+
+| אירוע (קבוע מדויק) | data — שדות וסוגים | מועד / מקבל |
+|---|---|---|
+| LEVEL_READY | status: "READY" | אחרי טעינה ואתחול, React מציג אפשרות התחלה |
+| LEVEL_LOAD_FAILED | code: String, message: String | כשל טעינה, React מציג שגיאה טכנית |
+| LEVEL_DESTROYED | {} | לאחר ניקוי מופע, שכבת אינטגרציה |
+| LEVEL_STARTED | status: "RUNNING" | התחלת פעילות, React/HUD |
+| METRIC_CHANGED | metricId: String, value: Number/String/Boolean לפי ההגדרה | שינוי מדד, HUD |
+| OBJECTIVE_CHANGED | text: String | שינוי יעד, HUD |
+| INTERACTION_AVAILABLE | interactionId: String, available: Boolean, prompt: String או null | זמינות/הסרה; B02 ותצוגה |
+| FAULT_CREATED | faultId: String, faultType: String, message: String | תקלה חדשה, HUD |
+| FAULT_RESOLVED | faultId: String | פתרון תקלה, HUD |
+| SHIP_READY | ready: Boolean | שינוי כשירות, HUD shipReady |
+| TIMER_UPDATED | timerId: String, remainingMs: Number | עדכון שעון מוצג, HUD |
+| LEVEL_COMPLETED | result: LevelResult | הצלחה חד־פעמית, React מתחיל שמירה |
+| LEVEL_FAILED | reason: String (קוד מוסכם) | כישלון חד־פעמי, React מציג תוצאה |
+| GAME_PAUSED | {} | לאחר שההשהיה בוצעה בפועל |
+| GAME_RESUMED | {} | לאחר שהחידוש בוצע בפועל |
+
+15 אירועים: 12 מהמפרט (§7) ועוד LEVEL_READY, LEVEL_LOAD_FAILED, LEVEL_DESTROYED שאושרו ב־A02. השולח הוא Phaser/תשתית המשחק; המקבל הוא שכבת האינטגרציה של React, המנתבת לתצוגה המתאימה. SHIP_READY מעדכן shipReady ישירות; זהו החריג המפורש שאושר בשלב 11 לכלל METRIC_CHANGED, ללא דיווח כפול. ready=false מעדכן מוכנות שאבדה. isReadyToSail הוא משתנה פנימי, ולא שם השדה ב־HUD. INTERACTION_AVAILABLE עם available=false ו־prompt=null מסיר הודעה עבור אותו מזהה. תקלה מוסרת לפי faultId בלבד. faultType לדוגמה HOLE; רשימת סוגים נוספת לפי B05. מטרות, הודעות וקודי כשל אינם תחליף לחוקי משחק.
+
+```javascript
+eventBus.emit(GAME_EVENTS.METRIC_CHANGED, {
+  levelId: 1, attemptId: currentAttemptId,
+  data: { metricId: "stones", value: 6 }
+});
+// Other data examples (same envelope):
+// OBJECTIVE_CHANGED: { text: "Secure the cargo" }
+// INTERACTION_AVAILABLE: { interactionId: "water-pump",
+//   available: true, prompt: "Press E to use the pump" }
+// FAULT_CREATED: { faultId: "hole-001", faultType: "HOLE",
+//   message: "A new hole has appeared" }
+// FAULT_RESOLVED: { faultId: "hole-001" }
+// SHIP_READY: { ready: false }
+// TIMER_UPDATED: { timerId: "levelTimer", remainingMs: 45000 }
+```
+
+```javascript
+useEffect(() => {
+  const handler = (event) => {
+    if (event.levelId !== levelId || event.attemptId !== attemptId) return;
+    const { metricId, value } = event.data;
+    // Validate metricId and value against the active configuration.
+    setMetrics(previous => ({ ...previous, [metricId]: value }));
+  };
+  eventBus.on(GAME_EVENTS.METRIC_CHANGED, handler);
+  return () => eventBus.off(GAME_EVENTS.METRIC_CHANGED, handler);
+}, [levelId, attemptId]);
+```
+
+דוגמת האזנה זו להמחשה בלבד: חובה לממש ולידציה ואיפוס בפועל ולוודא שההרשמה והמזהה הפעיל מוכנים לפני טעינה, ולא להסתמך על תזמון useEffect בלבד. מאזינים לכל אירוע יוסרו באופן ממוקד בעת החלפת ניסיון/Unmount. יש להתעלם מאירועי ניסיון ישן, גם אם levelId זהה; אירוע DESTROYED של המופע היוצא צריך להיקלט בשכבת הניקוי לפני ביטול ההאזנה אליו. אין להשתמש ב־removeAllListeners מתוך סצנה. Event Bus אינו שומר היסטוריה או ערך אחרון ואינו פונה לשרת. נתוני פתיחה/ערכי מדדים יפורסמו בכל ניסיון; עדכונים אינם בכל פריים.
+
+## 7. HUD, הוראות ומדדים (שלב 6)
+
+HUD תחתון אחד (B03), עם יעד משימה, מדדים/התראות וכפתורי Info, Pause, Settings, Exit. Configuration-Driven: כל שלב מגדיר מדדים; מיפוי מרכזי מפנה להגדרות לפי levelId, במקום HUD נפרד לכל שלב. לא משנים רכיב משותף להוספת מדד מסוג קיים. מבנה פונקציונלי בלבד, העיצוב מתואם עם E01/E02. הוראות מידע אינן מכניקת משחק; יש לתאם B02/B03/B04/E04 כך שההודעה תוצג פעם אחת בלבד והמשחק לא ימשיך מאחורי תפריט שהוגדר כהשהיה.
+
+| שדה הגדרת מדד | טיפוס / חובה |
+|---|---|
+| metricId | String ייחודי בשלב; חובה |
+| label | String לתצוגה; חובה |
+| type | counter / progress / text / status / timer / compass; חובה |
+| min, max | Number סופי; נדרש עבור progress, max>min |
+| unit | String אופציונלי |
+| icon | String אופציונלי, מזהה אייקון מוסכם |
+| order | Number אופציונלי, סדר תצוגה |
+
+| type | ערך | כללי תצוגה |
+|---|---|---|
+| counter | Number סופי | מונה, למשל 6; מלאי וניקוד שלמים לא שליליים |
+| progress | Number סופי בטווח שהוגדר | פס התקדמות; React מחשב יחס לתצוגה בלבד |
+| text | String | מצב מילולי, למשל Reloading |
+| status | Boolean | מצב כן/לא עם תווית או חיווי נגיש |
+| timer | Number לא שלילי | מילישניות; TIMER_UPDATED.timerId תואם metricId |
+| compass | Number סופי, 0≤value<360 | 0 צפון, 90 מזרח, כיוון השעון |
+
+```javascript
+{ metricId: "shipIntegrity", label: "Ship Integrity",
+  type: "progress", min: 0, max: 100, unit: "%" }
+// METRIC_CHANGED.data: { metricId: "shipIntegrity", value: 85 }
+```
+
+| שלב | מזהי מדדים מוסכמים וסוגים |
+|---|---|
+| 1 | stones: counter; score: counter; chaseDistance: progress (טווח לפי סף המרדף) |
+| 2 | shipIntegrity: progress 0–100%; waterLevel: progress 0–100%; shipReady: status; planks: counter; hasHammer: status; repairProgress: progress 0–100% |
+| 3 | shipIntegrity: progress 0–100%; compassHeading: compass; cannonStatus: text; חיווי התקדמות ליעד לפי C05, אם נדרש |
+| 4 | detectionStatus: text; mapCollected: status |
+| 5 | puzzlesSolved: counter; puzzleProgress: progress 0–100%; treasureReady: status |
+
+מדדים אלה הם בסיס מוסכם; ערכי סף, טווחי מרחק, תוויות, מצבי תותח/זיהוי ומספר חידות נקבעים במשימות השלבים. לדוגמה Hidden/Exposed, Ready/Reloading הם דוגמאות טקסט בלבד, לא מנגנון זיהוי חדש. אין להוסיף מד זיהוי הדרגתי שלא אושר. הגדרות HUD ומדדי זמן אמת נשמרים בנפרד. אותו מזהה וסוג לאותה משמעות בשלבים שונים. Phaser מחשב ערכים; React מציג וממיר מילישניות לדקות ושניות. אין לחייב שעון בכל שלב. התראות FAULT_CREATED/RESOLVED לפי מזהה, ומידע אינטראקציה לפי interactionId, בנפרד ממדדים רגילים.
+
+כל ניסיון: נקה ערכים/מטרה/התראות קודמות, טען הגדרות, קבל ערכי פתיחה. ערך שטרם התקבל יוצג כחסר, לא כ־0 מומצא; מדד לא מוכר או ערך מטיפוס/טווח שגוי יידחה תוך שמירת הערך התקין האחרון ואזהרה בפיתוח. עדכוני מדדים רציפים עד כ־10 לשנייה כברירת מחדל מומלצת, שעון רגיל ברזולוציית שנייה; שינוי קריטי ותוצאה סופית לא מעוכבים. Pause שומר את הערכים; Exit מנקה אותם ואת המאזינים. אין לשלוח מיקום או אנימציה ל־React בכל פריים.
+
+## 8. תוצאות משחק ושמירה (שלב 7)
+
+| שלב | תנאי הצלחה | כישלון / reason |
+|---|---|---|
+| 1 | ניקוד נדרש ואיסוף חלק מפה | PIRATES_ESCAPED — בריחה מעבר לסף |
+| 2 | הכנות/תיקונים/מטען נדרש והרמת עוגן | SHIP_FLOODED או SHIP_CRITICAL_DAMAGE |
+| 3 | אזור עגינה והטלת עוגן; קרב אופציונלי | SHIP_DESTROYED |
+| 4 | איסוף חלק מפה | PLAYER_DETECTED לפי כלל הזיהוי |
+| 5 | כל החידות הנדרשות ופתיחת תיבת אוצר | קודים ותנאים ייקבעו ב־E05/E07 |
+
+UNKNOWN הוא קוד/תצוגת ברירת מחדל לסיבה שאינה מוכרת; כשל טעינה או שמירה אינו LEVEL_FAILED. ערכי סף ותנאי כישלון נוספים לפי האפיון והמשימות, לא החלטה חדשה כאן. קודי כישלון מוגדרים מרכזית; React ממפה אותם להודעות, למשל “Your ship was destroyed!” ו־“Level failed. Please try again.”
+
+LEVEL_COMPLETED כולל data.result מסוג LevelResult: metrics (Object חובה, גם אם ריק ברמת האירוע), ומצב shipState חובה בשלב 2 בלבד. זהו עותק סופי, לא הפניה למצב הסצנה. שמות מדדים תואמים HUD. ברמת API כל מדד שהוגדר לשמירה הוא חובה (סעיף 11); React מחלץ רק שדות מותרים. אין דיווח הצלחה וכישלון גם יחד או יותר מתוצאה אחת לניסיון.
+
+```javascript
+// Full event example, stage 2
+{ levelId: 2, attemptId: "attempt-002", data: { result: {
+  metrics: { shipIntegrity: 85, waterLevel: 10, shipReady: true },
+  shipState: { shipIntegrity: 85 }
+} } }
+// Stage 1 result: { metrics: { score: 150, stones: 3 } }
+// Stage 3 result: { metrics: { shipIntegrity: 45 } }
+// Stage 4 result: { metrics: { mapCollected: true } }
+// Stage 5 result: { metrics: { puzzlesSolved: 4,
+//   puzzleProgress: 100, treasureReady: true } }
+// Failure event example
+{ levelId: 3, attemptId: "attempt-003", data: {
+  reason: "SHIP_DESTROYED"
+} }
+```
+
+React מנהל מצבי שמירה נפרדים: IDLE (טרם נדרשה), SAVING (בקשה פעילה), SAVED (התקבל אישור), SAVE_FAILED (כשל או תוצאה לא ודאית). בהצלחה Phaser עוצר פעילות, מסמן COMPLETED ושולח אירוע אחד. React שומר את התוצאה בזיכרון, שולח בקשה אחת פעילה, ומציג מצב שמירה. הצלחה סופית/פתיחת הבא רק אחרי אישור השרת. בכישלון Phaser עוצר ומסמן FAILED; React מציג Retry או Return to Menu ללא בקשת השלמה. Retry מאתחל את הניסיון המקורי. אין שמירה חלקית.
+
+מניעת כפילות בשלוש שכבות: Phaser חוסם תוצאה שנייה; React מסנן attemptId וחוסם בקשות מקבילות; השרת מאמת משתמשת ושלב ומעדכן באופן מותנה ואטומי. בכשל תקשורת/Timeout או LEVEL_ALREADY_COMPLETED (וכן GAME_ALREADY_COMPLETED כשמתאים), קרא תחילה GET /api/game/progress. אם השלב אכן הושלם, התוצאה השמורה גוברת על המקומית; אם השלב עדיין פתוח והחשבון זהה, אפשר לשגר שוב את אותו עותק תוצאה. אין לנסות מחדש אוטומטית נתונים לא תקינים או שגיאת הרשאה. אין צורך לשחק מחדש כל עוד התוצאה המקורית בזיכרון. אם התחלף החשבון או פגה ההזדהות, אין לשגר תוצאה של חשבון אחר; נקה נתונים וטפל בהזדהות. אין localStorage כתחליף לשמירה.
+
+בזמן SAVING מושבתים מעבר לשלב הבא, Retry ויציאה רגילה עד תשובה/Timeout. לאחר SAVE_FAILED, יציאה דורשת אזהרה שהשמירה לא אושרה והתוצאה עלולה לאבד. סגירת דפדפן/רענון אינם ניתנים למניעה מלאה; בכניסה הבאה השרת קובע את ההתקדמות. אין לשמור תוצאה של כישלון או נטישה. השלמת שלב 5 מחייבת אישור gameCompleted=true לפני מסך ניצחון, חשיפת המכתב האחרון וסיכום ההתקדמות; אין שלב 6 או Replay ב־MVP. מסך הצלחה רגיל מציג סיכום דינמי והמשך/סטטוס, מסך כישלון מציג סיבה ו־Retry/תפריט, מסך ניצחון מציג את האוצר, המכתב, סיכום וחזרה לתפריט.
+
+## 9. מודלים, DTOs והתקדמות (שלב 8)
+
+שני אוספים מרכזיים Users ו־GameProgress; קשר 1:1 לפי Users._id → GameProgress.userId. שם המשתמש ו־userId באוספיהם עם אינדקס ייחודי. מזהים פנימיים ObjectId, תאריכים Date; בתגובות JSON מזהים כמחרוזות ותאריכים ISO 8601 UTC. אין לחשוף passwordHash, סיסמה, או JWT בתוך JSON. שמות האוספים הלוגיים אינם הוראה לשנות שמות אוספים קיימים בפועל ללא תיאום.
+
+| Users | טיפוס | ברירת מחדל / כלל |
+|---|---|---|
+| _id | ObjectId | נוצר אוטומטית |
+| username | String | חובה, ייחודי, מנורמל לפי סעיף 11 |
+| passwordHash | String | חובה, bcrypt בשרת בלבד |
+| characterName | String | חובה, אינו חייב להיות ייחודי |
+| tutorialCompleted | Boolean | false; סימון הצגת/השלמת ההסבר הראשוני בנפרד מהשלבים |
+| createdAt | Date | זמן שרת ביצירה |
+| updatedAt | Date | זמן שרת בעדכון |
+
+| GameProgress | טיפוס | ברירת מחדל / כלל |
+|---|---|---|
+| _id | ObjectId | נוצר אוטומטית |
+| userId | ObjectId | חובה, קישור ייחודי לחשבון |
+| currentLevel | Number שלם | 1; טווח 1–5 |
+| completedLevels | Array<Number> | []; רצף עולה ללא כפילות |
+| shipState | Object או null | null לפני השלמת שלב 2 |
+| levelResults | Array<Object> | []; תוצאה אחת לכל שלב שהושלם |
+| gameCompleted | Boolean | false |
+| updatedAt | Date | זמן שרת |
+
+הרשמה יוצרת חשבון והתקדמות בתהליך אחד מתואם C02/D02. עדיפות ל־Transaction כאשר תצורת MongoDB תומכת בכך; אם לא, יש להגדיר מנגנון התאוששות בטוח שמונע חשבון חלקי ורשומות כפולות. לא להחזיר הצלחת הרשמה לפני ששניהם אותחלו. אינדקסים ייחודיים מחויבים גם אם יש בדיקה מוקדמת. מנגנון ההתאוששות המדויק טרם נקבע. שמירת tutorialCompleted ב־Users בלבד, ולא כהשלמת שלב.
+
+| השלמות | currentLevel | completedLevels | gameCompleted |
+|---|---|---|---|
+| 0 | 1 | [] | false |
+| 1 | 2 | [1] | false |
+| 2 | 3 | [1,2] | false |
+| 3 | 4 | [1,2,3] | false |
+| 4 | 5 | [1,2,3,4] | false |
+| 5 | 5 | [1,2,3,4,5] | true |
+
+השרת מאמת עקביות: אין דילוגים או כפילויות, currentLevel תואם למספר השלבים שהושלמו, gameCompleted=true רק לאחר כל החמישה. levelResults מקביל לשלבים שהושלמו; shipState תקין לאחר השלמת שלב 2 ונשאר המקור השמור. כל שינוי בעקבות השלמה בפעולה אטומית אחת; אין עדכון עצמאי של currentLevel בצד הלקוח. אין רשומת LevelResults נפרדת. לכל תוצאה שמורה levelId, completedAt (זמן שרת), metrics (רק שדות מותרים). attemptId והיסטוריית ניסיונות כושלים אינם נשמרים ב־MVP. durationMs אינו שדה חובה ואינו חלק מרשימת השמירה הנוכחית.
+
+```json
+{"id":"674d1234567890abcdef0001","username":"pirate123",
+ "characterName":"Captain Maya","tutorialCompleted":false}
+```
+
+זהו UserProfile הציבורי. GameProgressDTO ציבורי מכיל currentLevel, completedLevels, shipState, levelResults, gameCompleted, updatedAt בלבד (ללא _id ו־userId). דוגמה מלאה לאחר שלב 2:
+
+```json
+{
+  "currentLevel": 3,
+  "completedLevels": [1, 2],
+  "shipState": { "shipIntegrity": 85 },
+  "levelResults": [
+    { "levelId": 1, "completedAt": "2026-12-03T10:30:00Z",
+      "metrics": { "score": 150, "stones": 3 } },
+    { "levelId": 2, "completedAt": "2026-12-03T10:45:00Z",
+      "metrics": { "shipIntegrity": 85, "waterLevel": 10,
+        "shipReady": true } }
+  ],
+  "gameCompleted": false,
+  "updatedAt": "2026-12-03T10:45:00Z"
+}
+```
+
+Application State ב־React (Context/Hooks): פרופיל והזדהות, עותק התקדמות, מסך, HUD, תוצאה ומצב שמירה. AuthContext ו־ProgressContext הם שמות מוצעים; מצב ניסיון מקומי ב־GameScreen. Game State ב־Phaser: מיקום, אויבים, תקלות, שעונים, מדדים, חידות. Persistent State ב־MongoDB: רק הנתונים המפורטים במודלים. בכניסה לאפליקציה אמת הזדהות ואז טען התקדמות מהשרת. ביציאה/התנתקות/החלפת חשבון נקה מצב מקומי, מנוע ומאזינים; תשובות ישנות מחשבון קודם לא ישפיעו על החשבון החדש. אין שמירת מיקום, מלאי כללי, תקלות פעילות, חידות חלקיות או ניסיונות כושלים.
+
+## 10. העברת מצב הספינה (שלב 9)
+
+shipState הוא אובייקט בעל שדה יחיד shipIntegrity: Number סופי, אחוזים בטווח 0–100, מותר עשרוני; בתוצאת הצלחה בשלב 2 נדרש ערך גדול מ־0. סף הכשירות המשחקי נקבע ב־B07. לפני השלמת שלב 2: null. Phaser מחשב את הערך בזמן הרמת עוגן לאחר עמידה בתנאים. LEVEL_COMPLETED מעביר אותו ל־React, ה־API שומר אותו אטומית יחד עם השלמת שלב 2. metrics.shipIntegrity ו־shipState.shipIntegrity חייבים להיות זהים בשמירת שלב 2. אין לקבל shipState בבקשת השלמת שלב אחר.
+
+בעת כניסה ל־SeaScene, טען את הערך מהשרת לתוך initialData.shipState; אין שינוי של העותק המקורי. פגיעות משנות עמידות מקומית בלבד; כישלון, יציאה או Retry אינם משנים את הערך השמור. גם לאחר התחברות מחדש משתמשים במצב השמור. הצלחת שלב 3 שומרת את shipIntegrity הסופי בתוך levelResults בלבד, ולא מחליפה את shipState של שלב 2. ערך חסר, לא מספרי, מחוץ לטווח או אפס בשלב 3 מונע טעינה; הצג שגיאה ואפשר טעינה חוזרת. אין fallback ל־100%. אין להעביר מים, ציוד, מטען, חורים או תקלות. דוגמה: סיום שלב 2 עם 85 → התחלה ב־85 → נזק ל־40 → Retry ב־85. ערך הדוגמה אינו ערך ברירת מחדל.
+
+## 11. REST API ואבטחה (שלב 10)
+
+REST/JSON, בסיס /api, שירותי HTTP משותפים ב־React (fetch מומלץ אם אין ספרייה קיימת), Express ו־Mongoose בשרת. כל בקשה מוגנת מזוהה באמצעות Middleware; זהות אינה מתקבלת מ־userId בגוף/URL. שימוש ב־HTTPS ב־Production, Content-Type: application/json עבור גוף JSON. תאריכים ISO 8601 UTC. שימוש ב־Cookie בהתאם לפריסה, וב־credentials המתאים בצד הלקוח. אין JWT ב־localStorage או בגוף JSON.
+
+```json
+{"success":true,"data":{}}
+{"success":false,"error":{"code":"VALIDATION_ERROR",
+ "message":"Invalid request data",
+ "details":[{"field":"username","message":"Username is required"}]}}
+```
+
+בכל תגובה מוצלחת data הוא אובייקט; בשגיאה error כולל code ו־message, ו־details אופציונלי (מערך שדות והודעות). אין חשיפת Stack Trace, שאילתות, סודות, סיסמה או Hash. React מתבסס על code ולא על טקסט הודעה; הודעות תצוגה בטוחות וידידותיות. אין גוף בבקשות GET או logout.
+
+| Method ונתיב | גוף בקשה | data בתגובה מוצלחת | HTTP / הזדהות |
+|---|---|---|---|
+| POST /api/auth/register | username, password, characterName | { user } | 201; לא |
+| POST /api/auth/login | username, password | { user } | 200; לא |
+| POST /api/auth/logout | ללא גוף | {} | 200; ניקוי Cookie גם אם פג תוקף |
+| GET /api/auth/me | ללא גוף | { user } | 200; כן |
+| PATCH /api/users/me | characterName בלבד | { user } | 200; כן |
+| PATCH /api/users/me/tutorial | { tutorialCompleted: true } | { user } | 200; כן |
+| GET /api/game/progress | ללא גוף | { progress } | 200; כן |
+| GET /api/game/levels | ללא גוף | { levels } | 200; כן |
+| POST /api/game/levels/:id/complete | metrics; shipState רק בשלב 2 | { progress } | 200; כן |
+| GET /api/game/summary | ללא גוף | { gameCompleted, completedLevels, levelResults } | 200; כן |
+
+user הוא UserProfile; progress הוא GameProgressDTO. בהרשמה ובהתחברות מונפק JWT ב־Cookie; אין החזרת Token ב־JSON. logout מנקה Cookie עם מאפיינים תואמים. סימון ההדרכה אינו פותח שלב; בקשת true חוזרת יכולה להחזיר את המצב הקיים. רשימת levels מכילה בדיוק חמישה פריטים, בסדר העלילתי, כל אחד עם levelId ו־status: COMPLETED, AVAILABLE או LOCKED. נגזרת מהתקדמות בלבד, לא נשמרת כשדה נפרד. כשכל המשחק הושלם אין AVAILABLE. הסיכום מכיל תוצאות שכבר נשמרו, גם אם המשחק טרם הושלם.
+
+```json
+{"success":true,"data":{"levels":[
+ {"levelId":1,"status":"COMPLETED"},
+ {"levelId":2,"status":"COMPLETED"},
+ {"levelId":3,"status":"AVAILABLE"},
+ {"levelId":4,"status":"LOCKED"},
+ {"levelId":5,"status":"LOCKED"}]}}
+```
+
+### 11.1 חוזה הרשמה, פרופיל והזדהות
+
+| שדה | ולידציה / כלל |
+|---|---|
+| username | 3–30 תווים; אותיות אנגלית, ספרות, _ או -; trim ואז lowercase; ייחודיות ללא תלות ברישיות |
+| characterName | 1–40 תווים לאחר trim; לא ייחודי |
+| password | לפחות 8 תווים ועד 72 בתים ב־UTF-8 (מגבלת bcrypt); אין trim או קיטום |
+| passwordHash | bcrypt בלבד; Work Factor מומלץ לפחות 10, בהתאם לביצועים |
+| JWT | חתימה ותוקף מאומתים בכל נתיב מוגן; ברירת מחדל מוצעת 24 שעות |
+
+```json
+{"username":"pirate123","password":"<user password>",
+ "characterName":"Captain Maya"}
+{"success":true,"data":{"user":{
+ "id":"674d1234567890abcdef0001","username":"pirate123",
+ "characterName":"Captain Maya","tutorialCompleted":false}}}
+```
+
+החוזה אינו כולל שינוי שם משתמש, שינוי סיסמה או Refresh Token ב־MVP. HttpOnly; Secure ב־Production; SameSite=Lax בהנחת same-site. אם פריסה שונה, יש לתאם CORS, SameSite, HTTPS ו־credentials מחדש (לא להחליש אבטחה בשקט). תצורת פריסה מוצעת לפי §14 במפרט: EC2 אחד עם Express שמגיש את Vite build, כתובת ציבורית אחת, MongoDB Atlas; בחירת השירותים הסופית במסגרת C09/E09. בודקים מקור בקשות משנות מידע ומוסיפים מנגנון CSRF מוסכם; CORS לבדו אינו הגנת CSRF. המנגנון המדויק (Token/כותרת וכללי Origin) דורש החלטה D01/D03/D04/D09 לפני מימוש, כולל register/login/logout. מגבלת קצב על הרשמה/התחברות ובקשות רגישות; ערכים לפי D09. החזר הודעה כללית לאימות שגוי. סודות במשתני סביבה בלבד. logout מנקה Cookie, אך ללא מנגנון ביטול JWT מרכזי אסימון שהועתק עלול להיות תקף עד תפוגה. אין להציג זאת כביטול כל האסימונים.
+
+### 11.2 השלמת שלב: גוף בקשה ורשימת שדות מותרת
+
+React מעביר רק metrics שנקבעו לשמירה ו־shipState (בשלב 2 בלבד) מתוך LEVEL_COMPLETED.data.result. levelId בנתיב, attemptId נשאר מקומי, userId נגזר בשרת. כל המדדים בטבלה חובה בגוף API של השלב המתאים; שדות אחרים נדחים. metrics חייב להיות אובייקט. אין לקבל currentLevel, completedLevels, gameCompleted, completedAt או מזהה משתמש מהלקוח.
+
+| שלב | metrics חובה | תנאים נוספים |
+|---|---|---|
+| 1 | score, stones | מספרים שלמים לא שליליים; סף הניקוד לפי A07 |
+| 2 | shipIntegrity, waterLevel, shipReady | אחוזים סופיים 0–100; shipReady=true; shipIntegrity>0; shipState חובה ותואם |
+| 3 | shipIntegrity | מספר סופי גדול מ־0 ועד 100; אין shipState |
+| 4 | mapCollected | Boolean true בהצלחה |
+| 5 | puzzlesSolved, puzzleProgress, treasureReady | puzzlesSolved שלם לא שלילי ותואם מספר החידות הנדרש ב־E05; puzzleProgress=100; treasureReady=true |
+
+```http
+POST /api/game/levels/2/complete
+Content-Type: application/json
+```
+```json
+{"metrics":{"shipIntegrity":85,"waterLevel":10,"shipReady":true},
+ "shipState":{"shipIntegrity":85}}
+```
+
+השרת מאמת מזהה נתיב מספר שלם 1–5, טיפוסי JSON ללא המרה שקטה, סופיות מספרים, מבנים ושדות מותרים. קביעת ספי משחק מדויקים ומספר חידות נדרשת לפני מימוש הולידציה התלויה בהם. אין לשכפל ספים שונים בלקוח ובשרת; תיאום בין משימת השלב ל־C04. בדיקות תקינות אינן Anti-Cheat מלא: המשחק בדפדפן ואפשר לזייף דיווח תקין לכאורה.
+
+אלגוריתם השלמה: אמת חשבון ותקינות הבקשה; ודא רשומת התקדמות עקבית והשלב פתוח; בצע עדכון מותנה ואטומי אחד שמסנן לפי userId, currentLevel, gameCompleted=false והיעדר השלמת אותו שלב. העדכון מוסיף completedLevels ו־levelResults (completedAt לפי שרת), מעדכן currentLevel ו־updatedAt, שומר shipState רק בשלב 2, ובשלב 5 מסמן gameCompleted=true ומשאיר currentLevel=5. בדיקה מוקדמת לבדה אינה מספיקה למניעת Race Condition. אם העדכון לא הצליח להתאים רשומה, קרא מצב עדכני וסווג שגיאה. אל תדרוס תוצאה שמורה; החזר progress לאחר שמירה. במקרה אובדן תשובה/בקשה כפולה, React בודק את ההתקדמות ומקבל את התוצאה השמורה כמקור אמת, ולא מקדם שלב נוסף. אין שמירת מצב חלקי או קריאת השלמה מכישלון/יציאה.
+
+### 11.3 קודי תגובה ושגיאה
+
+| HTTP | code | משמעות |
+|---|---|---|
+| 200 / 201 | — | הצלחה / יצירת חשבון |
+| 400 | VALIDATION_ERROR | מבנה או ערך לא תקין |
+| 401 | INVALID_CREDENTIALS | פרטי התחברות שגויים |
+| 401 | UNAUTHORIZED | הזדהות חסרה/פגה/לא תקינה |
+| 403 | FORBIDDEN | פעולה אסורה |
+| 403 | CSRF_VALIDATION_FAILED | הגנת CSRF נכשלה |
+| 404 | LEVEL_NOT_FOUND | מזהה שלב לא קיים |
+| 409 | USERNAME_TAKEN | שם תפוס |
+| 409 | LEVEL_LOCKED | השלב עדיין נעול |
+| 409 | LEVEL_ALREADY_COMPLETED | השלב כבר הושלם |
+| 409 | GAME_ALREADY_COMPLETED | המשחק כבר הסתיים |
+| 409 | PROGRESS_STATE_INVALID | רשומת התקדמות חסרה/לא עקבית |
+| 429 | RATE_LIMIT_EXCEEDED | חריגה מקצב |
+| 500 | INTERNAL_ERROR | שגיאת שרת |
+| 503 | SERVICE_UNAVAILABLE | שירות לא זמין זמנית |
+
+NETWORK_ERROR ו־REQUEST_TIMEOUT הם קודים מקומיים בלקוח ולא סטטוס HTTP. זמן המתנה לבקשה חייב להיות סופי; ערך מדויק לפי E06. 401 מפעיל טיפול הזדהות וניקוי מידע מקומי, 400/403 אינם מצדיקים Retry עיוור, 409 של השלמה דורש בדיקת התקדמות, ו־500/503/Timeout עשויים לדרוש בירור מצב לפני ניסיון חוזר. אין להציג הצלחה כשלא התקבל אישור אמין מהשרת. סיווג שגיאה לא מזוהה יוצג כשגיאה טכנית כללית. הגדרת קדימות במצב שבו מספר שגיאות חלות יחד תתואם ב־C04/D03; אינה משנה את החובה למנוע שמירה לא מורשית.
+
+## 12. מערכות משחק משותפות (שלב 11)
+
+כל מערכת תשרת את השלבים הרלוונטיים בלבד; לא נדרש שכל מערכת תהיה מחלקה או מנוע מורכב. יש להעדיף תשתיות הקיימות ב־Phaser ולא לשכפל קוד. חתימות להלן מגדירות התנהגות וממשק מוצע מאושר; שמות קבצים וסוגי אובייקטי Phaser פנימיים לפי המאגר. כל מערכת בעלת משאבים מתמשכים תתמוך בפעולות הרלוונטיות start(), update(deltaMs), pause(), resume(), reset(), destroy(). זמן במילישניות, חישוב תלוי delta ולא FPS. ניקוי משאבים באחריות מי שיצר אותם.
+
+| מערכת | חוזה ותפקיד | Issues |
+|---|---|---|
+| Input System | קלט מקלדת/עכבר; ניתוב לפי מצב ועדיפות פעולה | A03/A04/B04 |
+| Movement System | תנועה, כיוון, נרמול אלכסוני, אנימציות idle/walk/run בהתאם לנכסים | A04 |
+| Collision System | רישום התנגשויות/חפיפות, ביטול רישומים, Spawn ומכשולים | A04 |
+| Interaction System | register עם זמינות, טווח, הנחיה ו־callback; AUTO/MANUAL | B02 |
+| Collectible System | איסוף אוטומטי/ידני, מניעת איסוף חוזר | B02/A06 |
+| Timing System | סמן, יעד, דיוק ומספר הצלחות, callback | B01 |
+| Timer System | start/pause/resume/reset/destroy; זמן משחק בלבד | A03/B01 |
+| Obstacle System | רישום מכשולים ואזורי סכנה; השפעה לפי חוקי הסצנה | A04/שלבים |
+| Projectile System | spawn(config), destroy; תנועה, פגיעה וניקוי משותפים | A06/C06 |
+| Metric System | setMetric(id,value), getMetric(id); אירועים מוסכמים | B03/שלבים |
+| Level Manager | Game Controller, תוצאה יחידה, ניהול ניסיון | A03 |
+| Pause Manager | pause/resume לכל המערכות הפעילות | A03/B04 |
+
+### 12.1 קלט ותנועה
+
+| קלט | פעולה |
+|---|---|
+| ArrowUp/Down/Left/Right | תנועה או ניווט ספינה |
+| E | אינטראקציה |
+| Space | פעולה ראשית או תזמון |
+| R | פעולה משנית לפי שלב |
+| Escape | השהיה/חידוש |
+| Pointer / לחיצה שמאלית | כיוון, בחירה ופעולה לפי שלב |
+| A ו־D | שאיבה לסירוגין בשלב 2 |
+
+קלט משחק רק ב־RUNNING; Esc ותפריטים בהתאם למצב. אתגר תזמון פעיל מקבל קדימות על Space רגיל; לחיצה אחת לא מפעילה פעולות מתנגשות. נקה מצב מקשים לחוצים בהשהיה/יציאה לפי הצורך; מנע גלילה בחצים ו־Space רק כשהקלט שייך למשחק. אין לקבע מקש ייחודי לשלב בתוך מערכת כללית. אין להפריע לקלט טפסים/מיקוד React. תנועה משותפת בשלבים 1,2,4,5; ניווט ספינה בשלב 3 ייחודי. שמור על קנה מידה, depth sorting ו־Spawn בהתאם לנכסים ומפת Tiled.
+
+```javascript
+createMovementSystem({ scene, player, walkSpeed, runSpeed });
+```
+
+### 12.2 אינטראקציה ואיסוף
+
+```javascript
+interactionSystem.register({
+  id: "water-pump", target: pumpObject, mode: "MANUAL",
+  range: 50, prompt: "Press E to use the pump",
+  isAvailable: () => true,
+  onInteract: () => { /* Scene-specific action */ }
+});
+```
+
+id ייחודי לניסיון, target אובייקט פנימי של Phaser, mode=AUTO או MANUAL. AUTO פועל בחפיפה; MANUAL רק בטווח (range ביחידות עולם המשחק) ובלחיצה E, לאחר בדיקת isAvailable. prompt לתצוגה; onInteract מבצע פעולה של הסצנה. כשכמה זמינים: יעד אחד לפי קרבה וכלל קדימות עקבי; מניעת הפעלה כפולה והגדרת חזרתיות רק למנגנונים שנועדו לכך. נקה רישום בעת הסרת אובייקט/סצנה. API להסרה, ייצוג חזרתיות וכלל שוויון מרחק ייקבעו ב־B02 בתיאום A04/B03, בלי לשנות את החוזה המוסכם. מיקום ההודעה (Phaser או React) בתיאום; אין להציג פעמיים.
+
+### 12.3 אתגרי תזמון
+
+```javascript
+timingSystem.start({
+  speed: 0.8, targetStart: 0.6, targetEnd: 0.8,
+  requiredHits: 3, onAttempt: handleAttempt,
+  onComplete: handleComplete
+});
+// Result of one attempt (illustration)
+{ success: true, accuracy: 0.9, position: 0.71 }
+```
+
+speed קצב יחידות טווח לשנייה, חיובי; targetStart/targetEnd בטווח 0–1 עם התחלה קטנה מהסוף; requiredHits מספר שלם חיובי. position בטווח 0–1; success אם הסמן באזור המטרה, accuracy בטווח 0–1 לפי מרחק ממרכז האזור, 1 במרכז ו־0 מחוץ לו. ערך accuracy=0.9 בדוגמה להמחשה בלבד; פונקציית דיוק מדויקת וספי הצלחה, תנועה/חזרת סמן, התנהגות החטאה, ומתי נספרת לחיצה נוספת, יוגדרו במסגרת B01 בתיאום B06/C06. onAttempt לכל לחיצה תקינה, onComplete פעם אחת בהשלמה. תמיכה בהשהיה, חידוש ואיפוס; אין קלט כפול. Phaser קובע משמעות התוצאה (תיקון, נזק, חידה). תיקון חור לא משהה את שאר הספינה; הצפה ותקלות ממשיכות עד Pause אמיתי. בשלב 3 הקרב אופציונלי. שלב 5 משתמש במערכת רק לפי E05.
+
+### 12.4 מערכות עזר והגדרות שלבים
+
+Projectile משותף לתנועת אבנים ופגזים: spawn(config) לפי כיוון, מהירות, טווח/משך חיים ופעולת פגיעה; הסרה בפגיעה/גבול/תפוגה, מניעת ניקוד כפול ושחרור משאבים. פרטי config וסוגי פגיעה ייסגרו ב־A06/C06. Timer System מתבסס על זמן משחק ומפסיק בזמן Pause. Obstacle ו־Collision מטפלים בחפיפות/אזורים, אך השפעה (עיכוב, נזק, חסימה, פסילה) מוגדרת בסצנה. Metric System משמש שכבת עזר לערכים מקומיים ואירועים, לא מקור אמת נוסף. הגדרות קבועות בקובצי config ומפות, לא ב־DB. רישום/מיקום אובייקטים, ספי קושי, פיזיקה, מהירות ונזק ייקבעו במשימות השלבים.
+
+שלב 1: מרדף Waypoints, איסוף אבנים והפחתת מלאי בזריקה; פגיעה מנוקדת פעם אחת, החטאה לא. שלב 2: ספינה עוגנת ללא סערה; מצב פנימי shipIntegrity, waterLevel, repairProgress, activeFaults, availableSupplies, carriedItem, securedCargo, isReadyToSail. תקלות ACTIVE/IN_PROGRESS/RESOLVED עם מזהה, סוג, מיקום וחומרה, מנגנון יצירה שמאפשר להשלים, שאיבה A/D, תיקון מתוזמן ומטען. שלב 3: כיוון/מהירות, מפגעים, מצפן, Cooldown, עגינה; אין צורך בהשמדת אויב. שלב 4: מסלולי סיור, טווח וזווית ראייה, חסימת קו ראייה וחיווי סכנה; איפוס שומרים ומפה. שלב 5: מזהי חידות, מצב התחלתי, פעולות, תנאי פתרון ותוצאה; מעבר נפתח רק לאחר חידה נדרשת. הרכב חידות ומלכודות טרם נקבע. תיקון מפרשים, אזעקה ובריחה מהמבצר ושדרוגי מצפן הם הרחבות עתידיות, לא דרישות A02.
+
+## 13. נתוני דמה ובדיקות (שלב 12)
+
+Mock fixtures משותפים תואמים למבנים האמיתיים, בשימוש בפיתוח/בדיקות בלבד. React יכול לעבוד מול Mock API ו־Mock Events, Phaser מול Mock Initial Data ו־Sandbox (A03), Backend מול Mock Requests/Postman, HUD מול אירועי דמה. אין מצב Mock עוקף Auth ב־Production. דוגמאות אינן ברירות מחדל של המשחק ואינן מידע רגיש.
+
+```javascript
+export const mockNewUser = {
+  id: "674d1234567890abcdef0001", username: "pirate123",
+  characterName: "Captain Maya", tutorialCompleted: false
+};
+export const mockInitialProgress = {
+  currentLevel: 1, completedLevels: [], shipState: null,
+  levelResults: [], gameCompleted: false,
+  updatedAt: "2026-12-03T10:00:00Z"
+};
+export const mockReturningUser = { ...mockNewUser, tutorialCompleted: true };
+export const mockTownResult = { metrics: { score: 150, stones: 3 } };
+export const mockShipRepairResult = {
+  metrics: { shipIntegrity: 85, waterLevel: 10, shipReady: true },
+  shipState: { shipIntegrity: 85 }
+};
+export const mockSeaStartData = {
+  levelId: 3, initialData: { shipState: { shipIntegrity: 85 } }
+};
+export const mockSaveError = {
+  success: false, error: { code: "SERVICE_UNAVAILABLE",
+    message: "Could not confirm progress" }
+};
+export const mockUnauthorizedError = {
+  success: false, error: { code: "UNAUTHORIZED",
+    message: "Authentication required" }
+};
+```
+
+```javascript
+const at = "2026-12-03T10:45:00Z";
+const saved = (levelId, metrics) => ({ levelId, completedAt: at, metrics });
+export const mockLevel3Progress = {
+  currentLevel: 3, completedLevels: [1, 2],
+  shipState: { shipIntegrity: 85 },
+  levelResults: [saved(1, mockTownResult.metrics),
+    saved(2, mockShipRepairResult.metrics)],
+  gameCompleted: false, updatedAt: at
+};
+export const mockCompletedGame = {
+  ...mockLevel3Progress, currentLevel: 5,
+  completedLevels: [1, 2, 3, 4, 5], gameCompleted: true,
+  levelResults: [...mockLevel3Progress.levelResults,
+    saved(3, { shipIntegrity: 45 }), saved(4, { mapCollected: true }),
+    saved(5, { puzzlesSolved: 4, puzzleProgress: 100, treasureReady: true })]
+};
+// Puzzle count 4 is illustrative; update after E05 approval.
+```
+
+בדיקות יחידה לפונקציות, Component Tests ל־React, Integration בין שכבות ו־E2E למסע המלא. Postman לפי המפרט; Vitest, React Testing Library, Supertest ו־Playwright הם המלצות בלבד, בכפוף לכלים שכבר קיימים ולתיאום הצוות. בדיקות שרת על DB נפרד, ללא סודות או משתמשים אמיתיים. כל Issue בודק חוזים לפני PR, ושינוי ממשק נבדק מול כל הצרכנים. בדיקת שלב גם בידי מפתחת אחרת. רשימה להלן היא דרישות בדיקה, לא תוצאות שעברו.
+
+| תחום / Issues | תרחישי קבלה נדרשים |
+|---|---|
+| Lifecycle — A03/A08/A09/B04 | טעינת 5 סצנות; שעונים לא מתחילים לפני Start; Pause/Resume מלאים; Retry מאתחל נתונים; Exit מנקה מנוע; אין מאזינים/שעונים כפולים; כשל טעינה וניקוי; פעולות מתחרות |
+| Event Bus/HUD — B03/B08/A07–E07 | ערכים ראשוניים, תצורות שונות, סינון ניסיון ישן, תוצאה כפולה, ערך שגוי, הסרת תקלה, SHIP_READY יחיד; ניקוי בעת החלפת ניסיון |
+| Auth/DB — C02/D02/D03/D04/D09 | הרשמה ואתחול; שם כפול ורשומת התקדמות כפולה; כשל חלקי באתחול; כניסה שגויה; JWT חסר/פג; בידוד שני חשבונות; אין Hash; CSRF ו־Rate Limit |
+| Progress — C03/C04/C08/E06 | השלמות 1–5; דילוג, Replay ובקשות מקבילות; כישלון/נטישה ללא שמירה; נתונים שגויים; Retry שמירה; תשובה אבדה לאחר כתיבה; רענון; החלפת חשבון |
+| Ship — B07/B08/C05/C07/C08 | שמירה בשלב 2; טעינת 3; נזק ואיפוס לערך המקורי; נתון חסר/לא תקין; התחברות חוזרת; אי־דריסה בסיום 3 |
+| Game — A05–A07/B05–B07/C05–C07/D05–D07/E05/E07 | תנאי הצלחה וכישלון; איסוף חד־פעמי; תיקון במקביל להצפה; קרב אופציונלי; הסתרה; חידות/מלכודות; הוראות מספיקות למפתחת אחרת |
+| E2E/Deployment — E08/E09/A09/C09/D09 | הרשמה עד אוצר ומכתב; סיכום שמור; יציאה/כניסה; Chrome/Edge, שינוי גודל ומיקוד מקלדת; URL ציבורי ב־AWS עם HTTPS וללא תקלות קריטיות |
+
+## 14. מיפוי תכולה ותלויות
+
+| Issue | תוצר הנוגע לחוזה |
+|---|---|
+| A01/A02 | סביבת עבודה; מסמך חוזים, אישור חמש המפתחות ו־Mock Data תואם |
+| A03/A04 | GameHost, Controller, Event Bus, Sandbox, ניקוי, תנועה/קלט/התנגשות |
+| A05–A07 | מרדף, אבנים ו־Projectile משותף, HUD ותוצאות |
+| A08/A09 | אינטגרציה של 1 ובדיקת מנוע/דפדפנים |
+| B01/B02 | Timing, Interaction ו־Collectible |
+| B03/B04 | HUD גנרי, השהיה והגדרות/יציאה |
+| B05–B07 | ספינה, תקלות, תיקון, שאיבה, מטען ו־shipState |
+| B08/B09 | מעבר 2→3, HUD בכל השלבים, איזון ומקרי קצה |
+| C01/C02 | מודלים וחוזה התקדמות, MongoDB ואתחול משותף עם D02 |
+| C03/C04 | קריאת התקדמות/הדרכה/שלבים/סיכום, שמירה אטומית |
+| C05–C07 | ניווט, קליעים ותזמון משותפים, עגינה ו־HUD |
+| C08/C09 | אינטגרציית DB/API ופריסת AWS |
+| D01–D04 | חוזה Auth, מודל, Session/Middleware, טפסים ו־Context |
+| D05–D07 | מבצר, זיהוי, חלק מפה ותוצאה |
+| D08/D09 | בדיקות הזדהות, שלב 4 ואבטחה |
+| E01–E04 | נכסים ועיצוב, שלד React, סטטוס/הדרכה, הוראות ותוצאות |
+| E05/E07 | תכנון ומימוש חידות המערה, תוצאות |
+| E06 | חיבור כל הרכיבים, Auth, Progress API, GameHost, HUD, Pause, שמירה |
+| E08/E09 | אינטגרציית כל השלבים, קבלה, פריסת לקוח ותיעוד |
+
+פערי כיסוי שאושרו להשלמה: PATCH /api/users/me ב־D02 או D03 בתיאום D01; GET /api/game/levels ו־GET /api/game/summary ב־C03, צרכנים E03/E04/E06; שימוש ב־Projectile משותף ב־A06/C06; תיאום B04→E06. אין צורך להוסיף Issues חדשים רק לצורך אלה. נוסחי תיקון המשימות הם תוצר נפרד מהמסמך, ויש ליישמם ידנית לאחר אימות מספרי GitHub. לא בוצעו שינויים במאגר.
+
+## 15. פערים, הסתייגויות והחלטות להשלמה
+
+לא נמצאה סתירה מהותית בין הארכיטקטורה שאושרה לבין מסמכי v4.0, אך אין להסיק מכך שהקוד כבר תואם. נמצאו נקודות תיאום שאינן סגורות במלואן. אין להשלים אותן באופן חד־צדדי.
+
+| נושא | מצב והמשך נדרש |
+|---|---|
+| SHIP_READY מול METRIC_CHANGED | הוכרע בשלב 11: אירוע SHIP_READY מעדכן shipReady; אין כפילות. isReadyToSail פנימי. |
+| LEVEL_STARTED במפרט | הדיוק המאושר: מדדים ראשוניים לפני LEVEL_READY; LEVEL_STARTED רק במעבר ל־RUNNING. |
+| CSRF והפריסה | עקרונות אושרו; מנגנון CSRF מדויק, Cookie/CORS וסביבת פריסה דורשים תיאום D01/D03/D04/D09/C09/E09. |
+| אתחול חשבון | Transaction מועדף; אם אינו נתמך, C02/D02 קובעות התאוששות בטוחה לפני מימוש. |
+| Game Controller | קוד INVALID_STATE ודוגמאות החזרה מאושרים; קודי כשל טעינה/ניקוי, ערכי getState ללא מופע, סדר טיפול בפקודות מתחרות ודרך חשיפת attemptId לפני אירועים דורשים תיאום A03/E06. |
+| HUD / אינטראקציה | מיקום ההודעה, מזהה חיווי ליעד נוסף, שיטת עדכון מטרות/הוראות, תוויות וטווחים לפי B02/B03/E04 והשלבים. |
+| Timing / Projectile | חתימות בסיס מאושרות; פרטי תצורה, ספי דיוק, החטאה, מדיניות שחרור והקשר callbacks לפי B01/A06/C06. |
+| ערכי משחק | ספי ניקוד, נזק, כשירות, מרחק, קושי, קצב תקלות וסוגי חידות אינם נקבעים כאן. C04 מתאם שדות ולידציה עם המשימות. |
+| Milestones | מרכז המשימות מציין שיוכים חריגים D01→M4, E01/E02→M5; דורש אישור תיקון תכנון. תאריכי יעד אינם מחייבים עד אישור הצוות. |
+| GitHub / כלים | ניסיון קריאת Issues במאגר Off-Course-Game/off-course נדחה; מספרי Issues, מבנה קוד, גרסאות ותלויות לא אומתו. בדקו dev והקבצים לפני כתיבת קוד. |
+
+## 16. ניהול גרסאות, שינויים וסיום A02 (שלב 13)
+
+שני עותקי מסמך זה (Word ו־Markdown) נוצרו מאותו תוכן. Word מיועד למקורות הפרויקט ולקריאה; Markdown מיועד ל־docs/integration-contracts.md במאגר בכפוף למבנה הקיים. קובץ הוראות פרויקט נפרד מיועד להגדרות הפרויקט, לא לקוד. יש לשמור על תאימות בין העותקים ולסמן גרסה ותאריך. גרסה 1.0 היא בסיס התכנון; Approved רק לאחר אישור כל חמש המפתחות. תיקון תיעוד 1.0.1; הרחבה תואמת 1.1; שינוי שובר תאימות 2.0. אין להחליף מסמך קיים או לשנות חוזה ללא תיאום. שינויים: זהה צורך → בדוק צרכנים/Issues → אישור צוות → עדכן חוזה → Branch משימה מתוך dev → בדיקות ו־Review → מיזוג ועדכון מקורות. שינוי תכולה אינו מחייב פיתוח ישיר ב־main/dev.
+
+תנאי סיום A02: כל חמש המפתחות מאשרות את המסמך; כל שלב יכול לפתח מול חוזה ונתוני דמה; התיעוד הועלה למאגר ב־PR, בדיקה על ידי מפתחת אחרת, בדיקות רלוונטיות עוברות ומיזוג ל־dev. Branch לדוגמה feature/<issue-number>-integration-contracts (החליפו במספר אמיתי). Commit מוצע: docs: define shared game and API integration contracts. לא נדרש לבצע את כל בדיקות המשחק בשלב תכנון A02, אלא לאמת חוזים/דוגמאות; יתר הבדיקות במשימות המימוש. אין לסמן Issue Done טרם קיום תנאי הקבלה. הגישה של העוזר ל־GitHub היא לקריאה בלבד; המפתחות מבצעות את השינויים בפועל.
