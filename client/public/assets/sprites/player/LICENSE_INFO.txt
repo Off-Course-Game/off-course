@@ -1,0 +1,19 @@
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Pirate Swordswoman
+Creator: vinish.dev
+License: CC BY 4.0 International
+License URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://vinish.dev/free-3d-models/pirates
+Source checked: 2026-12-02
+Status: ATTRIBUTION REQUIRED
+
+Scope / matching original files:
+pirate-swordswoman.glb; pirate-swordswoman-256px-sheet-{idle,walk,run}.png; pirate-swordswoman-256px-{idle,walk,run}.json
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Required: identify creator and work, link source and license, preserve supplied notices, and indicate modifications. Include in repository and accessible game credits.
+
+Notes: Original model rendered to 2D sprite sheets and animation metadata for Off Course. Retain the embedded GLB credit and original creator notices. Only this character is in the baseline library.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
