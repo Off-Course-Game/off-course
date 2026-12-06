@@ -1,25 +1,8 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
+import "dotenv/config";
+import app from "./app.js";
 import { connectDB } from "./config/db.js";
 
-dotenv.config();
-
-const app = express();
 const PORT = Number(process.env.PORT || 3000);
-
-app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173"
-}));
-
-app.use(express.json());
-
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        status: "ok",
-        message: "Off Course server is running"
-    });
-});
 
 async function startServer() {
     if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
@@ -33,10 +16,7 @@ async function startServer() {
         if (!process.env.MONGODB_URI) {
             console.error("MONGODB_URI is not configured");
         } else {
-            console.error(
-                "MongoDB connection failed:",
-                error.name
-            );
+            console.error("MongoDB connection failed:", error.name);
         }
 
         process.exit(1);
@@ -47,11 +27,7 @@ async function startServer() {
     });
 
     server.on("error", (error) => {
-        console.error(
-            "HTTP server startup failed:",
-            error.code || error.name
-        );
-
+        console.error("HTTP server startup failed:", error.code || error.name);
         process.exit(1);
     });
 }
