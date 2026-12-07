@@ -18,6 +18,7 @@ export class BaseScene extends Phaser.Scene {
         this.cleanupErrors = [];
         this.isReadyEmitted = false;
         this.isLevelStarted = false;
+        this.isOutcomeEmitted = false;
     }
 
     /**
@@ -32,6 +33,7 @@ export class BaseScene extends Phaser.Scene {
         this.cleanupErrors = [];
         this.isReadyEmitted = false;
         this.isLevelStarted = false;
+        this.isOutcomeEmitted = false;
 
         this.events.once(
             Phaser.Scenes.Events.SHUTDOWN,
@@ -45,7 +47,7 @@ export class BaseScene extends Phaser.Scene {
             this
         );
     }
-
+    F
     /**
      * Emit a shared game event using the agreed envelope.
      */
@@ -66,13 +68,30 @@ export class BaseScene extends Phaser.Scene {
             throw new TypeError("Event data must be an object");
         }
 
+        const isOutcomeEvent =
+            eventName === GAME_EVENTS.LEVEL_COMPLETED ||
+            eventName === GAME_EVENTS.LEVEL_FAILED;
+
+        // Allow only one terminal outcome per started attempt.
+        if (
+            isOutcomeEvent &&
+            (!this.isLevelStarted || this.isOutcomeEmitted)
+        ) {
+            return;
+        }
+
+        const eventData = structuredClone(data);
+
+        if (isOutcomeEvent) {
+            this.isOutcomeEmitted = true;
+        }
+
         eventBus.emit(eventName, {
             levelId: this.levelId,
             attemptId: this.attemptId,
-            data: structuredClone(data)
+            data: eventData
         });
     }
-
     /**
      * Notify the Game Controller that the scene is ready.
      */
@@ -161,7 +180,7 @@ export class BaseScene extends Phaser.Scene {
             this
         );
 
-        const errors = [];
+        const errors = [...this.cleanupErrors];
 
         while (this.cleanupCallbacks.length > 0) {
             const callback = this.cleanupCallbacks.pop();

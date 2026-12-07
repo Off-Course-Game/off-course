@@ -211,7 +211,43 @@ describe("GameController initialization and validation", () => {
 
         return controller;
     }
+    async function createRunningLevel() {
+        createController();
 
+        const loadPromise = controller.loadLevel({
+            levelId: 1,
+            initialData: {}
+        });
+
+        await vi.waitFor(() => {
+            expect(Phaser.Game.instances).toHaveLength(1);
+        });
+
+        const game = Phaser.Game.instances[0];
+
+        game.events.emit("ready");
+
+        await vi.waitFor(() => {
+            expect(game.startedScenes).toHaveLength(1);
+        });
+
+        eventBus.emit(GAME_EVENTS.LEVEL_READY, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {
+                status: GAME_STATES.READY
+            }
+        });
+
+        await loadPromise;
+
+        const result = await controller.startLevel();
+
+        expect(result.ok).toBe(true);
+        expect(result.state).toBe(GAME_STATES.RUNNING);
+
+        return game;
+    }
     afterEach(() => {
         Phaser.Game.instances.length = 0;
         eventBus.removeAllListeners();
@@ -381,7 +417,7 @@ describe("GameController initialization and validation", () => {
             scenes: {}
         });
 
-        for (const value of [0, 100]) {
+        for (const value of [0.01, 100]) {
             const result = await boundaryController.loadLevel({
                 levelId: 3,
                 initialData: {
@@ -1669,5 +1705,473 @@ describe("GameController initialization and validation", () => {
         expect(secondLoadResult.state).toBe(GAME_STATES.READY);
         expect(controller.game).toBe(secondGame);
     });
+    it("emits LEVEL_LOAD_FAILED when scene startup throws", async () => {
+        createController();
 
+        const onLoadFailed = vi.fn();
+        const onDestroyed = vi.fn();
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_LOAD_FAILED,
+            onLoadFailed
+        );
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_DESTROYED,
+            onDestroyed
+        );
+
+        const loadPromise = controller.loadLevel({
+            levelId: 1,
+            initialData: {}
+        });
+
+        await vi.waitFor(() => {
+            expect(Phaser.Game.instances).toHaveLength(1);
+        });
+
+        const game = Phaser.Game.instances[0];
+        const attemptId = controller.attemptId;
+
+        vi.spyOn(game.scene, "start")
+            .mockImplementationOnce(() => {
+                throw new Error("Scene startup failed");
+            });
+
+        game.events.emit("ready");
+
+        const result = await loadPromise;
+
+        expect(result.ok).toBe(false);
+        expect(result.state).toBe(GAME_STATES.DESTROYED);
+
+        expect(onLoadFailed).toHaveBeenCalledOnce();
+
+        expect(onLoadFailed).toHaveBeenCalledWith({
+            levelId: 1,
+            attemptId,
+            data: {
+                code: "LEVEL_LOAD_FAILED",
+                message: "Scene startup failed"
+            }
+        });
+
+        expect(onDestroyed).toHaveBeenCalledOnce();
+
+        expect(onLoadFailed.mock.invocationCallOrder[0])
+            .toBeLessThan(
+                onDestroyed.mock.invocationCallOrder[0]
+            );
+    });
+    it("does not emit duplicate LEVEL_LOAD_FAILED events", async () => {
+        createController();
+
+        const onLoadFailed = vi.fn();
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_LOAD_FAILED,
+            onLoadFailed
+        );
+
+        const loadPromise = controller.loadLevel({
+            levelId: 1,
+            initialData: {}
+        });
+
+        await vi.waitFor(() => {
+            expect(Phaser.Game.instances).toHaveLength(1);
+        });
+
+        const game = Phaser.Game.instances[0];
+
+        game.events.emit("ready");
+
+        await vi.waitFor(() => {
+            expect(game.startedScenes).toHaveLength(1);
+        });
+
+        eventBus.emit(GAME_EVENTS.LEVEL_LOAD_FAILED, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {
+                code: "ASSET_LOAD_FAILED",
+                message: "Failed to load assets"
+            }
+        });
+
+        const result = await loadPromise;
+
+        expect(result.ok).toBe(false);
+
+        expect(result.state)
+            .toBe(GAME_STATES.DESTROYED);
+
+        expect(onLoadFailed).toHaveBeenCalledOnce();
+    });
+    it("transitions to COMPLETED after level completion", async () => {
+        await createRunningLevel();
+
+        eventBus.emit(GAME_EVENTS.LEVEL_COMPLETED, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {
+                result: {
+                    metrics: {}
+                }
+            }
+        });
+
+        expect(controller.getState().state)
+            .toBe(GAME_STATES.COMPLETED);
+    });
+    it("transitions to FAILED after level failure", async () => {
+        await createRunningLevel();
+
+        eventBus.emit(GAME_EVENTS.LEVEL_FAILED, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {
+                reason: "UNKNOWN"
+            }
+        });
+
+        expect(controller.getState().state)
+            .toBe(GAME_STATES.FAILED);
+    });
+    it("ignores outcome events from another attempt", async () => {
+        await createRunningLevel();
+
+        eventBus.emit(GAME_EVENTS.LEVEL_COMPLETED, {
+            levelId: 1,
+            attemptId: "old-attempt",
+            data: {
+                result: {
+                    metrics: {}
+                }
+            }
+        });
+
+        eventBus.emit(GAME_EVENTS.LEVEL_FAILED, {
+            levelId: 1,
+            attemptId: "old-attempt",
+            data: {
+                reason: "UNKNOWN"
+            }
+        });
+
+        expect(controller.getState().state)
+            .toBe(GAME_STATES.RUNNING);
+    });
+    it("rejects restart after level completion", async () => {
+        await createRunningLevel();
+
+        eventBus.emit(GAME_EVENTS.LEVEL_COMPLETED, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {
+                result: {
+                    metrics: {}
+                }
+            }
+        });
+
+        expect(controller.getState().state)
+            .toBe(GAME_STATES.COMPLETED);
+
+        const result = await controller.restartLevel();
+
+        expect(result.ok).toBe(false);
+        expect(result.code).toBe("INVALID_STATE");
+        expect(result.state).toBe(GAME_STATES.COMPLETED);
+    });
+    it("preserves the first terminal outcome", async () => {
+        await createRunningLevel();
+
+        const attemptId = controller.attemptId;
+
+        eventBus.emit(GAME_EVENTS.LEVEL_COMPLETED, {
+            levelId: 1,
+            attemptId,
+            data: {
+                result: {
+                    metrics: {}
+                }
+            }
+        });
+
+        eventBus.emit(GAME_EVENTS.LEVEL_FAILED, {
+            levelId: 1,
+            attemptId,
+            data: {
+                reason: "UNKNOWN"
+            }
+        });
+
+        expect(controller.getState().state)
+            .toBe(GAME_STATES.COMPLETED);
+    });
+
+    it.each([
+        [
+            GAME_EVENTS.LEVEL_COMPLETED,
+            GAME_STATES.COMPLETED
+        ],
+        [
+            GAME_EVENTS.LEVEL_FAILED,
+            GAME_STATES.FAILED
+        ]
+    ])(
+        "preserves terminal state when %s arrives during pause",
+        async (outcomeEvent, expectedState) => {
+            const game = await createRunningLevel();
+
+            const originalPause = game.scene.pause;
+
+            // Delay the actual pause operation.
+            const pauseSpy = vi
+                .spyOn(game.scene, "pause")
+                .mockImplementationOnce(() => { });
+
+            const pausedListener = vi.fn();
+
+            eventBus.on(
+                GAME_EVENTS.GAME_PAUSED,
+                pausedListener
+            );
+
+            const pausePromise = controller.pauseLevel();
+
+            await vi.waitFor(() => {
+                expect(pauseSpy).toHaveBeenCalledOnce();
+            });
+
+            // An outcome arrives while pause is pending.
+            eventBus.emit(outcomeEvent, {
+                levelId: 1,
+                attemptId: controller.attemptId,
+                data: {}
+            });
+
+            // Complete the delayed pause.
+            originalPause("TownScene");
+
+            const result = await pausePromise;
+
+            expect(result.ok).toBe(false);
+            expect(result.code).toBe("INVALID_STATE");
+            expect(result.state).toBe(expectedState);
+            expect(controller.getState().state)
+                .toBe(expectedState);
+
+            expect(pausedListener)
+                .not.toHaveBeenCalled();
+        }
+    );
+    it.each([
+        [
+            GAME_EVENTS.LEVEL_COMPLETED,
+            GAME_STATES.COMPLETED
+        ],
+        [
+            GAME_EVENTS.LEVEL_FAILED,
+            GAME_STATES.FAILED
+        ]
+    ])(
+        "preserves terminal outcome when %s arrives during resume",
+        async (outcomeEvent, expectedState) => {
+            const game = await createRunningLevel();
+
+            await controller.pauseLevel();
+
+            expect(controller.getState().state)
+                .toBe(GAME_STATES.PAUSED);
+
+            const originalResume = game.scene.resume;
+
+            const resumeSpy = vi
+                .spyOn(game.scene, "resume")
+                .mockImplementationOnce(() => { });
+
+            const resumedListener = vi.fn();
+
+            eventBus.on(
+                GAME_EVENTS.GAME_RESUMED,
+                resumedListener
+            );
+
+            const resumePromise = controller.resumeLevel();
+
+            await vi.waitFor(() => {
+                expect(resumeSpy).toHaveBeenCalledOnce();
+            });
+
+            // Complete the actual scene resume.
+            originalResume("TownScene");
+
+            // An outcome arrives before the controller
+            // finishes processing the resume command.
+            eventBus.emit(outcomeEvent, {
+                levelId: 1,
+                attemptId: controller.attemptId,
+                data: {}
+            });
+
+            const result = await resumePromise;
+
+            expect(result.ok).toBe(false);
+            expect(result.code).toBe("INVALID_STATE");
+            expect(result.state).toBe(expectedState);
+
+            expect(controller.getState().state)
+                .toBe(expectedState);
+
+            expect(resumedListener)
+                .not.toHaveBeenCalled();
+        }
+    );
+
+    it("ignores terminal outcomes while fully paused", async () => {
+        await createRunningLevel();
+
+        await controller.pauseLevel();
+
+        eventBus.emit(GAME_EVENTS.LEVEL_COMPLETED, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {}
+        });
+
+        eventBus.emit(GAME_EVENTS.LEVEL_FAILED, {
+            levelId: 1,
+            attemptId: controller.attemptId,
+            data: {}
+        });
+
+        expect(controller.getState().state)
+            .toBe(GAME_STATES.PAUSED);
+    });
+    it.each([
+        [
+            GAME_EVENTS.LEVEL_COMPLETED,
+            GAME_STATES.COMPLETED,
+            { result: { metrics: {} } }
+        ],
+        [
+            GAME_EVENTS.LEVEL_FAILED,
+            GAME_STATES.FAILED,
+            { reason: "UNKNOWN" }
+        ]
+    ])(
+        "freezes gameplay after %s without changing the terminal state",
+        async (outcomeEvent, expectedState, data) => {
+            const game = await createRunningLevel();
+
+            const pausedListener = vi.fn();
+
+            eventBus.on(
+                GAME_EVENTS.GAME_PAUSED,
+                pausedListener
+            );
+
+            eventBus.emit(outcomeEvent, {
+                levelId: 1,
+                attemptId: controller.attemptId,
+                data
+            });
+
+            await vi.waitFor(() => {
+                expect(game.scene.isPaused("TownScene"))
+                    .toBe(true);
+
+                expect(game.scene.isActive("TownScene"))
+                    .toBe(false);
+            });
+
+            expect(controller.getState().state)
+                .toBe(expectedState);
+
+            expect(pausedListener)
+                .not.toHaveBeenCalled();
+
+            const resumeResult =
+                await controller.resumeLevel();
+
+            expect(resumeResult.ok).toBe(false);
+
+            expect(resumeResult.code)
+                .toBe("INVALID_STATE");
+
+            expect(controller.getState().state)
+                .toBe(expectedState);
+        }
+    );
+    it("cancels pending level loading without waiting for Phaser READY", async () => {
+        createController();
+
+        const loadPromise = controller.loadLevel({
+            levelId: 1,
+            initialData: {}
+        });
+
+        await vi.waitFor(() => {
+            expect(Phaser.Game.instances)
+                .toHaveLength(1);
+
+            expect(controller.getState().state)
+                .toBe(GAME_STATES.LOADING);
+        });
+
+        const game = Phaser.Game.instances[0];
+
+        let loadResult;
+
+        const observedLoad = loadPromise.then(result => {
+            loadResult = result;
+        });
+
+        const destroyPromise = controller.destroyLevel();
+
+        try {
+            // Loading cancellation must not depend on READY.
+            await vi.waitFor(() => {
+                expect(loadResult?.ok).toBe(false);
+
+                expect(loadResult?.code)
+                    .toBe("LOAD_CANCELLED");
+            }, {
+                timeout: 500
+            });
+
+            expect(game.startedScenes)
+                .toHaveLength(0);
+
+        } finally {
+            // Allow the test to finish cleanup even
+            // when the regression assertion fails.
+            game.events.emit("ready");
+
+            await Promise.all([
+                observedLoad,
+                destroyPromise
+            ]);
+        }
+    });
+    it("rejects zero ship integrity for level 3", async () => {
+        const boundaryController = new GameController({
+            parent,
+            scenes: {}
+        });
+
+        const result = await boundaryController.loadLevel({
+            levelId: 3,
+            initialData: {
+                shipState: {
+                    shipIntegrity: 0
+                }
+            }
+        });
+
+        expect(result.ok).toBe(false);
+        expect(result.code).toBe("INVALID_SHIP_STATE");
+    });
 });

@@ -46,6 +46,8 @@ export class GameController {
 
         this.commandQueue = Promise.resolve();
         this.loadCancellationRequested = false;
+        this.loadFailureReported = false;
+        this.resumeInProgress = false;
         this.listenersRegistered = false;
 
         this.handleLevelReady =
@@ -53,6 +55,12 @@ export class GameController {
 
         this.handleLevelLoadFailed =
             this.handleLevelLoadFailed.bind(this);
+
+        this.handleLevelCompleted =
+            this.handleLevelCompleted.bind(this);
+
+        this.handleLevelFailed =
+            this.handleLevelFailed.bind(this);
     }
 
     /**
@@ -84,6 +92,16 @@ export class GameController {
             this.handleLevelLoadFailed
         );
 
+        eventBus.on(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            this.handleLevelCompleted
+        );
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_FAILED,
+            this.handleLevelFailed
+        );
+
         this.listenersRegistered = true;
     }
 
@@ -103,6 +121,16 @@ export class GameController {
         eventBus.off(
             GAME_EVENTS.LEVEL_LOAD_FAILED,
             this.handleLevelLoadFailed
+        );
+
+        eventBus.off(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            this.handleLevelCompleted
+        );
+
+        eventBus.off(
+            GAME_EVENTS.LEVEL_FAILED,
+            this.handleLevelFailed
         );
 
         this.listenersRegistered = false;
@@ -145,6 +173,8 @@ export class GameController {
             return;
         }
 
+        this.loadFailureReported = true;
+
         const error = new Error(
             event.data?.message || "Level failed to load"
         );
@@ -153,7 +183,98 @@ export class GameController {
 
         this.rejectLevelReady?.(error);
     }
+    handleLevelCompleted(event) {
+        this.handleLevelOutcome(
+            event,
+            GAME_STATES.COMPLETED
+        );
+    }
 
+    handleLevelFailed(event) {
+        this.handleLevelOutcome(
+            event,
+            GAME_STATES.FAILED
+        );
+    }
+    handleLevelOutcome(event, nextState) {
+        if (!this.isCurrentAttempt(event)) {
+            return;
+        }
+
+        const isResumingActiveScene =
+            this.state === GAME_STATES.PAUSED &&
+            this.resumeInProgress &&
+            this.activeSceneKey !== null &&
+            this.game?.scene.isActive(this.activeSceneKey);
+
+        if (
+            this.state !== GAME_STATES.RUNNING &&
+            !isResumingActiveScene
+        ) {
+            return;
+        }
+
+        this.state = nextState;
+
+        const attempt = {
+            levelId: this.levelId,
+            attemptId: this.attemptId
+        };
+
+        this.enqueueCommand(
+            () => this.freezeTerminalScene(attempt, nextState)
+        ).catch(error => {
+            console.error("Failed to freeze terminal scene:", error);
+        });
+    }
+
+    async freezeTerminalScene(attempt, terminalState) {
+        if (
+            !this.isCurrentAttempt(attempt) ||
+            this.state !== terminalState
+        ) {
+            return;
+        }
+
+        const game = this.game;
+        const sceneKey = this.activeSceneKey;
+
+        if (
+            !game ||
+            !sceneKey ||
+            !game.scene.isActive(sceneKey)
+        ) {
+            return;
+        }
+
+        const scene = game.scene.getScene(sceneKey);
+
+        if (!scene) {
+            return;
+        }
+
+        let onPaused;
+
+        const pausePromise = new Promise(resolve => {
+            onPaused = resolve;
+
+            scene.events.once(
+                Phaser.Scenes.Events.PAUSE,
+                onPaused
+            );
+        });
+
+        try {
+            game.scene.pause(sceneKey);
+
+            await pausePromise;
+        } finally {
+            scene.events.off(
+                Phaser.Scenes.Events.PAUSE,
+                onPaused
+            );
+        }
+    }
     /**
      * Serialize state-changing commands.
      */
@@ -277,7 +398,7 @@ export class GameController {
                 Array.isArray(shipState) ||
                 Object.keys(shipState).length !== 1 ||
                 !Number.isFinite(shipState.shipIntegrity) ||
-                shipState.shipIntegrity < 0 ||
+                shipState.shipIntegrity <= 0 ||
                 shipState.shipIntegrity > 100
             ) {
                 return this.failureResult("INVALID_SHIP_STATE");
@@ -304,6 +425,7 @@ export class GameController {
         this.levelId = levelId;
         this.attemptId = this.createAttemptId();
         this.loadCancellationRequested = false;
+        this.loadFailureReported = false;
 
         this.initialData = structuredClone(initialData);
 
@@ -320,17 +442,22 @@ export class GameController {
         // Prevent an unhandled rejection if cancellation
         // happens while ensureGame() is still pending.
         readyPromise.catch(() => { });
-
+        let sceneStartRequested = false;
         try {
             // Ensure that the single Phaser instance exists
-            await this.ensureGame();
+            const gameInitialization = this.ensureGame();
 
+            await Promise.race([
+                gameInitialization,
+                readyPromise.then(() => gameInitialization)
+            ]);
             if (this.loadCancellationRequested) {
                 const error = new Error("Level loading was cancelled");
                 error.code = "LOAD_CANCELLED";
                 throw error;
             }
             // Start the selected scene
+            sceneStartRequested = true;
             this.game.scene.start(sceneKey, {
                 levelId: this.levelId,
                 attemptId: this.attemptId,
@@ -343,9 +470,36 @@ export class GameController {
             return this.successResult();
 
         } catch (error) {
+            // Cancellation before scene startup.
+            // Let the queued destroy command finish engine cleanup.
+            if (
+                error?.code === "LOAD_CANCELLED" &&
+                !sceneStartRequested
+            ) {
+                return this.failureResult("LOAD_CANCELLED");
+            }
+            // Report controller-detected loading failures
+            // without duplicating a scene-reported failure.
+            if (
+                !this.loadFailureReported &&
+                error?.code !== "LOAD_CANCELLED"
+            ) {
+                this.loadFailureReported = true;
+
+                eventBus.emit(
+                    GAME_EVENTS.LEVEL_LOAD_FAILED,
+                    {
+                        levelId: this.levelId,
+                        attemptId: this.attemptId,
+                        data: {
+                            code: error?.code || "LEVEL_LOAD_FAILED",
+                            message: error?.message || "Level failed to load"
+                        }
+                    }
+                );
+            }
 
             const scene = this.game?.scene.getScene(sceneKey);
-
             // Stop the failed scene and wait for cleanup
             if (
                 scene &&
@@ -487,6 +641,11 @@ export class GameController {
 
             await pausePromise;
 
+            // Preserve an outcome received while pause was pending.
+            if (this.state !== GAME_STATES.RUNNING) {
+                return this.failureResult("INVALID_STATE");
+            }
+
             this.state = GAME_STATES.PAUSED;
 
             eventBus.emit(GAME_EVENTS.GAME_PAUSED, {
@@ -529,19 +688,30 @@ export class GameController {
                 );
             });
 
-            this.game.scene.resume(this.activeSceneKey);
+            this.resumeInProgress = true;
 
-            await resumePromise;
+            try {
+                this.game.scene.resume(this.activeSceneKey);
 
-            this.state = GAME_STATES.RUNNING;
+                await resumePromise;
 
-            eventBus.emit(GAME_EVENTS.GAME_RESUMED, {
-                levelId: this.levelId,
-                attemptId: this.attemptId,
-                data: {}
-            });
+                // Preserve an outcome received during resume.
+                if (this.state !== GAME_STATES.PAUSED) {
+                    return this.failureResult("INVALID_STATE");
+                }
 
-            return this.successResult();
+                this.state = GAME_STATES.RUNNING;
+
+                eventBus.emit(GAME_EVENTS.GAME_RESUMED, {
+                    levelId: this.levelId,
+                    attemptId: this.attemptId,
+                    data: {}
+                });
+
+                return this.successResult();
+            } finally {
+                this.resumeInProgress = false;
+            }
         });
     }
 
@@ -577,7 +747,6 @@ export class GameController {
                 return this.failureResult("SCENE_NOT_AVAILABLE");
             }
 
-            // Stop the previous attempt and wait for cleanup.
             // Stop the previous attempt and wait for cleanup.
             if (
                 this.game.scene.isActive(sceneKey) ||
@@ -653,6 +822,8 @@ export class GameController {
             const attemptId = this.attemptId;
 
             try {
+                // Wait for engine initialization before destroying it.
+                await this.gameReadyPromise;
                 if (sceneKey) {
                     const scene = game.scene.getScene(sceneKey);
 
@@ -682,14 +853,6 @@ export class GameController {
                     }
                 }
 
-                // Notify React after successful scene cleanup.
-                if (levelId !== null && attemptId !== null) {
-                    eventBus.emit(GAME_EVENTS.LEVEL_DESTROYED, {
-                        levelId,
-                        attemptId,
-                        data: {}
-                    });
-                }
 
                 this.unregisterListeners();
 
@@ -712,6 +875,14 @@ export class GameController {
                 this.activeSceneKey = null;
                 this.state = GAME_STATES.DESTROYED;
 
+                // Notify React after successful scene cleanup.
+                if (levelId !== null && attemptId !== null) {
+                    eventBus.emit(GAME_EVENTS.LEVEL_DESTROYED, {
+                        levelId,
+                        attemptId,
+                        data: {}
+                    });
+                }
                 return this.successResult();
 
             } catch {
