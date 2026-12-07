@@ -1,6 +1,8 @@
+
 import Phaser from "phaser";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 import { eventBus } from "../utils/eventBus.js";
+import { GAME_STATES } from "../config/gameStates.js";
 
 /**
  * Shared base class for reusable gameplay scenes.
@@ -14,6 +16,8 @@ export class BaseScene extends Phaser.Scene {
         this.initialData = null;
         this.cleanupCallbacks = [];
         this.cleanupErrors = [];
+        this.isReadyEmitted = false;
+        this.isLevelStarted = false;
     }
 
     /**
@@ -25,6 +29,9 @@ export class BaseScene extends Phaser.Scene {
         this.initialData = structuredClone(data.initialData);
 
         this.cleanupCallbacks = [];
+        this.cleanupErrors = [];
+        this.isReadyEmitted = false;
+        this.isLevelStarted = false;
 
         this.events.once(
             Phaser.Scenes.Events.SHUTDOWN,
@@ -40,8 +47,8 @@ export class BaseScene extends Phaser.Scene {
     }
 
     /**
-   * Emit a shared game event using the agreed envelope.
-   */
+     * Emit a shared game event using the agreed envelope.
+     */
     emitGameEvent(eventName, data = {}) {
         if (!Object.hasOwn(GAME_EVENTS, eventName)) {
             throw new Error(`Unknown game event: ${eventName}`);
@@ -64,6 +71,67 @@ export class BaseScene extends Phaser.Scene {
             attemptId: this.attemptId,
             data: structuredClone(data)
         });
+    }
+
+    /**
+     * Notify the Game Controller that the scene is ready.
+     */
+    markReady() {
+        if (this.isReadyEmitted) {
+            return false;
+        }
+
+        if (this.levelId === null || this.attemptId === null) {
+            throw new Error(
+                "Cannot mark scene ready without an active attempt"
+            );
+        }
+
+        this.isReadyEmitted = true;
+
+        this.emitGameEvent(GAME_EVENTS.LEVEL_READY, {
+            status: GAME_STATES.READY
+        });
+
+        return true;
+    }
+
+    /**
+     * Start gameplay after explicit approval.
+     */
+    startLevel() {
+        if (!this.isReadyEmitted || this.isLevelStarted) {
+            return false;
+        }
+
+        if (this.levelId === null || this.attemptId === null) {
+            return false;
+        }
+
+        this.isLevelStarted = true;
+
+        try {
+            this.onLevelStart();
+
+            this.emitGameEvent(
+                GAME_EVENTS.LEVEL_STARTED,
+                {
+                    status: GAME_STATES.RUNNING
+                }
+            );
+
+            return true;
+        } catch (error) {
+            this.isLevelStarted = false;
+            throw error;
+        }
+    }
+
+    /**
+     * Extension hook for level-specific start logic.
+     */
+    onLevelStart() {
+        // Override in gameplay scenes when needed.
     }
 
     /**
@@ -108,7 +176,10 @@ export class BaseScene extends Phaser.Scene {
         this.levelId = null;
         this.attemptId = null;
         this.initialData = null;
+        this.isLevelStarted = false;
 
-        this.cleanupErrors.push(...errors);
+        this.cleanupErrors = errors;
+
+        return errors;
     }
 }

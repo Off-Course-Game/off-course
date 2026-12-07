@@ -1,3 +1,4 @@
+
 import { BaseScene } from "./BaseScene.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 
@@ -5,8 +6,10 @@ import { GAME_EVENTS } from "../config/gameEvents.js";
  * Development-only scene for testing shared game systems.
  */
 export class SandboxScene extends BaseScene {
-    constructor() {
-        super("SandboxScene");
+    constructor(sceneKey = "SandboxScene") {
+        super(sceneKey);
+
+        this.activityStarted = false;
     }
 
     create() {
@@ -62,16 +65,14 @@ export class SandboxScene extends BaseScene {
                 text: "Test shared game systems"
             }
         );
+
+        this.markReady();
     }
 
     /**
      * Start sandbox activity after explicit approval.
      */
-    startSandboxActivity() {
-        if (this.activityStarted) {
-            return;
-        }
-
+    onLevelStart() {
         this.activityStarted = true;
 
         const timer = this.time.addEvent({
@@ -84,6 +85,10 @@ export class SandboxScene extends BaseScene {
                     `Elapsed time: ${this.elapsedSeconds} seconds`
                 );
             }
+        });
+
+        this.registerCleanup(() => {
+            timer.remove();
         });
 
         const keyboard = this.input.keyboard;
@@ -103,15 +108,18 @@ export class SandboxScene extends BaseScene {
         keyboard.on("keydown-E", handleKeyDown);
 
         this.registerCleanup(() => {
-            timer.remove();
-        });
-
-        this.registerCleanup(() => {
             keyboard.off("keydown-E", handleKeyDown);
         });
 
         this.registerCleanup(() => {
             this.activityStarted = false;
         });
+    }
+
+    /**
+     * Backward-compatible method for the development sandbox.
+     */
+    startSandboxActivity() {
+        return this.startLevel();
     }
 }
