@@ -665,6 +665,7 @@ export function createInteractionSystem({
      * with the shared game-system lifecycle, but this system has no
      * time-dependent state and intentionally does not use it.
      */
+
     function update(_deltaMs) {
         void _deltaMs;
 
@@ -674,7 +675,7 @@ export function createInteractionSystem({
 
         return refreshCurrentTarget()?.id ?? null;
     }
-    
+
     function pause() {
         if (!isStarted || isDestroyed || isPaused) {
             return;
