@@ -9,130 +9,170 @@ import { SandboxScene } from "./scenes/SandboxScene.js";
  * through the existing level registry.
  */
 class SandboxTownScene extends SandboxScene {
-    constructor() {
-        super("TownScene");
-    }
+  constructor() {
+    super("TownScene");
+  }
+}
+
+class SandboxShipRepairScene extends SandboxScene {
+  constructor() {
+    super("ShipRepairScene");
+  }
 }
 
 const scenes = {
-    TownScene: SandboxTownScene
+  TownScene: SandboxTownScene,
+  ShipRepairScene: SandboxShipRepairScene,
 };
 
-
-
 export function SandboxTestApp() {
-    const [controller, setController] = useState(null);
-    const [status, setStatus] = useState("Initializing...");
+  const [controller, setController] = useState(null);
+  const [status, setStatus] = useState("Initializing...");
 
-    const handleControllerReady = useCallback((instance) => {
-        setController(instance);
-        setStatus(instance ? "Game initialized" : "Game destroyed");
-    }, []);
+  const handleControllerReady = useCallback((instance) => {
+    setController(instance);
+    setStatus(instance ? "Game initialized" : "Game destroyed");
+  }, []);
 
-    const executeCommand = async (command) => {
-        if (!controller) {
-            setStatus("Game controller is not ready");
-            return;
-        }
+  const executeCommand = async (command) => {
+    if (!controller) {
+      setStatus("Game controller is not ready");
+      return;
+    }
 
-        try {
-            const result = await command();
+    try {
+      const gameBefore = controller.game;
 
-            setStatus(
-                result.ok
-                    ? `Success: ${result.state}`
-                    : `Failed: ${result.code}`
-            );
+      const result = await command();
 
-            console.log("Game command result:", result);
-        } catch (error) {
-            console.error("Game command failed:", error);
-            setStatus("Unexpected error");
-        }
-    };
+      const gameAfter = controller.game;
 
-    return (
-        <main>
-            <h1>OFF COURSE - A03 Sandbox</h1>
+      let nextStatus = result.ok
+        ? `Success: ${result.state}`
+        : `Failed: ${result.code}`;
 
-            <p>Status: {status}</p>
+      console.log("Game command result:", result);
 
-            <GameHost
-                scenes={scenes}
-                onControllerReady={handleControllerReady}
-                className="game-container"
-            />
+      // Verify a transition only when Level 2 reuses
+      // an existing Phaser instance (rather than being loaded as the first level).
+      if (result.ok && result.levelId === 2 && gameBefore && gameAfter) {
+        const transitionChecks = {
+          samePhaserInstance: gameBefore === gameAfter,
 
-            <section>
-                <button
-                    disabled={!controller}
-                    onClick={() => executeCommand(() =>
-                        controller.loadLevel({
-                            levelId: 1,
-                            initialData: {}
-                        })
-                    )}
-                >
-                    Load
-                </button>
+          townSceneInactive: !gameAfter.scene.isActive("TownScene"),
 
-                <button
-                    disabled={!controller}
-                    onClick={() => executeCommand(() =>
-                        controller.startLevel()
-                    )}
-                >
-                    Start
-                </button>
+          townSceneNotPaused: !gameAfter.scene.isPaused("TownScene"),
 
-                <button
-                    disabled={!controller}
-                    onClick={() => executeCommand(() =>
-                        controller.pauseLevel()
-                    )}
-                >
-                    Pause
-                </button>
+          shipRepairSceneActive: gameAfter.scene.isActive("ShipRepairScene"),
+        };
 
-                <button
-                    disabled={!controller}
-                    onClick={() => executeCommand(() =>
-                        controller.resumeLevel()
-                    )}
-                >
-                    Resume
-                </button>
+        const transitionPassed = Object.values(transitionChecks).every(Boolean);
 
-                <button
-                    disabled={!controller}
-                    onClick={() => executeCommand(() =>
-                        controller.restartLevel()
-                    )}
-                >
-                    Restart
-                </button>
+        console.log("Transition verification:", {
+          ...transitionChecks,
+          passed: transitionPassed,
+        });
 
-                <button
-                    disabled={!controller}
-                    onClick={() => executeCommand(() =>
-                        controller.destroyLevel()
-                    )}
-                >
-                    Destroy
-                </button>
-            </section>
-        </main>
-    );
+        nextStatus = transitionPassed
+          ? "Success: Level 2 transition verified"
+          : "Warning: Level 2 loaded, but transition verification failed";
+      }
+
+      setStatus(nextStatus);
+    } catch (error) {
+      console.error("Game command failed:", error);
+      setStatus("Unexpected error");
+    }
+  };
+
+  return (
+    <main>
+      <h1>OFF COURSE - A03 Sandbox</h1>
+
+      <p>Status: {status}</p>
+
+      <GameHost
+        scenes={scenes}
+        onControllerReady={handleControllerReady}
+        className="game-container"
+      />
+
+      <section>
+        <button
+          disabled={!controller}
+          onClick={() =>
+            executeCommand(() =>
+              controller.loadLevel({
+                levelId: 1,
+                initialData: {},
+              }),
+            )
+          }
+        >
+          Load Level 1
+        </button>
+
+        <button
+          disabled={!controller}
+          onClick={() =>
+            executeCommand(() =>
+              controller.loadLevel({
+                levelId: 2,
+                initialData: {},
+              }),
+            )
+          }
+        >
+          Load Level 2
+        </button>
+
+        <button
+          disabled={!controller}
+          onClick={() => executeCommand(() => controller.startLevel())}
+        >
+          Start
+        </button>
+
+        <button
+          disabled={!controller}
+          onClick={() => executeCommand(() => controller.pauseLevel())}
+        >
+          Pause
+        </button>
+
+        <button
+          disabled={!controller}
+          onClick={() => executeCommand(() => controller.resumeLevel())}
+        >
+          Resume
+        </button>
+
+        <button
+          disabled={!controller}
+          onClick={() => executeCommand(() => controller.restartLevel())}
+        >
+          Restart
+        </button>
+
+        <button
+          disabled={!controller}
+          onClick={() => executeCommand(() => controller.destroyLevel())}
+        >
+          Destroy
+        </button>
+      </section>
+    </main>
+  );
 }
 
 if (import.meta.env.DEV) {
-    const rootElement = document.getElementById("sandbox-root");
+  const rootElement = document.getElementById("sandbox-root");
 
-    if (rootElement) {
-        createRoot(rootElement).render(
-            <StrictMode>
-                <SandboxTestApp />
-            </StrictMode>
-        );
-    }
+  if (rootElement) {
+    createRoot(rootElement).render(
+      <StrictMode>
+        <SandboxTestApp />
+      </StrictMode>,
+    );
+  }
 }

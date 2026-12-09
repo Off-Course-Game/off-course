@@ -52,7 +52,7 @@ export class SandboxScene extends BaseScene {
         this.add.text(
             20,
             490,
-            "Press E to test keyboard input",
+            "E: Input | C: Complete | F: Fail",
             {
                 fontSize: "18px",
                 color: "#ffffff"
@@ -106,7 +106,41 @@ export class SandboxScene extends BaseScene {
         };
 
         keyboard.on("keydown-E", handleKeyDown);
+        const handleComplete = (event) => {
+            if (event.repeat) {
+                return;
+            }
 
+            this.emitGameEvent(
+                GAME_EVENTS.LEVEL_COMPLETED,
+                {
+                    result: {
+                        metrics: {}
+                    }
+                }
+            );
+        };
+
+        const handleFail = (event) => {
+            if (event.repeat) {
+                return;
+            }
+
+            this.emitGameEvent(
+                GAME_EVENTS.LEVEL_FAILED,
+                {
+                    reason: "UNKNOWN"
+                }
+            );
+        };
+
+        keyboard.on("keydown-C", handleComplete);
+        keyboard.on("keydown-F", handleFail);
+
+        this.registerCleanup(() => {
+            keyboard.off("keydown-C", handleComplete);
+            keyboard.off("keydown-F", handleFail);
+        });
         this.registerCleanup(() => {
             keyboard.off("keydown-E", handleKeyDown);
         });

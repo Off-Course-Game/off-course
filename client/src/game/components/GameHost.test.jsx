@@ -17,7 +17,6 @@ import {
     waitFor
 } from "@testing-library/react";
 
-import { GameHost } from "./GameHost.jsx";
 
 const {
     controllers,
@@ -70,11 +69,16 @@ function createController() {
 }
 
 describe("GameHost", () => {
+    let GameHost;
     let controller;
     let scenes;
     let onControllerReady;
 
-    beforeEach(() => {
+    beforeEach(async () => {
+        vi.resetModules();
+
+        ({ GameHost } = await import("./GameHost.jsx"));
+
         controllers.length = 0;
         constructorCalls.length = 0;
 
@@ -82,14 +86,17 @@ describe("GameHost", () => {
         controllers.push(controller);
 
         scenes = {
-            TestScene: class TestScene { }
+            TestScene: class TestScene {}
         };
 
         onControllerReady = vi.fn();
     });
 
-    afterEach(() => {
-        cleanup();
+    afterEach(async () => {
+        await act(async () => {
+            cleanup();
+        });
+
         vi.restoreAllMocks();
     });
 
@@ -308,5 +315,112 @@ describe("GameHost", () => {
         expect(constructorCalls).toHaveLength(1);
     });
 
+it("waits for destruction before mounting a new GameHost", async () => {
+    const firstController = controller;
+    const secondController = createController();
+    const deferred = createDeferred();
 
+    firstController.destroyLevel.mockReturnValue(
+        deferred.promise
+    );
+
+    const { unmount } = render(
+        <GameHost
+            scenes={scenes}
+            onControllerReady={onControllerReady}
+        />
+    );
+
+    await waitFor(() => {
+        expect(firstController.ensureGame)
+            .toHaveBeenCalledOnce();
+    });
+
+    controllers.push(secondController);
+
+    unmount();
+
+    await waitFor(() => {
+        expect(firstController.destroyLevel)
+            .toHaveBeenCalledOnce();
+    });
+
+    try {
+        await act(async () => {
+            render(
+                <GameHost
+                    scenes={scenes}
+                    onControllerReady={onControllerReady}
+                />
+            );
+        });
+
+        expect(secondController.ensureGame)
+            .not.toHaveBeenCalled();
+
+        expect(constructorCalls).toHaveLength(1);
+    } finally {
+        await act(async () => {
+            deferred.resolve({
+                ok: true,
+                state: "DESTROYED",
+                levelId: null,
+                attemptId: null
+            });
+        });
+    }
+
+    await waitFor(() => {
+        expect(secondController.ensureGame)
+            .toHaveBeenCalledOnce();
+    });
+});
+
+it("does not create another controller when cleanup fails", async () => {
+    const firstController = controller;
+    const secondController = createController();
+
+    firstController.destroyLevel.mockResolvedValue({
+        ok: false,
+        code: "CLEANUP_FAILED",
+        state: "FAILED",
+        levelId: 1,
+        attemptId: "test-attempt"
+    });
+
+    const { rerender } = render(
+        <GameHost
+            scenes={scenes}
+            onControllerReady={onControllerReady}
+        />
+    );
+
+    await waitFor(() => {
+        expect(firstController.ensureGame)
+            .toHaveBeenCalledOnce();
+    });
+
+    controllers.push(secondController);
+
+    const updatedScenes = {
+        AnotherScene: class AnotherScene {}
+    };
+
+    await act(async () => {
+        rerender(
+            <GameHost
+                scenes={updatedScenes}
+                onControllerReady={onControllerReady}
+            />
+        );
+    });
+
+    expect(firstController.destroyLevel)
+        .toHaveBeenCalledOnce();
+
+    expect(secondController.ensureGame)
+        .not.toHaveBeenCalled();
+
+    expect(constructorCalls).toHaveLength(1);
+});
 });

@@ -228,142 +228,291 @@ describe("BaseScene lifecycle", () => {
     });
 
     it("creates an independent deep copy of initialData", () => {
-    const initialData = {
-        shipState: {
-            shipIntegrity: 85
-        }
-    };
+        const initialData = {
+            shipState: {
+                shipIntegrity: 85
+            }
+        };
 
-    scene = new TestScene();
+        scene = new TestScene();
 
-    scene.init({
-        levelId: 3,
-        attemptId: "attempt-test-003",
-        initialData
+        scene.init({
+            levelId: 3,
+            attemptId: "attempt-test-003",
+            initialData
+        });
+
+        expect(scene.initialData).toEqual(initialData);
+        expect(scene.initialData).not.toBe(initialData);
+        expect(scene.initialData.shipState).not.toBe(
+            initialData.shipState
+        );
+
+        initialData.shipState.shipIntegrity = 20;
+
+        expect(scene.initialData.shipState.shipIntegrity).toBe(85);
     });
 
-    expect(scene.initialData).toEqual(initialData);
-    expect(scene.initialData).not.toBe(initialData);
-    expect(scene.initialData.shipState).not.toBe(
-        initialData.shipState
-    );
+    it("rejects unknown game events", () => {
+        initializeScene();
 
-    initialData.shipState.shipIntegrity = 20;
+        expect(() => {
+            scene.emitGameEvent("UNKNOWN_EVENT", {});
+        }).toThrow("Unknown game event: UNKNOWN_EVENT");
+    });
 
-    expect(scene.initialData.shipState.shipIntegrity).toBe(85);
-});
+    it("rejects invalid event data", () => {
+        initializeScene();
 
-it("rejects unknown game events", () => {
-    initializeScene();
+        expect(() => {
+            scene.emitGameEvent(
+                GAME_EVENTS.METRIC_CHANGED,
+                null
+            );
+        }).toThrow(TypeError);
 
-    expect(() => {
-        scene.emitGameEvent("UNKNOWN_EVENT", {});
-    }).toThrow("Unknown game event: UNKNOWN_EVENT");
-});
+        expect(() => {
+            scene.emitGameEvent(
+                GAME_EVENTS.METRIC_CHANGED,
+                []
+            );
+        }).toThrow(TypeError);
+    });
 
-it("rejects invalid event data", () => {
-    initializeScene();
+    it("does not emit events after cleanup", () => {
+        initializeScene();
 
-    expect(() => {
+        const listener = vi.fn();
+
+        eventBus.on(GAME_EVENTS.METRIC_CHANGED, listener);
+
+        scene.cleanupAttempt();
+
         scene.emitGameEvent(
             GAME_EVENTS.METRIC_CHANGED,
-            null
+            {
+                metricId: "stones",
+                value: 5
+            }
         );
-    }).toThrow(TypeError);
 
-    expect(() => {
+        expect(listener).not.toHaveBeenCalled();
+
+        eventBus.off(GAME_EVENTS.METRIC_CHANGED, listener);
+    });
+
+    it("does not execute cleanup callbacks more than once", () => {
+        initializeScene();
+
+        const cleanup = vi.fn();
+
+        scene.registerCleanup(cleanup);
+
+        scene.cleanupAttempt();
+        scene.cleanupAttempt();
+
+        expect(cleanup).toHaveBeenCalledOnce();
+    });
+
+    it("executes cleanup callbacks in reverse registration order", () => {
+        initializeScene();
+
+        const executionOrder = [];
+
+        scene.registerCleanup(() => {
+            executionOrder.push(1);
+        });
+
+        scene.registerCleanup(() => {
+            executionOrder.push(2);
+        });
+
+        scene.registerCleanup(() => {
+            executionOrder.push(3);
+        });
+
+        scene.cleanupAttempt();
+
+        expect(executionOrder).toEqual([3, 2, 1]);
+    });
+
+    it("rejects invalid cleanup callbacks", () => {
+        initializeScene();
+
+        expect(() => {
+            scene.registerCleanup(null);
+        }).toThrow(
+            "Cleanup callback must be a function"
+        );
+    });
+
+    it("does not emit LEVEL_STARTED if onLevelStart throws", () => {
+        initializeScene();
+
+        scene.markReady();
+
+        scene.onLevelStart = vi.fn(() => {
+            throw new Error("Start failed");
+        });
+
+        const listener = vi.fn();
+
+        eventBus.on(GAME_EVENTS.LEVEL_STARTED, listener);
+
+        expect(() => scene.startLevel()).toThrow("Start failed");
+
+        expect(scene.isLevelStarted).toBe(false);
+        expect(listener).not.toHaveBeenCalled();
+
+        eventBus.off(GAME_EVENTS.LEVEL_STARTED, listener);
+    });
+    it("emits LEVEL_COMPLETED only once per attempt", () => {
+        initializeScene();
+        scene.markReady();
+        scene.startLevel();
+
+        const listener = vi.fn();
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            listener
+        );
+
         scene.emitGameEvent(
-            GAME_EVENTS.METRIC_CHANGED,
-            []
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {}
         );
-    }).toThrow(TypeError);
-});
 
-it("does not emit events after cleanup", () => {
-    initializeScene();
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {}
+        );
 
-    const listener = vi.fn();
+        expect(listener).toHaveBeenCalledOnce();
+    });
+    it("does not emit completion after level failure", () => {
+        initializeScene();
+        scene.markReady();
+        scene.startLevel();
 
-    eventBus.on(GAME_EVENTS.METRIC_CHANGED, listener);
+        const failedListener = vi.fn();
+        const completedListener = vi.fn();
 
-    scene.cleanupAttempt();
+        eventBus.on(
+            GAME_EVENTS.LEVEL_FAILED,
+            failedListener
+        );
 
-    scene.emitGameEvent(
-        GAME_EVENTS.METRIC_CHANGED,
-        {
-            metricId: "stones",
-            value: 5
-        }
-    );
+        eventBus.on(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            completedListener
+        );
 
-    expect(listener).not.toHaveBeenCalled();
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_FAILED,
+            {}
+        );
 
-    eventBus.off(GAME_EVENTS.METRIC_CHANGED, listener);
-});
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_FAILED,
+            {}
+        );
 
-it("does not execute cleanup callbacks more than once", () => {
-    initializeScene();
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {}
+        );
 
-    const cleanup = vi.fn();
+        expect(failedListener).toHaveBeenCalledOnce();
 
-    scene.registerCleanup(cleanup);
+        expect(completedListener)
+            .not.toHaveBeenCalled();
+    });
+    it("allows a new outcome after restarting an attempt", () => {
+        initializeScene();
+        scene.markReady();
+        scene.startLevel();
 
-    scene.cleanupAttempt();
-    scene.cleanupAttempt();
+        const listener = vi.fn();
 
-    expect(cleanup).toHaveBeenCalledOnce();
-});
+        eventBus.on(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            listener
+        );
 
-it("executes cleanup callbacks in reverse registration order", () => {
-    initializeScene();
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {}
+        );
 
-    const executionOrder = [];
+        scene.cleanupAttempt();
 
-    scene.registerCleanup(() => {
-        executionOrder.push(1);
+        scene.init({
+            levelId: 1,
+            attemptId: "attempt-test-002",
+            initialData: {}
+        });
+
+        scene.markReady();
+        scene.startLevel();
+
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {}
+        );
+
+        expect(listener).toHaveBeenCalledTimes(2);
+
+        expect(listener.mock.calls[1][0].attemptId)
+            .toBe("attempt-test-002");
     });
 
-    scene.registerCleanup(() => {
-        executionOrder.push(2);
+    it("does not emit terminal outcomes before gameplay starts", () => {
+        initializeScene();
+        scene.markReady();
+
+        const completedListener = vi.fn();
+        const failedListener = vi.fn();
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            completedListener
+        );
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_FAILED,
+            failedListener
+        );
+
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {}
+        );
+
+        scene.emitGameEvent(
+            GAME_EVENTS.LEVEL_FAILED,
+            {}
+        );
+
+        expect(completedListener)
+            .not.toHaveBeenCalled();
+
+        expect(failedListener)
+            .not.toHaveBeenCalled();
     });
+    it("preserves cleanup errors across repeated cleanup", () => {
+        initializeScene();
 
-    scene.registerCleanup(() => {
-        executionOrder.push(3);
+        const cleanup = vi.fn(() => {
+            throw new Error("Cleanup failed");
+        });
+
+        scene.registerCleanup(cleanup);
+
+        scene.cleanupAttempt();
+        scene.cleanupAttempt();
+
+        expect(cleanup).toHaveBeenCalledOnce();
+        expect(scene.cleanupErrors).toHaveLength(1);
     });
-
-    scene.cleanupAttempt();
-
-    expect(executionOrder).toEqual([3, 2, 1]);
-});
-
-it("rejects invalid cleanup callbacks", () => {
-    initializeScene();
-
-    expect(() => {
-        scene.registerCleanup(null);
-    }).toThrow(
-        "Cleanup callback must be a function"
-    );
-});
-
-it("does not emit LEVEL_STARTED if onLevelStart throws", () => {
-    initializeScene();
-
-    scene.markReady();
-
-    scene.onLevelStart = vi.fn(() => {
-        throw new Error("Start failed");
-    });
-
-    const listener = vi.fn();
-
-    eventBus.on(GAME_EVENTS.LEVEL_STARTED, listener);
-
-    expect(() => scene.startLevel()).toThrow("Start failed");
-
-    expect(scene.isLevelStarted).toBe(false);
-    expect(listener).not.toHaveBeenCalled();
-
-    eventBus.off(GAME_EVENTS.LEVEL_STARTED, listener);
-});
 });

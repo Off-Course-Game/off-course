@@ -1,6 +1,20 @@
-
 import { useEffect, useRef } from "react";
 import { GameController } from "../systems/GameController.js";
+
+// Shared lifecycle coordination across GameHost instances.
+let lifecycleQueue = Promise.resolve();
+let currentController = null;
+
+/**
+ * Serialize initialization and destruction operations.
+ */
+function enqueueLifecycle(operation) {
+    const result = lifecycleQueue.then(operation);
+
+    lifecycleQueue = result.catch(() => {});
+
+    return result;
+}
 
 /**
  * React host for the shared Phaser game instance.
@@ -11,21 +25,22 @@ export function GameHost({
     className = ""
 }) {
     const parentRef = useRef(null);
-    const controllerRef = useRef(null);
-    const teardownPromiseRef = useRef(Promise.resolve());
-
 
     useEffect(() => {
         let active = true;
         let controller = null;
-        let initializationPromise = null;
 
-        const initialize = async () => {
-            // Wait for the previous controller to finish cleanup.
-            await teardownPromiseRef.current;
-
+        enqueueLifecycle(async () => {
             if (!active) {
                 return;
+            }
+
+            // Never create another controller while
+            // the previous controller still exists.
+            if (currentController !== null) {
+                throw new Error(
+                    "Previous game controller has not been destroyed"
+                );
             }
 
             controller = new GameController({
@@ -33,50 +48,55 @@ export function GameHost({
                 scenes
             });
 
-            controllerRef.current = controller;
+            currentController = controller;
 
-            initializationPromise = controller.ensureGame();
-
-            await initializationPromise;
+            await controller.ensureGame();
 
             if (active) {
                 onControllerReady?.(controller);
             }
-        };
-
-        initialize().catch((error) => {
+        }).catch((error) => {
             if (active) {
-                console.error("Failed to initialize game:", error);
+                console.error(
+                    "Failed to initialize game:",
+                    error
+                );
             }
         });
 
         return () => {
             active = false;
 
-            if (!controller) {
-                return;
-            }
-
-            const currentController = controller;
-
-            teardownPromiseRef.current = (async () => {
-                // Do not destroy Phaser while initialization is pending.
-                try {
-                    await initializationPromise;
-                } catch {
-                    // Initialization may fail during teardown.
+            enqueueLifecycle(async () => {
+                if (
+                    !controller ||
+                    currentController !== controller
+                ) {
+                    return;
                 }
 
-                await currentController.destroyLevel();
+                const result = await controller.destroyLevel();
 
-                if (controllerRef.current === currentController) {
-                    controllerRef.current = null;
-                    onControllerReady?.(null);
+                // Preserve ownership if destruction fails.
+                if (result?.ok !== true) {
+                    throw new Error(
+                        `Game destruction failed: ${
+                            result?.code ?? "UNKNOWN_ERROR"
+                        }`
+                    );
                 }
-            })();
+
+                currentController = null;
+
+                onControllerReady?.(null);
+            }).catch((error) => {
+                console.error(
+                    "Failed to destroy game:",
+                    error
+                );
+            });
         };
     }, [scenes, onControllerReady]);
-
 
     return (
         <div

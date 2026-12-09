@@ -1,4 +1,3 @@
-
 import Phaser from "phaser";
 
 import { createGameConfig } from "../config/gameConfig.js";
@@ -9,7 +8,10 @@ import {
     getSceneKey,
     isValidLevelId
 } from "../config/levelRegistry.js";
+import { BootScene } from "../scenes/BootScene.js";
+import { PreloadScene } from "../scenes/PreloadScene.js";
 
+const SCENE_SHUTDOWN_TIMEOUT_MS = 5000;
 
 /**
  * Shared controller for the Phaser game lifecycle.
@@ -46,6 +48,8 @@ export class GameController {
 
         this.commandQueue = Promise.resolve();
         this.loadCancellationRequested = false;
+        this.loadFailureReported = false;
+        this.resumeInProgress = false;
         this.listenersRegistered = false;
 
         this.handleLevelReady =
@@ -53,6 +57,56 @@ export class GameController {
 
         this.handleLevelLoadFailed =
             this.handleLevelLoadFailed.bind(this);
+
+        this.handleLevelCompleted =
+            this.handleLevelCompleted.bind(this);
+
+        this.handleLevelFailed =
+            this.handleLevelFailed.bind(this);
+    }
+
+    stopSceneAndWaitForShutdown(game, scene, sceneKey) {
+        return new Promise((resolve, reject) => {
+            const shutdownEvent = Phaser.Scenes.Events.SHUTDOWN;
+
+            let timeoutId;
+            let settled = false;
+
+            const finish = (error = null) => {
+                if (settled) {
+                    return;
+                }
+
+                settled = true;
+
+                clearTimeout(timeoutId);
+                scene.events.off(shutdownEvent, onShutdown);
+
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
+            };
+
+            const onShutdown = () => finish();
+
+            scene.events.once(shutdownEvent, onShutdown);
+
+            timeoutId = setTimeout(() => {
+                finish(
+                    new Error(
+                        `Timed out waiting for ${sceneKey} shutdown`
+                    )
+                );
+            }, SCENE_SHUTDOWN_TIMEOUT_MS);
+
+            try {
+                game.scene.stop(sceneKey);
+            } catch (error) {
+                finish(error);
+            }
+        });
     }
 
     /**
@@ -84,6 +138,16 @@ export class GameController {
             this.handleLevelLoadFailed
         );
 
+        eventBus.on(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            this.handleLevelCompleted
+        );
+
+        eventBus.on(
+            GAME_EVENTS.LEVEL_FAILED,
+            this.handleLevelFailed
+        );
+
         this.listenersRegistered = true;
     }
 
@@ -103,6 +167,16 @@ export class GameController {
         eventBus.off(
             GAME_EVENTS.LEVEL_LOAD_FAILED,
             this.handleLevelLoadFailed
+        );
+
+        eventBus.off(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            this.handleLevelCompleted
+        );
+
+        eventBus.off(
+            GAME_EVENTS.LEVEL_FAILED,
+            this.handleLevelFailed
         );
 
         this.listenersRegistered = false;
@@ -145,6 +219,8 @@ export class GameController {
             return;
         }
 
+        this.loadFailureReported = true;
+
         const error = new Error(
             event.data?.message || "Level failed to load"
         );
@@ -152,6 +228,100 @@ export class GameController {
         error.code = event.data?.code;
 
         this.rejectLevelReady?.(error);
+    }
+
+    handleLevelCompleted(event) {
+        this.handleLevelOutcome(
+            event,
+            GAME_STATES.COMPLETED
+        );
+    }
+
+    handleLevelFailed(event) {
+        this.handleLevelOutcome(
+            event,
+            GAME_STATES.FAILED
+        );
+    }
+
+    handleLevelOutcome(event, nextState) {
+        if (!this.isCurrentAttempt(event)) {
+            return;
+        }
+
+        const isResumingActiveScene =
+            this.state === GAME_STATES.PAUSED &&
+            this.resumeInProgress &&
+            this.activeSceneKey !== null &&
+            this.game?.scene.isActive(this.activeSceneKey);
+
+        if (
+            this.state !== GAME_STATES.RUNNING &&
+            !isResumingActiveScene
+        ) {
+            return;
+        }
+
+        this.state = nextState;
+
+        const attempt = {
+            levelId: this.levelId,
+            attemptId: this.attemptId
+        };
+
+        this.enqueueCommand(
+            () => this.freezeTerminalScene(attempt, nextState)
+        ).catch(error => {
+            console.error("Failed to freeze terminal scene:", error);
+        });
+    }
+
+    async freezeTerminalScene(attempt, terminalState) {
+        if (
+            !this.isCurrentAttempt(attempt) ||
+            this.state !== terminalState
+        ) {
+            return;
+        }
+
+        const game = this.game;
+        const sceneKey = this.activeSceneKey;
+
+        if (
+            !game ||
+            !sceneKey ||
+            !game.scene.isActive(sceneKey)
+        ) {
+            return;
+        }
+
+        const scene = game.scene.getScene(sceneKey);
+
+        if (!scene) {
+            return;
+        }
+
+        let onPaused;
+
+        const pausePromise = new Promise(resolve => {
+            onPaused = resolve;
+
+            scene.events.once(
+                Phaser.Scenes.Events.PAUSE,
+                onPaused
+            );
+        });
+
+        try {
+            game.scene.pause(sceneKey);
+
+            await pausePromise;
+        } finally {
+            scene.events.off(
+                Phaser.Scenes.Events.PAUSE,
+                onPaused
+            );
+        }
     }
 
     /**
@@ -179,7 +349,10 @@ export class GameController {
     async ensureGame() {
         if (!this.gameReadyPromise) {
             const game = new Phaser.Game(
-                createGameConfig(this.parent, [])
+                createGameConfig(this.parent, [
+                    BootScene,
+                    PreloadScene
+                ])
             );
 
             this.game = game;
@@ -229,8 +402,8 @@ export class GameController {
     }
 
     /**
- * Load a level and wait until its scene is ready.
- */
+     * Load a level and wait until its scene is ready.
+     */
     loadLevel(levelStartData) {
         return this.enqueueCommand(
             () => this.loadLevelInternal(levelStartData)
@@ -277,18 +450,13 @@ export class GameController {
                 Array.isArray(shipState) ||
                 Object.keys(shipState).length !== 1 ||
                 !Number.isFinite(shipState.shipIntegrity) ||
-                shipState.shipIntegrity < 0 ||
+                shipState.shipIntegrity <= 0 ||
                 shipState.shipIntegrity > 100
             ) {
                 return this.failureResult("INVALID_SHIP_STATE");
             }
         } else if (Object.keys(initialData).length !== 0) {
             return this.failureResult("INVALID_INITIAL_DATA");
-        }
-
-        // A new level can only load when no attempt is active
-        if (this.state !== GAME_STATES.DESTROYED) {
-            return this.failureResult("INVALID_STATE");
         }
 
         const sceneKey = getSceneKey(levelId);
@@ -300,10 +468,29 @@ export class GameController {
             return this.failureResult("SCENE_NOT_REGISTERED");
         }
 
+        const isInitialLoad =
+            this.state === GAME_STATES.DESTROYED;
+
+        const isNextLevelTransition =
+            this.state === GAME_STATES.COMPLETED;
+
+        if (!isInitialLoad && !isNextLevelTransition) {
+            return this.failureResult("INVALID_STATE");
+        }
+
+        if (isNextLevelTransition) {
+            const cleanupResult = await this.cleanupCompletedLevel();
+
+            if (!cleanupResult.ok) {
+                return cleanupResult;
+            }
+        }
+
         // Prepare the new attempt
         this.levelId = levelId;
         this.attemptId = this.createAttemptId();
         this.loadCancellationRequested = false;
+        this.loadFailureReported = false;
 
         this.initialData = structuredClone(initialData);
 
@@ -317,20 +504,31 @@ export class GameController {
         this.registerListeners();
 
         const readyPromise = this.createLevelReadyPromise();
+
         // Prevent an unhandled rejection if cancellation
         // happens while ensureGame() is still pending.
         readyPromise.catch(() => { });
 
+        let sceneStartRequested = false;
+
         try {
             // Ensure that the single Phaser instance exists
-            await this.ensureGame();
+            const gameInitialization = this.ensureGame();
+
+            await Promise.race([
+                gameInitialization,
+                readyPromise.then(() => gameInitialization)
+            ]);
 
             if (this.loadCancellationRequested) {
                 const error = new Error("Level loading was cancelled");
                 error.code = "LOAD_CANCELLED";
                 throw error;
             }
+
             // Start the selected scene
+            sceneStartRequested = true;
+
             this.game.scene.start(sceneKey, {
                 levelId: this.levelId,
                 attemptId: this.attemptId,
@@ -343,27 +541,64 @@ export class GameController {
             return this.successResult();
 
         } catch (error) {
-
-            const scene = this.game?.scene.getScene(sceneKey);
-
-            // Stop the failed scene and wait for cleanup
+            // Cancellation before scene startup.
+            // Let the queued destroy command finish engine cleanup.
             if (
-                scene &&
-                this.game.scene.isActive(sceneKey)
+                error?.code === "LOAD_CANCELLED" &&
+                !sceneStartRequested
             ) {
-                const shutdownPromise = new Promise(resolve => {
-                    scene.events.once(
-                        Phaser.Scenes.Events.SHUTDOWN,
-                        resolve
-                    );
-                });
-
-                this.game.scene.stop(sceneKey);
-
-                await shutdownPromise;
+                return this.failureResult("LOAD_CANCELLED");
             }
 
-            // Do not report DESTROYED if cleanup failed
+            // Report controller-detected loading failures
+            // without duplicating a scene-reported failure.
+            if (
+                !this.loadFailureReported &&
+                error?.code !== "LOAD_CANCELLED"
+            ) {
+                this.loadFailureReported = true;
+
+                eventBus.emit(
+                    GAME_EVENTS.LEVEL_LOAD_FAILED,
+                    {
+                        levelId: this.levelId,
+                        attemptId: this.attemptId,
+                        data: {
+                            code: error?.code || "LEVEL_LOAD_FAILED",
+                            message: error?.message || "Level failed to load"
+                        }
+                    }
+                );
+            }
+
+            const game = this.game;
+            const scene = game?.scene.getScene(sceneKey);
+
+            // Stop the failed scene and wait for cleanup.
+            if (
+                game &&
+                scene &&
+                (
+                    game.scene.isActive(sceneKey) ||
+                    game.scene.isPaused(sceneKey)
+                )
+            ) {
+                try {
+                    await this.stopSceneAndWaitForShutdown(
+                        game,
+                        scene,
+                        sceneKey
+                    );
+                } catch {
+                    // Keep the failed attempt available for a later
+                    // cleanup/restart attempt. Do not report DESTROYED.
+                    this.state = GAME_STATES.FAILED;
+
+                    return this.failureResult("CLEANUP_FAILED");
+                }
+            }
+
+            // Do not report DESTROYED if scene cleanup failed.
             if (scene?.cleanupErrors?.length > 0) {
                 this.state = GAME_STATES.FAILED;
 
@@ -403,6 +638,65 @@ export class GameController {
         }
     }
 
+    /**
+     * Clean up a completed level before loading the next one.
+     * Keeps the existing Phaser instance alive.
+     */
+    async cleanupCompletedLevel() {
+        const game = this.game;
+        const sceneKey = this.activeSceneKey;
+        const previousLevelId = this.levelId;
+        const previousAttemptId = this.attemptId;
+
+        if (!game || !sceneKey) {
+            return this.failureResult("GAME_NOT_AVAILABLE");
+        }
+
+        const scene = game.scene.getScene(sceneKey);
+
+        if (!scene) {
+            return this.failureResult("SCENE_NOT_AVAILABLE");
+        }
+
+        try {
+            if (
+                game.scene.isActive(sceneKey) ||
+                game.scene.isPaused(sceneKey)
+            ) {
+                await this.stopSceneAndWaitForShutdown(
+                    game,
+                    scene,
+                    sceneKey
+                );
+            }
+        } catch {
+            this.state = GAME_STATES.FAILED;
+
+            return this.failureResult("CLEANUP_FAILED");
+        }
+
+        if (scene.cleanupErrors?.length > 0) {
+            this.state = GAME_STATES.FAILED;
+
+            return this.failureResult("CLEANUP_FAILED");
+        }
+
+        eventBus.emit(GAME_EVENTS.LEVEL_DESTROYED, {
+            levelId: previousLevelId,
+            attemptId: previousAttemptId,
+            data: {}
+        });
+
+        // Reset the previous level, not the Phaser engine.
+        this.state = GAME_STATES.DESTROYED;
+        this.levelId = null;
+        this.attemptId = null;
+        this.initialData = null;
+        this.originalInitialData = null;
+        this.activeSceneKey = null;
+
+        return this.successResult();
+    }
 
     /**
      * Start the currently loaded level.
@@ -451,7 +745,6 @@ export class GameController {
         });
     }
 
-
     /**
      * Pause the currently running level.
      */
@@ -487,6 +780,11 @@ export class GameController {
 
             await pausePromise;
 
+            // Preserve an outcome received while pause was pending.
+            if (this.state !== GAME_STATES.RUNNING) {
+                return this.failureResult("INVALID_STATE");
+            }
+
             this.state = GAME_STATES.PAUSED;
 
             eventBus.emit(GAME_EVENTS.GAME_PAUSED, {
@@ -498,8 +796,6 @@ export class GameController {
             return this.successResult();
         });
     }
-
-
 
     /**
      * Resume the currently paused level.
@@ -529,22 +825,32 @@ export class GameController {
                 );
             });
 
-            this.game.scene.resume(this.activeSceneKey);
+            this.resumeInProgress = true;
 
-            await resumePromise;
+            try {
+                this.game.scene.resume(this.activeSceneKey);
 
-            this.state = GAME_STATES.RUNNING;
+                await resumePromise;
 
-            eventBus.emit(GAME_EVENTS.GAME_RESUMED, {
-                levelId: this.levelId,
-                attemptId: this.attemptId,
-                data: {}
-            });
+                // Preserve an outcome received during resume.
+                if (this.state !== GAME_STATES.PAUSED) {
+                    return this.failureResult("INVALID_STATE");
+                }
 
-            return this.successResult();
+                this.state = GAME_STATES.RUNNING;
+
+                eventBus.emit(GAME_EVENTS.GAME_RESUMED, {
+                    levelId: this.levelId,
+                    attemptId: this.attemptId,
+                    data: {}
+                });
+
+                return this.successResult();
+            } finally {
+                this.resumeInProgress = false;
+            }
         });
     }
-
 
     /**
      * Restart the current level with a fresh attempt.
@@ -565,34 +871,35 @@ export class GameController {
                 return this.failureResult("GAME_NOT_AVAILABLE");
             }
 
+            const game = this.game;
             const levelId = this.levelId;
             const initialData = structuredClone(
                 this.originalInitialData
             );
             const sceneKey = this.activeSceneKey;
 
-            const scene = this.game.scene.getScene(sceneKey);
+            const scene = game.scene.getScene(sceneKey);
 
             if (!scene) {
                 return this.failureResult("SCENE_NOT_AVAILABLE");
             }
 
-            // Stop the previous attempt and wait for cleanup.
-            // Stop the previous attempt and wait for cleanup.
+            // Stop the previous attempt exactly once and wait for cleanup.
             if (
-                this.game.scene.isActive(sceneKey) ||
-                this.game.scene.isPaused(sceneKey)
+                game.scene.isActive(sceneKey) ||
+                game.scene.isPaused(sceneKey)
             ) {
-                const shutdownPromise = new Promise(resolve => {
-                    scene.events.once(
-                        Phaser.Scenes.Events.SHUTDOWN,
-                        resolve
+                try {
+                    await this.stopSceneAndWaitForShutdown(
+                        game,
+                        scene,
+                        sceneKey
                     );
-                });
+                } catch {
+                    this.state = GAME_STATES.FAILED;
 
-                this.game.scene.stop(sceneKey);
-
-                await shutdownPromise;
+                    return this.failureResult("CLEANUP_FAILED");
+                }
             }
 
             // Do not start a new attempt if cleanup failed.
@@ -624,8 +931,6 @@ export class GameController {
         });
     }
 
-
-
     /**
      * Destroy the current level and Phaser instance.
      */
@@ -638,6 +943,7 @@ export class GameController {
 
             this.rejectLevelReady?.(error);
         }
+
         return this.enqueueCommand(async () => {
             if (!this.game) {
                 if (this.state === GAME_STATES.DESTROYED) {
@@ -653,6 +959,9 @@ export class GameController {
             const attemptId = this.attemptId;
 
             try {
+                // Wait for engine initialization before destroying it.
+                await this.gameReadyPromise;
+
                 if (sceneKey) {
                     const scene = game.scene.getScene(sceneKey);
 
@@ -663,16 +972,17 @@ export class GameController {
                             game.scene.isPaused(sceneKey)
                         )
                     ) {
-                        const shutdownPromise = new Promise(resolve => {
-                            scene.events.once(
-                                Phaser.Scenes.Events.SHUTDOWN,
-                                resolve
+                        try {
+                            await this.stopSceneAndWaitForShutdown(
+                                game,
+                                scene,
+                                sceneKey
                             );
-                        });
+                        } catch {
+                            this.state = GAME_STATES.FAILED;
 
-                        game.scene.stop(sceneKey);
-
-                        await shutdownPromise;
+                            return this.failureResult("CLEANUP_FAILED");
+                        }
                     }
 
                     if (scene?.cleanupErrors?.length > 0) {
@@ -680,15 +990,6 @@ export class GameController {
 
                         return this.failureResult("CLEANUP_FAILED");
                     }
-                }
-
-                // Notify React after successful scene cleanup.
-                if (levelId !== null && attemptId !== null) {
-                    eventBus.emit(GAME_EVENTS.LEVEL_DESTROYED, {
-                        levelId,
-                        attemptId,
-                        data: {}
-                    });
                 }
 
                 this.unregisterListeners();
@@ -712,6 +1013,15 @@ export class GameController {
                 this.activeSceneKey = null;
                 this.state = GAME_STATES.DESTROYED;
 
+                // Notify React after successful scene cleanup.
+                if (levelId !== null && attemptId !== null) {
+                    eventBus.emit(GAME_EVENTS.LEVEL_DESTROYED, {
+                        levelId,
+                        attemptId,
+                        data: {}
+                    });
+                }
+
                 return this.successResult();
 
             } catch {
@@ -721,7 +1031,6 @@ export class GameController {
             }
         });
     }
-
 
     /**
      * Return a standardized command result.
