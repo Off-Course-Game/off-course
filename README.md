@@ -6,8 +6,8 @@ Off Course is a full-stack 2D pirate adventure game developed as a collaborative
 
 | Technology | Version |
 |---|---|
-| Node.js (LTS) | 24.16.0 |
-| npm | 11.13.0 |
+| Node.js (LTS) | 24.22.3 |
+| npm | 11.19.1 |
 | React | 19.3.1 |
 | React Router DOM | 7.18.7 |
 | Phaser | 4.2.1 |
@@ -25,8 +25,8 @@ All developers must use the same Node.js and npm versions.
 
 Required tools:
 
-- Node.js 24.16.0 (LTS)
-- npm 11.13.0
+- Node.js 24.22.3 (LTS)
+- npm 11.19.1
 - Git
 - Visual Studio Code or another code editor
 
@@ -43,8 +43,8 @@ git --version
 Required versions:
 
 ```text
-v24.16.0
-11.13.0
+v24.22.3
+11.19.1
 ```
 
 If these versions are already installed, skip the Node.js installation step.
@@ -54,8 +54,8 @@ If these versions are already installed, skip the Node.js installation step.
 For standard Windows installations, run:
 
 ```powershell
-$installer = "$env:TEMP\node-v24.16.0-x64.msi"
-Invoke-WebRequest -Uri "https://nodejs.org/dist/v24.16.0/node-v24.16.0-x64.msi" -OutFile $installer
+$installer = "$env:TEMP\node-v24.22.3-x64.msi"
+Invoke-WebRequest -Uri "https://nodejs.org/dist/v24.22.3/node-v24.22.3-x64.msi" -OutFile $installer
 Start-Process msiexec.exe -ArgumentList "/i `"$installer`"" -Wait
 ```
 
@@ -64,8 +64,8 @@ Complete the installation wizard.
 If you use NVM for Windows:
 
 ```powershell
-nvm install 24.16.0
-nvm use 24.16.0
+nvm install 24.22.3
+nvm use 24.22.3
 ```
 
 Close Visual Studio Code completely and reopen it.
@@ -77,10 +77,10 @@ node -v
 npm -v
 ```
 
-Node.js 24.16.0 includes npm 11.13.0. If npm is different, run:
+Node.js 24.22.3 includes npm 11.19.1. If npm is different, run:
 
 ```powershell
-npm install -g npm@11.13.0
+npm install -g npm@11.19.1
 ```
 
 Do not install the latest Node.js or npm version automatically. Use the versions specified by the project.
@@ -189,8 +189,8 @@ git status
 
 Expected results:
 
-- Node.js version: `v24.16.0`
-- npm version: `11.13.0`
+- Node.js version: `v24.22.3`
+- npm version: `11.19.1`
 - Project dependencies match the committed lock files.
 - ESLint completes without errors.
 - The client build succeeds.
