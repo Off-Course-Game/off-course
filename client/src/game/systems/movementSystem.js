@@ -52,16 +52,21 @@ export function createMovementSystem({ player, inputSystem, walkSpeed, runSpeed 
         player.play(`player-idle-${lastDirection}`, false);
     }
 
+
     function pause() {
         active = false;
 
-        player.setVelocity(0, 0);
+        // The physics body may already be removed during scene shutdown.
+        if (player.body) {
+            player.setVelocity(0, 0);
+        }
 
-        player.anims.pause();
+        player.anims?.pause();
 
         pendingDirection = null;
         pendingDirectionTime = 0;
     }
+
 
     function resume() {
         active = true;

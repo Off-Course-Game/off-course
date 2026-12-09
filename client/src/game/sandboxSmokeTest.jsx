@@ -4,15 +4,7 @@ import { createRoot } from "react-dom/client";
 import { GameHost } from "./components/GameHost.jsx";
 import { SandboxScene } from "./scenes/SandboxScene.js";
 
-/**
- * Temporary adapter for testing SandboxScene
- * through the existing level registry.
- */
-class SandboxTownScene extends SandboxScene {
-  constructor() {
-    super("TownScene");
-  }
-}
+import { PlayerRuntimeDemoScene } from "./scenes/PlayerRuntimeDemoScene.js";
 
 class SandboxShipRepairScene extends SandboxScene {
   constructor() {
@@ -21,7 +13,7 @@ class SandboxShipRepairScene extends SandboxScene {
 }
 
 const scenes = {
-  TownScene: SandboxTownScene,
+  TownScene: PlayerRuntimeDemoScene,
   ShipRepairScene: SandboxShipRepairScene,
 };
 

@@ -13,6 +13,15 @@ export function createInputSystem({ scene }) {
 
     let active = false;
 
+    function focusGameCanvas() {
+        const canvas = scene.game?.canvas;
+
+        if (!canvas) return;
+
+        canvas.setAttribute("tabindex", "0");
+        canvas.focus({ preventScroll: true });
+    }
+
     function handleInteract(key, event) {
         if (!active || event.repeat) return;
 
@@ -78,6 +87,7 @@ export function createInputSystem({ scene }) {
 
     function start() {
         active = true;
+        focusGameCanvas();
     }
 
     function pause() {
@@ -93,6 +103,8 @@ export function createInputSystem({ scene }) {
 
     function resume() {
         active = true;
+        focusGameCanvas();
+
     }
 
     function destroy() {
@@ -103,6 +115,7 @@ export function createInputSystem({ scene }) {
     }
 
     function reset() {
+        focusGameCanvas();
         pause();
     }
     return {
