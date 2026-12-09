@@ -13,6 +13,24 @@ function createInitialProgress(overrides = {}) {
   });
 }
 
+// Verifies that validation fails for the expected field
+async function assertValidationError(progress, expectedPath) {
+  await assert.rejects(
+    progress.validate(),
+    error => {
+      assert.equal(error.name, "ValidationError");
+
+      assert.ok(
+        Object.hasOwn(error.errors, expectedPath),
+        `Expected validation error for "${expectedPath}", ` +
+        `but received: ${Object.keys(error.errors).join(", ")}`
+      );
+
+      return true;
+    }
+  );
+}
+
 // Valid metrics for each level
 const level1 = {
   levelId: 1,
@@ -55,7 +73,7 @@ test("GameProgress creates a document with correct default values", async () => 
 test("GameProgress rejects a document without userId", async () => {
   const progress = new GameProgress();
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "userId");
 });
 
 // Test 3: Valid progress after level 1
@@ -91,7 +109,7 @@ test("GameProgress rejects an inconsistent currentLevel", async () => {
     levelResults: [level1]
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "currentLevel");
 });
 
 // Test 6: Rejects skipped completed levels
@@ -108,7 +126,7 @@ test("GameProgress rejects non-sequential completedLevels", async () => {
     ]
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "completedLevels");
 });
 
 // Test 7: Rejects invalid ship integrity
@@ -122,7 +140,7 @@ test("GameProgress rejects invalid ship integrity", async () => {
     }
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "shipState");
 });
 
 // Test 8: Rejects ship state that does not match level 2 result
@@ -136,7 +154,7 @@ test("GameProgress rejects mismatched ship state", async () => {
     }
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "shipState");
 });
 
 // Test 9: Rejects ship state before level 2
@@ -150,7 +168,7 @@ test("GameProgress rejects ship state before level 2 completion", async () => {
     }
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "shipState");
 });
 
 // Test 10: Rejects invalid metrics
@@ -169,7 +187,7 @@ test("GameProgress rejects invalid level metrics", async () => {
     ]
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "levelResults.0.metrics");
 });
 
 // Test 11: Rejects mismatched level results
@@ -183,7 +201,7 @@ test("GameProgress rejects results that do not match completed levels", async ()
     }
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "levelResults");
 });
 
 // Test 12: Rejects incorrect game completion status
@@ -198,16 +216,22 @@ test("GameProgress rejects incorrect gameCompleted status", async () => {
     gameCompleted: true
   });
 
-  await assert.rejects(progress.validate());
+  await assertValidationError(progress, "gameCompleted");
 });
 
 // Test 13: Rejects unknown fields
 test("GameProgress rejects unknown fields", () => {
-  assert.throws(() => {
-    createInitialProgress({
-      unexpectedField: true
-    });
-  });
+  assert.throws(
+    () => {
+      createInitialProgress({
+        unexpectedField: true
+      });
+    },
+    {
+      name: "StrictModeError",
+      path: "unexpectedField"
+    }
+  );
 });
 
 // Test 14: Accepts completed game

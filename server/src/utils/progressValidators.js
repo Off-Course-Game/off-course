@@ -1,4 +1,4 @@
-import { TOTAL_LEVELS, SHIP_STATE_LEVEL } from "../config/gameConstants.js";
+import { FIRST_LEVEL, TOTAL_LEVELS, SHIP_STATE_LEVEL } from "../config/gameConstants.js";
 
 export function isNonNegativeInteger(value) {
   return Number.isInteger(value) && value >= 0;
@@ -13,6 +13,13 @@ export function isPositiveIntegrity(value) {
 }
 
 export function validateLevelMetrics(levelId, metrics) {
+  if (
+    !Number.isInteger(levelId) ||
+    levelId < FIRST_LEVEL ||
+    levelId > TOTAL_LEVELS
+  ) {
+    return false;
+  }
   if (!metrics || typeof metrics !== "object" || Array.isArray(metrics)) {
     return false;
   }
@@ -66,7 +73,7 @@ export function validateCompletedLevels(levels) {
   return (
     Array.isArray(levels) &&
     levels.length <= TOTAL_LEVELS &&
-    levels.every((level, index) => level === index + 1)
+    Array.from(levels).every((level, index) => level === index + 1)
   );
 }
 
@@ -106,7 +113,7 @@ export function getProgressConsistencyErrors(progress) {
   const validResults =
     Array.isArray(results) &&
     results.length === completed.length &&
-    results.every(
+    Array.from(results).every(
       (result, index) => result && result.levelId === completed[index]
     );
 

@@ -271,3 +271,46 @@ test("getProgressConsistencyErrors requires shipState after level 2", () => {
     const errors = getProgressConsistencyErrors({ ...afterLevel2, shipState: null });
     assert.ok(paths(errors).includes("shipState"));
 });
+
+test("validateLevelMetrics rejects invalid level identifiers", () => {
+    for (const levelId of ["constructor", "__proto__", "1", 1.5]) {
+        assert.equal(
+            validateLevelMetrics(levelId, {}),
+            false
+        );
+    }
+
+    assert.equal(
+        validateLevelMetrics("1", { score: 100, stones: 3 }),
+        false
+    );
+});
+
+test("validateCompletedLevels rejects sparse arrays", () => {
+    assert.equal(
+        validateCompletedLevels(new Array(3)),
+        false
+    );
+
+    assert.equal(
+        validateCompletedLevels([1, , 3]),
+        false
+    );
+});
+
+test("getProgressConsistencyErrors rejects sparse level results", () => {
+    const progress = {
+        currentLevel: 2,
+        completedLevels: [1],
+        levelResults: new Array(1),
+        shipState: null,
+        gameCompleted: false
+    };
+
+    const errors = getProgressConsistencyErrors(progress);
+
+    assert.deepEqual(
+        paths(errors),
+        ["levelResults"]
+    );
+});
