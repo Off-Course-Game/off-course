@@ -47,7 +47,7 @@ export class BaseScene extends Phaser.Scene {
             this
         );
     }
-    F
+
     /**
      * Emit a shared game event using the agreed envelope.
      */

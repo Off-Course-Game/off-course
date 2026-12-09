@@ -52,7 +52,7 @@ export class SandboxScene extends BaseScene {
         this.add.text(
             20,
             490,
-            "Press E to test keyboard input",
+            "E: Input | C: Complete | F: Fail",
             {
                 fontSize: "18px",
                 color: "#ffffff"
