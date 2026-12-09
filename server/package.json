@@ -4,7 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/gameProgress.test.js tests/progressValidators.test.js",
+    "test:model": "node --test tests/gameProgress.test.js",
+    "test:validators": "node --test tests/progressValidators.test.js",
+    "test:db": "node --env-file=.env --test tests/gameProgress.database.test.js",
+    "test:db:dns": "node --env-file=.env --import ./tests/dns-setup.js --test tests/gameProgress.database.test.js",
+    "test:all": "npm test && npm run test:db",
+    "test:all:dns": "npm test && npm run test:db:dns",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
   },
@@ -13,7 +19,6 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.13.1"
