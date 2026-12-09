@@ -14,7 +14,6 @@ Off Course is a full-stack 2D pirate adventure game developed as a collaborative
 | Vite | 8.4.1 |
 | Express | 5.3.0 |
 | Mongoose | 9.13.1 |
-| CORS | 2.8.6 |
 | Dotenv | 18.0.10 |
 | Nodemon | 3.1.11 |
 
@@ -149,7 +148,7 @@ Add the appropriate MongoDB connection strings locally. Do not put real credenti
 | Variable | Description |
 |---|---|
 | `PORT` | Express server port |
-| `CLIENT_URL` | Allowed client origin for CORS |
+| `CLIENT_URL` | Client application origin, reserved for future authentication and request-origin validation |
 | `MONGODB_URI` | MongoDB connection string used by the development server |
 | `MONGODB_TEST_URI` | MongoDB connection string used by database tests |
 
@@ -214,6 +213,18 @@ Server URL: http://localhost:3000
 
 The server loads environment variables and connects to MongoDB before it starts listening for requests. If the database connection fails, the server does not start.
 
+### Development API Proxy
+
+The Vite development server forwards relative `/api` requests to the Express server at `http://localhost:3000`.
+
+The agreed backend port for local development is `3000`.
+
+If the backend port is changed, update both the `PORT` value in `server/.env` and the proxy target in `client/vite.config.js`.
+
+Client components and services should use relative API paths, such as `/api/health`, rather than hardcoded backend URLs.
+
+The Vite proxy is used for local development only. Production deployment will use the agreed same-origin architecture.
+
 ### Terminal 2 — Client
 
 ```powershell
@@ -222,7 +233,13 @@ npm --prefix client run dev
 
 Client URL: http://localhost:5173
 
-Keep both terminals running during development. If Vite starts on a different port, check whether port 5173 is already in use. `CLIENT_URL` must match the actual client origin.
+Keep both terminals running during development.
+
+The client sends relative `/api` requests through the Vite development proxy.
+
+If Vite starts on a different port, check whether port 5173 is already in use and update `CLIENT_URL` to reflect the actual client origin.
+
+`CLIENT_URL` is reserved for future authentication and request-origin validation. It is not currently used by the server to configure CORS.
 
 ### Health Check
 
@@ -267,34 +284,56 @@ server/
     └── progressValidators.test.js
 ```
 
-### Run All Server Tests
+### Run Unit and Model Tests
 
 Run from the `server` directory:
 
 ```powershell
-node --env-file=.env --import ./tests/dns-setup.js --test
+npm test
 ```
 
-This runs the server test files, including MongoDB database integration tests.
+This runs the validator and model tests without requiring a MongoDB connection.
+
+### Run All Server Tests
+
+```powershell
+npm run test:all
+```
+
+This runs the unit, model and MongoDB integration tests.
+
+If the default DNS resolver cannot resolve MongoDB Atlas SRV records, and the workaround is permitted by the network policy, use:
+
+```powershell
+npm run test:all:dns
+```
 
 ### Run Database Tests Only
 
 ```powershell
-node --env-file=.env --import ./tests/dns-setup.js --test tests/gameProgress.database.test.js
+npm run test:db
+```
+
+With the optional DNS workaround:
+
+```powershell
+npm run test:db:dns
 ```
 
 Database tests use `MONGODB_TEST_URI`, not `MONGODB_URI`.
 
+A valid connection string pointing to the dedicated `off_course_test` database is required.
+
 ### Run Model Tests Only
 
 ```powershell
-node --test tests/gameProgress.test.js
+npm run test:model
 ```
 
 ### Run Validator Tests Only
 
 ```powershell
-node --test tests/progressValidators.test.js
+npm run test:validators
 ```
 
 ### DNS Configuration in Restricted Networks
@@ -331,56 +370,70 @@ If DNS resolution fails, use an organization-approved DNS configuration or anoth
 ## 9. Project Structure
 
 ```text
-off-course/
-├── client/
-│   ├── public/
-│   │   └── assets/
-│   │       ├── audio/
-│   │       ├── maps/
-│   │       ├── sprites/
-│   │       └── tilesets/
-│   └── src/
-│       ├── components/
-│       ├── context/
-│       ├── game/
-│       │   ├── config/
-│       │   ├── entities/
-│       │   ├── scenes/
-│       │   ├── systems/
-│       │   └── utils/
-│       ├── hooks/
-│       ├── pages/
-│       ├── services/
-│       ├── styles/
-│       ├── App.jsx
-│       ├── App.css
-│       ├── index.css
-│       └── main.jsx
-├── server/
-│   ├── src/
+client/
+├── public/
+│   └── assets/
+│       ├── audio/
+│       ├── maps/
+│       ├── sprites/
+│       └── tilesets/
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── game/
 │   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── server.js
-│   ├── tests/
-│   │   ├── dns-setup.js
-│   │   ├── gameProgress.database.test.js
-│   │   ├── gameProgress.test.js
-│   │   └── progressValidators.test.js
-│   ├── .npmrc
-│   ├── .env.example
-│   ├── package.json
-│   └── package-lock.json
-├── docs/
-│   ├── specification.md
-│   └── technical-specification.md
-├── .nvmrc
+│   │   ├── entities/
+│   │   ├── scenes/
+│   │   │   ├── BootScene.js
+│   │   │   ├── CaveScene.js
+│   │   │   ├── FortressScene.js
+│   │   │   ├── PreloadScene.js
+│   │   │   ├── SeaScene.js
+│   │   │   ├── ShipRepairScene.js
+│   │   │   └── TownScene.js
+│   │   ├── systems/
+│   │   └── utils/
+│   ├── hooks/
+│   ├── pages/
+│   ├── services/
+│   ├── styles/
+│   ├── App.css
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
 ├── .gitignore
-└── README.md
+├── .npmrc
+├── eslint.config.js
+├── index.html
+├── package.json
+├── package-lock.json
+├── README.md
+└── vite.config.js
+
+server/
+├── src/
+│   ├── config/
+│   │   ├── db.js
+│   │   └── gameConstants.js
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   │   └── GameProgress.js
+│   ├── routes/
+│   ├── services/
+│   ├── utils/
+│   │   └── progressValidators.js
+│   ├── app.js
+│   └── server.js
+├── tests/
+│   ├── dns-setup.js
+│   ├── gameProgress.database.test.js
+│   ├── gameProgress.test.js
+│   └── progressValidators.test.js
+├── .env.example
+├── .npmrc
+├── package.json
+└── package-lock.json
 ```
 
 Empty shared directories are preserved using `.gitkeep` files.

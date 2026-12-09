@@ -1,25 +1,3 @@
-test("GameProgress rejects unknown fields", () => {
-    assert.throws(
-        () => new GameProgress({ userId: new mongoose.Types.ObjectId(), unknown: 1 })
-    );
-});
-
-test("GameProgress rejects inconsistent progress and does not save it", async () => {
-    const userId = new mongoose.Types.ObjectId();
-
-    try {
-        await assert.rejects(
-            GameProgress.create({ userId, currentLevel: 3 }),
-            error => error.name === "ValidationError" && "currentLevel" in error.errors
-        );
-
-        assert.equal(await GameProgress.countDocuments({ userId }), 0);
-    } finally {
-        await GameProgress.deleteOne({ userId });
-    }
-});
-
-
 import "dotenv/config";
 
 import mongoose from "mongoose";
@@ -86,6 +64,34 @@ test("GameProgress does not allow duplicate userId documents", async () => {
             GameProgress.create({ userId }),
             error => error.code === 11000
         );
+    } finally {
+        await GameProgress.deleteOne({ userId });
+    }
+});
+
+test("GameProgress rejects unknown fields", () => {
+    assert.throws(
+        () => new GameProgress({
+            userId: new mongoose.Types.ObjectId(),
+            unknown: 1
+        }),
+        {
+            name: "StrictModeError",
+            path: "unknown"
+        }
+    );
+});
+
+test("GameProgress rejects inconsistent progress and does not save it", async () => {
+    const userId = new mongoose.Types.ObjectId();
+
+    try {
+        await assert.rejects(
+            GameProgress.create({ userId, currentLevel: 3 }),
+            error => error.name === "ValidationError" && "currentLevel" in error.errors
+        );
+
+        assert.equal(await GameProgress.countDocuments({ userId }), 0);
     } finally {
         await GameProgress.deleteOne({ userId });
     }
