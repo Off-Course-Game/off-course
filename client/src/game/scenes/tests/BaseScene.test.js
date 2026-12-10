@@ -97,10 +97,10 @@ vi.mock("phaser", () => {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Phaser from "phaser";
 
-import { BaseScene } from "./BaseScene.js";
-import { GAME_EVENTS } from "../config/gameEvents.js";
-import { GAME_STATES } from "../config/gameStates.js";
-import { eventBus } from "../utils/eventBus.js";
+import { BaseScene } from "../BaseScene.js";
+import { GAME_EVENTS } from "../../config/gameEvents.js";
+import { GAME_STATES } from "../../config/gameStates.js";
+import { eventBus } from "../../utils/eventBus.js";
 
 class TestScene extends BaseScene {
     constructor() {
