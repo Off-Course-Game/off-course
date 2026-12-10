@@ -137,6 +137,9 @@ export function createPlayerRuntime({
 
     return {
         player,
+    
+        onInteractPressed: (...args) =>
+            inputSystem.onInteractPressed(...args),
 
         registerObstacle: (...args) =>
             collisionSystem.registerObstacle(...args),

@@ -2,25 +2,26 @@
 import { BaseScene } from "./BaseScene.js";
 import { loadPlayerAssets } from "../utils/playerAssets.js";
 import { createPlayerRuntime } from "../systems/playerRuntime.js";
+import Phaser from "phaser";
+import { createInteractionSystem } from "../systems/interactionSystem.js";
+import { GAME_EVENTS } from "../config/gameEvents.js";
 
 /**
- * Integration demo for A03 (BaseScene)
- * and A04 (PlayerRuntime).
- *
- * This scene demonstrates how future gameplay
- * scenes should initialize and manage the player.
+ * Integration demo for A03 (BaseScene),
+ * A04 (PlayerRuntime) and B02 (InteractionSystem).
  */
 export class PlayerRuntimeDemoScene extends BaseScene {
 
-    constructor() {
-        super("TownScene");
-
+    constructor(sceneKey = "TownScene") {
+        super(sceneKey);
         this.playerRuntime = null;
+        this.interactionSystem = null;
         this.statusText = null;
+        this.interactionPrompt = null;
     }
 
     /**
-     * Load player sprite atlases before creating the player.
+     * Load player sprite atlases.
      */
     preload() {
         loadPlayerAssets(this);
@@ -47,7 +48,7 @@ export class PlayerRuntimeDemoScene extends BaseScene {
         this.add.text(
             24,
             52,
-            "Use arrow keys to move. Collect the gold object.",
+            "Collect gold automatically. Press E on blue.",
             {
                 fontSize: "14px",
                 color: "#ffffff"
@@ -64,7 +65,18 @@ export class PlayerRuntimeDemoScene extends BaseScene {
             }
         );
 
-        // Create the complete player runtime.
+        // Temporary interaction prompt for integration testing.
+        this.interactionPrompt = this.add.text(
+            24,
+            104,
+            "",
+            {
+                fontSize: "16px",
+                color: "#3498db"
+            }
+        );
+
+        // Create the complete player runtime (A04).
         this.playerRuntime = createPlayerRuntime({
             scene: this,
             x: width / 2,
@@ -83,6 +95,64 @@ export class PlayerRuntimeDemoScene extends BaseScene {
             this.playerRuntime = null;
         });
 
+        // Create the shared interaction system (B02).
+        this.interactionSystem = createInteractionSystem({
+            scene: this,
+            player: this.playerRuntime.player,
+            inputSystem: this.playerRuntime,
+            collisionSystem: this.playerRuntime,
+
+            emitInteractionAvailable: (payload) => {
+                this.emitGameEvent(
+                    GAME_EVENTS.INTERACTION_AVAILABLE,
+                    payload
+                );
+
+                console.log(
+                    "Interaction availability:",
+                    payload
+                );
+
+                if (this.interactionPrompt?.active) {
+                    this.interactionPrompt.setText(
+                        payload.available
+                            ? (payload.prompt ?? "")
+                            : ""
+                    );
+                }
+            }
+        });
+
+        // Connect InteractionSystem to the scene lifecycle.
+        const interactionSystem = this.interactionSystem;
+
+        const handlePause = () => interactionSystem.pause();
+        const handleResume = () => interactionSystem.resume();
+
+        this.events.on(
+            Phaser.Scenes.Events.PAUSE,
+            handlePause
+        );
+
+        this.events.on(
+            Phaser.Scenes.Events.RESUME,
+            handleResume
+        );
+
+        this.registerCleanup(() => {
+            this.events.off(
+                Phaser.Scenes.Events.PAUSE,
+                handlePause
+            );
+
+            this.events.off(
+                Phaser.Scenes.Events.RESUME,
+                handleResume
+            );
+
+            this.interactionSystem = null;
+        });
+
         // Create static obstacles.
         this.createObstacle(
             width * 0.7,
@@ -98,10 +168,16 @@ export class PlayerRuntimeDemoScene extends BaseScene {
             45
         );
 
-        // Create a collectible.
+        // Create an automatic collectible.
         this.createCollectible(
             width * 0.25,
             height * 0.4
+        );
+
+        // Create a manual interaction target.
+        this.createManualInteraction(
+            width * 0.75,
+            height * 0.75
         );
 
         // Notify GameController that the scene is ready.
@@ -128,7 +204,7 @@ export class PlayerRuntimeDemoScene extends BaseScene {
     }
 
     /**
-     * Create a collectible using the shared overlap system.
+     * Create an AUTO interaction using B02.
      */
     createCollectible(x, y) {
         const collectible = this.add.circle(
@@ -142,27 +218,52 @@ export class PlayerRuntimeDemoScene extends BaseScene {
 
         this.physics.add.existing(collectible, true);
 
-        let collected = false;
-        let overlapHandle;
+        this.interactionSystem.register({
+            id: "demo-collectible",
+            target: collectible,
+            mode: "AUTO",
+            isAvailable: () => true,
 
-        overlapHandle = this.playerRuntime.registerOverlap(
-            collectible,
-            () => {
-                if (collected) return;
-
-                collected = true;
-
-                this.playerRuntime.unregisterOverlap(
-                    overlapHandle
-                );
-
+            onInteract: () => {
                 collectible.destroy();
 
                 this.statusText.setText(
                     "Status: Collectible collected!"
                 );
             }
+        });
+    }
+
+    /**
+     * Create a MANUAL interaction using B02.
+     */
+    createManualInteraction(x, y) {
+        const target = this.add.circle(
+            x,
+            y,
+            22,
+            0x3498db
         );
+
+        target.setDepth(y + 22);
+
+        this.physics.add.existing(target, true);
+
+        this.interactionSystem.register({
+            id: "demo-manual",
+            target,
+            mode: "MANUAL",
+            prompt: "Press E to interact",
+            isAvailable: () => true,
+
+            onInteract: () => {
+                target.destroy();
+
+                this.statusText.setText(
+                    "Status: Manual interaction completed!"
+                );
+            }
+        });
     }
 
     /**
@@ -170,6 +271,7 @@ export class PlayerRuntimeDemoScene extends BaseScene {
      */
     onLevelStart() {
         this.playerRuntime?.start();
+        this.interactionSystem?.start();
 
         this.statusText?.setText(
             "Status: Running"
@@ -177,9 +279,10 @@ export class PlayerRuntimeDemoScene extends BaseScene {
     }
 
     /**
-     * Update player movement and depth sorting.
+     * Update player movement, depth and interactions.
      */
     update(time, delta) {
         this.playerRuntime?.update(delta);
+        this.interactionSystem?.update(delta);
     }
 }
