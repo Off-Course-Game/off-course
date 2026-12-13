@@ -1,19 +1,21 @@
 
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
-// Allow requests from the configured frontend.
 app.use(cors({
     origin: process.env.CLIENT_URL || false,
     credentials: true
 }));
 
-// Parse incoming JSON requests.
 app.use(express.json());
+
+// Parse authentication cookies before protected routes.
+app.use(cookieParser());
 
 // Authentication routes.
 app.use("/api/auth", authRoutes);

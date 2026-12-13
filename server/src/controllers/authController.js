@@ -7,7 +7,8 @@ import {
 import {
     assertSessionConfiguration,
     createSessionToken,
-    setSessionCookie
+    setSessionCookie,
+    clearSessionCookie
 } from "../utils/authSession.js";
 
 // Handle registration requests.
@@ -122,4 +123,23 @@ export async function loginController(req, res) {
             }
         });
     }
+}
+
+// Return the authenticated user's profile.
+export function getMeController(req, res) {
+    return res.status(200).json({
+        success: true,
+        data: {
+            user: req.user
+        }
+    });
+}
+
+export function logoutController(req, res) {
+    clearSessionCookie(res);
+
+    return res.status(200).json({
+        success: true,
+        data: {}
+    });
 }
