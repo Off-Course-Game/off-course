@@ -1,0 +1,295 @@
+
+/*
+ * Temporary functional HUD styling.
+ *
+ * Layout follows the approved screen sketch.
+ * Visual tokens and assets will be coordinated with E.
+ */
+
+.game-hud {
+    --hud-background: #f4f4f4;
+    --hud-text: #222222;
+    --hud-border: #b8b8b8;
+    --hud-muted: #656565;
+    --hud-track: #d5d5d5;
+    --hud-progress: #626e79;
+
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+
+    width: 100%;
+    min-width: 0;
+
+    background: var(--hud-background);
+    color: var(--hud-text);
+    border-top: 1px solid var(--hud-border);
+
+    direction: ltr;
+    font-family: inherit;
+    text-align: left;
+}
+
+.game-hud *,
+.game-hud *::before,
+.game-hud *::after {
+    box-sizing: border-box;
+}
+
+/* Left section: shared game controls */
+
+.game-hud .hud-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+    padding: 12px;
+
+    border-right: 1px solid var(--hud-border);
+}
+
+.game-hud .hud-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+    padding: 4px;
+
+    min-width: 52px;
+
+    border: 0;
+    background: transparent;
+    color: inherit;
+
+    font: inherit;
+    cursor: pointer;
+}
+
+.game-hud .hud-control__icon {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    border: 1px solid var(--hud-border);
+    border-radius: 50%;
+
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.game-hud .hud-control__label {
+    font-size: 12px;
+}
+
+.game-hud .hud-control:hover:not(:disabled)
+.hud-control__icon {
+    background: var(--hud-track);
+}
+
+.game-hud .hud-control:focus-visible {
+    outline: 2px solid var(--hud-progress);
+    outline-offset: 3px;
+}
+
+.game-hud .hud-control:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* Right section: objective and level-specific data */
+
+.game-hud .hud-content {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.game-hud .hud-objective {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+
+    gap: 4px 10px;
+}
+
+.game-hud .hud-objective__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hud-muted);
+}
+
+.game-hud .hud-objective__text {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.game-hud .hud-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    gap: 10px 20px;
+}
+
+.game-hud .hud-metric {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 70px;
+    max-width: 100%;
+
+    gap: 4px;
+}
+
+.game-hud .hud-metric__label {
+    font-size: 12px;
+    color: var(--hud-muted);
+    overflow-wrap: anywhere;
+}
+
+.game-hud .hud-metric__value {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.game-hud .hud-metric__missing {
+    color: var(--hud-muted);
+}
+
+/* Progress metrics */
+
+.game-hud .hud-progress {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+.game-hud .hud-progress__track {
+    flex: 1 1 90px;
+
+    width: 90px;
+    min-width: 50px;
+    height: 8px;
+
+    border-radius: 4px;
+
+    background: var(--hud-track);
+    overflow: hidden;
+}
+
+.game-hud .hud-progress__fill {
+    height: 100%;
+    background: var(--hud-progress);
+}
+
+/* Boolean status metrics */
+
+.game-hud .hud-status {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Compass metrics */
+
+.game-hud .hud-compass {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+.game-hud .hud-compass__needle {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 24px;
+    height: 24px;
+
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* Fault warnings and interaction prompts */
+
+.game-hud .hud-warnings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.game-hud .hud-warnings:empty {
+    display: none;
+}
+
+.game-hud .hud-warning {
+    display: flex;
+    align-items: baseline;
+
+    gap: 6px;
+    padding: 4px 8px;
+
+    border: 1px solid var(--hud-border);
+    border-radius: 4px;
+
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.game-hud .hud-interaction {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.game-hud .hud-placeholder,
+.game-hud .hud-configuration-error {
+    margin: 0;
+    font-size: 13px;
+    color: var(--hud-muted);
+}
+
+/* Keep the HUD usable when the desktop window narrows. */
+
+@media (max-width: 760px) {
+    .game-hud .hud-controls {
+        gap: 4px;
+        padding: 8px;
+    }
+
+    .game-hud .hud-control {
+        min-width: 42px;
+    }
+
+    .game-hud .hud-control__icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .game-hud .hud-content {
+        padding: 8px;
+    }
+
+    .game-hud .hud-metrics {
+        gap: 8px 12px;
+    }
+}
