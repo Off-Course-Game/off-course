@@ -1,0 +1,20 @@
+/* Shared application shell only. Screen-specific styles belong beside each page. */
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.dev-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #ccc;
+}
+
+.placeholder-page {
+  width: min(100% - 2rem, 64rem);
+  margin: 0 auto;
+  padding: 4rem 0;
+  text-align: center;
+}
