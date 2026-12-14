@@ -12,25 +12,25 @@ import GameProgress from "../src/models/GameProgress.js";
 import { registerUser } from "../src/services/authService.js";
 
 const uri = process.env.MONGODB_TEST_URI;
+const clientOrigin = process.env.CLIENT_URL;
+const password = "StrongPassword123!";
 
 if (!uri) {
     throw new Error("MONGODB_TEST_URI is not configured");
 }
 
-const databaseName = new URL(uri).pathname
-    .replace(/^\/+/, "")
-    .split("?")[0];
+const databaseName = new URL(uri).pathname.replace(/^\/+/, "");
 
 if (databaseName !== "off_course_test") {
     throw new Error("Tests can only run against off_course_test");
 }
 
-if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not configured");
+if (!clientOrigin) {
+    throw new Error("CLIENT_URL is not configured");
 }
 
 before(async () => {
-    await mongoose.connect(uri);
+    await mongoose.connect(uri, { dbName: "off_course_test" });
     await User.init();
     await GameProgress.init();
 });
@@ -38,6 +38,14 @@ before(async () => {
 after(async () => {
     await mongoose.disconnect();
 });
+
+// Valid POST requests must include the agreed CSRF headers.
+function securePost(path) {
+    return request(app)
+        .post(path)
+        .set("Origin", clientOrigin)
+        .set("X-CSRF-Protection", "1");
+}
 
 function uniqueUsername() {
     return `http${randomBytes(5).toString("hex")}`;
@@ -47,7 +55,7 @@ function registrationData(username, email = `${username}@example.com`) {
     return {
         username,
         email,
-        password: "StrongPassword123!",
+        password,
         characterName: "Captain Maya"
     };
 }
@@ -65,34 +73,34 @@ async function cleanupUser(username) {
     await User.deleteOne({ _id: user._id });
 }
 
-async function loginAndGetCookie(username) {
-    const response = await request(app)
-        .post("/api/auth/login")
-        .send({
-            identifier: username,
-            password: "StrongPassword123!"
-        });
+function assertPublicProfile(user, username, id) {
+    assert.ok(user.id);
 
-    assert.equal(response.status, 200);
+    if (id !== undefined) {
+        assert.equal(user.id, id);
+    }
 
-    const cookies = response.headers["set-cookie"];
+    assert.equal(user.username, username);
+    assert.equal(user.email, `${username}@example.com`);
+    assert.equal(user.characterName, "Captain Maya");
+    assert.equal(user.tutorialCompleted, false);
+    assert.equal(user.password, undefined);
+    assert.equal(user.passwordHash, undefined);
+    assert.equal(user.token, undefined);
 
-    assert.ok(cookies);
-
-    const sessionCookie = cookies.find(cookie =>
-        cookie.startsWith("off_course_session=")
-    );
-
-    assert.ok(sessionCookie);
-
-    return sessionCookie.split(";")[0];
+    assert.deepEqual(Object.keys(user).sort(), [
+        "characterName",
+        "email",
+        "id",
+        "tutorialCompleted",
+        "username"
+    ]);
 }
 
-// Verify the authentication cookie and its JWT.
-function assertSessionCookie(response, userId) {
+function getSessionCookie(response) {
     const cookies = response.headers["set-cookie"];
 
-    assert.ok(cookies, "Set-Cookie header must exist");
+    assert.ok(Array.isArray(cookies), "Set-Cookie header must exist");
 
     const cookie = cookies.find(value =>
         value.startsWith("off_course_session=")
@@ -100,97 +108,183 @@ function assertSessionCookie(response, userId) {
 
     assert.ok(cookie, "Session cookie must exist");
 
-    assert.match(cookie, /HttpOnly/i);
-    assert.match(cookie, /SameSite=Lax/i);
-    assert.match(cookie, /Path=\/api/i);
-    assert.match(cookie, /Max-Age=86400/i);
+    return cookie;
+}
+
+function assertSessionCookie(response, userId) {
+    const cookie = getSessionCookie(response);
+
+    assert.match(cookie, /;\s*HttpOnly(?:;|$)/i);
+    assert.match(cookie, /;\s*Path=\/api(?:;|$)/i);
+    assert.match(cookie, /;\s*SameSite=Lax(?:;|$)/i);
+    assert.match(cookie, /;\s*Max-Age=86400(?:;|$)/i);
+    assert.doesNotMatch(cookie, /;\s*Domain=/i);
+
+    if (process.env.NODE_ENV === "production") {
+        assert.match(cookie, /;\s*Secure(?:;|$)/i);
+    } else {
+        assert.doesNotMatch(cookie, /;\s*Secure(?:;|$)/i);
+    }
 
     const token = cookie
         .split(";")[0]
         .slice("off_course_session=".length);
 
-    const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET,
-        { algorithms: ["HS256"] }
-    );
+    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ["HS256"]
+    });
 
-    assert.equal(decoded.sub, userId);
-    assert.ok(decoded.exp > decoded.iat);
+    assert.equal(payload.sub, userId);
+    assert.ok(Number.isInteger(payload.iat));
+    assert.ok(Number.isInteger(payload.exp));
+    assert.equal(payload.exp - payload.iat, 86400);
 }
 
 function assertSessionCookieCleared(response) {
-    const cookies = response.headers["set-cookie"];
-
-    assert.ok(cookies, "Set-Cookie header must exist");
-
-    const cookie = cookies.find(value =>
-        value.startsWith("off_course_session=")
-    );
-
-    assert.ok(cookie, "Session cookie must be cleared");
+    const cookie = getSessionCookie(response);
 
     assert.match(cookie, /^off_course_session=;/);
-    assert.match(cookie, /HttpOnly/i);
-    assert.match(cookie, /Path=\/api/i);
-    assert.match(cookie, /SameSite=Lax/i);
+    assert.match(cookie, /;\s*HttpOnly(?:;|$)/i);
+    assert.match(cookie, /;\s*Path=\/api(?:;|$)/i);
+    assert.match(cookie, /;\s*SameSite=Lax(?:;|$)/i);
+    assert.doesNotMatch(cookie, /;\s*Domain=/i);
+
+    if (process.env.NODE_ENV === "production") {
+        assert.match(cookie, /;\s*Secure(?:;|$)/i);
+    }
+
+    const expires = cookie.match(/;\s*Expires=([^;]+)/i);
+
+    assert.ok(expires, "Cleared cookie must have an expiration date");
+    assert.ok(Date.parse(expires[1]) < Date.now());
 }
 
-// 1. Registration
+async function loginAndGetCookie(username) {
+    const response = await securePost("/api/auth/login")
+        .send({
+            identifier: username,
+            password
+        });
+
+    assert.equal(response.status, 200);
+
+    return getSessionCookie(response).split(";")[0];
+}
+
+
+// ==================================================
+// Registration
+// ==================================================
 
 test("POST /api/auth/register creates account and returns session cookie", async () => {
     const username = uniqueUsername();
-    const input = registrationData(username);
 
     try {
-        const response = await request(app)
-            .post("/api/auth/register")
-            .send(input);
+        const response = await securePost("/api/auth/register")
+            .send(registrationData(username));
 
         assert.equal(response.status, 201);
         assert.equal(response.body.success, true);
 
         const user = response.body.data.user;
 
-        assert.ok(user.id);
-        assert.equal(user.username, username);
-        assert.equal(user.email, input.email);
-        assert.equal(user.characterName, input.characterName);
-
-        assert.equal(user.password, undefined);
-        assert.equal(user.passwordHash, undefined);
-
+        assertPublicProfile(user, username);
         assertSessionCookie(response, user.id);
+
+        assert.equal(response.body.data.token, undefined);
+
+        const savedUser = await User.findOne({ username });
+
+        assert.ok(savedUser);
+        assert.equal(savedUser._id.toString(), user.id);
+
+        const progress = await GameProgress.findOne({
+            userId: savedUser._id
+        });
+
+        assert.ok(progress);
+        assert.equal(progress.currentLevel, 1);
+        assert.deepEqual([...progress.completedLevels], []);
 
     } finally {
         await cleanupUser(username);
     }
 });
 
-// 2. Duplicate username
 
 test("POST /api/auth/register rejects duplicate username", async () => {
     const username = uniqueUsername();
 
     try {
-        const input = registrationData(username);
+        await createAccount(username);
 
-        await request(app)
-            .post("/api/auth/register")
-            .send(input);
-
-        const response = await request(app)
-            .post("/api/auth/register")
-            .send(registrationData(
-                username,
-                `${uniqueUsername()}@example.com`
-            ));
+        const response = await securePost("/api/auth/register")
+            .send(
+                registrationData(
+                    username.toUpperCase(),
+                    `${uniqueUsername()}@example.com`
+                )
+            );
 
         assert.equal(response.status, 409);
         assert.equal(response.body.success, false);
+        assert.equal(response.body.error.code, "USERNAME_TAKEN");
+        assert.equal(response.headers["set-cookie"], undefined);
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("POST /api/auth/register rejects duplicate email", async () => {
+    const username = uniqueUsername();
+    const secondUsername = uniqueUsername();
+
+    try {
+        await createAccount(username);
+
+        const response = await securePost("/api/auth/register")
+            .send(
+                registrationData(
+                    secondUsername,
+                    `${username}@example.com`.toUpperCase()
+                )
+            );
+
+        assert.equal(response.status, 409);
+        assert.equal(response.body.success, false);
+        assert.equal(response.body.error.code, "EMAIL_TAKEN");
+        assert.equal(response.headers["set-cookie"], undefined);
+
         assert.equal(
-            response.body.error.code,
-            "USERNAME_TAKEN"
+            await User.countDocuments({ username: secondUsername }),
+            0
+        );
+
+    } finally {
+        await cleanupUser(secondUsername);
+        await cleanupUser(username);
+    }
+});
+
+test("POST /api/auth/register rejects invalid input", async () => {
+    const username = uniqueUsername();
+
+    try {
+        const response = await securePost("/api/auth/register")
+            .send({
+                ...registrationData(username),
+                password: "short"
+            });
+
+        assert.equal(response.status, 400);
+        assert.equal(response.body.success, false);
+        assert.equal(response.body.error.code, "VALIDATION_ERROR");
+        assert.equal(response.headers["set-cookie"], undefined);
+
+        assert.equal(
+            await User.countDocuments({ username }),
+            0
         );
 
     } finally {
@@ -198,80 +292,38 @@ test("POST /api/auth/register rejects duplicate username", async () => {
     }
 });
 
-// 3. Duplicate email
-
-test("POST /api/auth/register rejects duplicate email", async () => {
-    const username1 = uniqueUsername();
-    const username2 = uniqueUsername();
-    const email = `${uniqueUsername()}@example.com`;
-
-    try {
-        await request(app)
-            .post("/api/auth/register")
-            .send(registrationData(username1, email));
-
-        const response = await request(app)
-            .post("/api/auth/register")
-            .send(registrationData(username2, email));
-
-        assert.equal(response.status, 409);
-        assert.equal(response.body.error.code, "EMAIL_TAKEN");
-
-    } finally {
-        await cleanupUser(username1);
-        await cleanupUser(username2);
-    }
-});
-
-// 4. Invalid registration
-
-test("POST /api/auth/register rejects invalid input", async () => {
-    const response = await request(app)
-        .post("/api/auth/register")
-        .send({
-            username: "invalid",
-            password: "short",
-            characterName: "Captain Maya"
-        });
-
-    assert.equal(response.status, 400);
-    assert.equal(response.body.success, false);
-    assert.equal(
-        response.body.error.code,
-        "VALIDATION_ERROR"
-    );
-});
-
-// 5. Login using username
+// ==================================================
+// Login
+// ==================================================
 
 test("POST /api/auth/login accepts username", async () => {
     const username = uniqueUsername();
 
     try {
-        await createAccount(username);
+        const account = await createAccount(username);
 
-        const response = await request(app)
-            .post("/api/auth/login")
+        const response = await securePost("/api/auth/login")
             .send({
                 identifier: username,
-                password: "StrongPassword123!"
+                password
             });
 
         assert.equal(response.status, 200);
         assert.equal(response.body.success, true);
-        assert.equal(response.body.data.user.username, username);
 
-        assertSessionCookie(
-            response,
-            response.body.data.user.id
+        assertPublicProfile(
+            response.body.data.user,
+            username,
+            account.id
         );
+
+        assertSessionCookie(response, account.id);
+        assert.equal(response.body.data.token, undefined);
 
     } finally {
         await cleanupUser(username);
     }
 });
-
-// 6. Login using email
 
 test("POST /api/auth/login accepts email", async () => {
     const username = uniqueUsername();
@@ -279,28 +331,28 @@ test("POST /api/auth/login accepts email", async () => {
     try {
         const account = await createAccount(username);
 
-        const response = await request(app)
-            .post("/api/auth/login")
+        const response = await securePost("/api/auth/login")
             .send({
-                identifier: account.email,
-                password: "StrongPassword123!"
+                identifier: `${username}@example.com`.toUpperCase(),
+                password
             });
 
         assert.equal(response.status, 200);
         assert.equal(response.body.success, true);
-        assert.equal(response.body.data.user.email, account.email);
 
-        assertSessionCookie(
-            response,
-            response.body.data.user.id
+        assertPublicProfile(
+            response.body.data.user,
+            username,
+            account.id
         );
+
+        assertSessionCookie(response, account.id);
+        assert.equal(response.body.data.token, undefined);
 
     } finally {
         await cleanupUser(username);
     }
 });
-
-// 7. Invalid credentials
 
 test("POST /api/auth/login rejects incorrect credentials", async () => {
     const username = uniqueUsername();
@@ -308,8 +360,7 @@ test("POST /api/auth/login rejects incorrect credentials", async () => {
     try {
         await createAccount(username);
 
-        const response = await request(app)
-            .post("/api/auth/login")
+        const response = await securePost("/api/auth/login")
             .send({
                 identifier: username,
                 password: "WrongPassword123!"
@@ -317,11 +368,7 @@ test("POST /api/auth/login rejects incorrect credentials", async () => {
 
         assert.equal(response.status, 401);
         assert.equal(response.body.success, false);
-        assert.equal(
-            response.body.error.code,
-            "INVALID_CREDENTIALS"
-        );
-
+        assert.equal(response.body.error.code, "INVALID_CREDENTIALS");
         assert.equal(response.headers["set-cookie"], undefined);
 
     } finally {
@@ -330,7 +377,9 @@ test("POST /api/auth/login rejects incorrect credentials", async () => {
 });
 
 
-// 9. Get authenticated user profile
+// ==================================================
+// Current user session
+// ==================================================
 
 test("GET /api/auth/me returns the authenticated user's profile", async () => {
     const username = uniqueUsername();
@@ -346,20 +395,16 @@ test("GET /api/auth/me returns the authenticated user's profile", async () => {
         assert.equal(response.status, 200);
         assert.equal(response.body.success, true);
 
-        assert.deepEqual(response.body.data.user, {
-            id: account.id,
+        assertPublicProfile(
+            response.body.data.user,
             username,
-            email: `${username}@example.com`,
-            characterName: "Captain Maya",
-            tutorialCompleted: false
-        });
+            account.id
+        );
 
     } finally {
         await cleanupUser(username);
     }
 });
-
-// 10. Missing authentication Cookie
 
 test("GET /api/auth/me rejects requests without a Cookie", async () => {
     const response = await request(app)
@@ -370,51 +415,55 @@ test("GET /api/auth/me rejects requests without a Cookie", async () => {
     assert.equal(response.body.error.code, "UNAUTHORIZED");
 });
 
-// 11. Invalid authentication Cookie
-
 test("GET /api/auth/me rejects an invalid JWT", async () => {
     const response = await request(app)
         .get("/api/auth/me")
         .set("Cookie", "off_course_session=invalid-token");
 
     assert.equal(response.status, 401);
+    assert.equal(response.body.success, false);
     assert.equal(response.body.error.code, "UNAUTHORIZED");
 });
 
-// 12. Prevent user impersonation
-
 test("GET /api/auth/me ignores another user's ID in query parameters", async () => {
-    const username1 = uniqueUsername();
-    const username2 = uniqueUsername();
+    const username = uniqueUsername();
+    const otherUsername = uniqueUsername();
 
     try {
-        const account1 = await createAccount(username1);
-        const account2 = await createAccount(username2);
+        const account = await createAccount(username);
+        const otherAccount = await createAccount(otherUsername);
 
-        const cookie = await loginAndGetCookie(username1);
+        const cookie = await loginAndGetCookie(username);
 
         const response = await request(app)
-            .get(`/api/auth/me?userId=${account2.id}`)
+            .get("/api/auth/me")
+            .query({ userId: otherAccount.id })
             .set("Cookie", cookie);
 
         assert.equal(response.status, 200);
+        assert.equal(response.body.success, true);
 
-        assert.equal(
-            response.body.data.user.id,
-            account1.id
+        assertPublicProfile(
+            response.body.data.user,
+            username,
+            account.id
         );
 
         assert.notEqual(
             response.body.data.user.id,
-            account2.id
+            otherAccount.id
         );
 
     } finally {
-        await cleanupUser(username1);
-        await cleanupUser(username2);
+        await cleanupUser(otherUsername);
+        await cleanupUser(username);
     }
 });
 
+
+// ==================================================
+// Logout
+// ==================================================
 
 test("POST /api/auth/logout clears a valid session", async () => {
     const username = uniqueUsername();
@@ -422,25 +471,17 @@ test("POST /api/auth/logout clears a valid session", async () => {
     try {
         await createAccount(username);
 
-        const login = await request(app)
-            .post("/api/auth/login")
-            .send({
-                identifier: username,
-                password: "StrongPassword123!"
-            });
+        const cookie = await loginAndGetCookie(username);
 
-        assert.equal(login.status, 200);
-
-        const cookie = login.headers["set-cookie"]
-            .find(value => value.startsWith("off_course_session="))
-            .split(";")[0];
-
-        const response = await request(app)
-            .post("/api/auth/logout")
+        const response = await securePost("/api/auth/logout")
             .set("Cookie", cookie);
 
         assert.equal(response.status, 200);
-        assert.equal(response.body.success, true);
+
+        assert.deepEqual(response.body, {
+            success: true,
+            data: {}
+        });
 
         assertSessionCookieCleared(response);
 
@@ -450,54 +491,209 @@ test("POST /api/auth/logout clears a valid session", async () => {
 });
 
 test("POST /api/auth/logout works without a Cookie", async () => {
-    const response = await request(app)
-        .post("/api/auth/logout");
+    const response = await securePost("/api/auth/logout");
 
     assert.equal(response.status, 200);
-    assert.equal(response.body.success, true);
+
+    assert.deepEqual(response.body, {
+        success: true,
+        data: {}
+    });
 
     assertSessionCookieCleared(response);
 });
 
 test("POST /api/auth/logout works with an expired JWT", async () => {
+    const now = Math.floor(Date.now() / 1000);
+
     const expiredToken = jwt.sign(
         {
             sub: new mongoose.Types.ObjectId().toString(),
-            exp: Math.floor(Date.now() / 1000) - 60
+            iat: now - 86460,
+            exp: now - 60
         },
         process.env.JWT_SECRET,
         { algorithm: "HS256" }
     );
 
-    const response = await request(app)
-        .post("/api/auth/logout")
+    const response = await securePost("/api/auth/logout")
         .set("Cookie", `off_course_session=${expiredToken}`);
 
     assert.equal(response.status, 200);
-    assert.equal(response.body.success, true);
+
+    assert.deepEqual(response.body, {
+        success: true,
+        data: {}
+    });
 
     assertSessionCookieCleared(response);
 });
 
-// 8. CORS preflight
 
-test("CORS allows the configured frontend with credentials", async () => {
-    const origin = process.env.CLIENT_URL;
+// ==================================================
+// CORS
+// ==================================================
 
-    assert.ok(origin, "CLIENT_URL must be configured");
-
+test("CORS does not authorize external origins", async () => {
     const response = await request(app)
-        .options("/api/auth/login")
-        .set("Origin", origin)
-        .set("Access-Control-Request-Method", "POST");
+        .get("/api/health")
+        .set("Origin", "https://untrusted.example");
 
-    assert.equal(response.status, 204);
+    assert.equal(response.status, 200);
+
     assert.equal(
         response.headers["access-control-allow-origin"],
-        origin
+        undefined
     );
+
     assert.equal(
         response.headers["access-control-allow-credentials"],
-        "true"
+        undefined
     );
+});
+
+test("CORS does not authorize external preflight requests", async () => {
+    const response = await request(app)
+        .options("/api/auth/login")
+        .set("Origin", "https://untrusted.example")
+        .set("Access-Control-Request-Method", "POST")
+        .set("Access-Control-Request-Headers", "x-csrf-protection");
+
+    assert.equal(
+        response.headers["access-control-allow-origin"],
+        undefined
+    );
+
+    assert.equal(
+        response.headers["access-control-allow-credentials"],
+        undefined
+    );
+});
+
+
+// ==================================================
+// CSRF protection
+// ==================================================
+
+function assertCsrfRejected(response) {
+    assert.equal(response.status, 403);
+    assert.equal(response.body.success, false);
+    assert.equal(
+        response.body.error.code,
+        "CSRF_VALIDATION_FAILED"
+    );
+
+    assert.equal(response.headers["set-cookie"], undefined);
+}
+
+test("CSRF rejects registration without Origin", async () => {
+    const username = uniqueUsername();
+
+    try {
+        const response = await request(app)
+            .post("/api/auth/register")
+            .set("X-CSRF-Protection", "1")
+            .send(registrationData(username));
+
+        assertCsrfRejected(response);
+
+        assert.equal(
+            await User.countDocuments({ username }),
+            0
+        );
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("CSRF rejects registration without protection header", async () => {
+    const username = uniqueUsername();
+
+    try {
+        const response = await request(app)
+            .post("/api/auth/register")
+            .set("Origin", clientOrigin)
+            .send(registrationData(username));
+
+        assertCsrfRejected(response);
+
+        assert.equal(
+            await User.countDocuments({ username }),
+            0
+        );
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("CSRF rejects login from unauthorized Origin", async () => {
+    const username = uniqueUsername();
+
+    try {
+        await createAccount(username);
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .set("Origin", "https://untrusted.example")
+            .set("X-CSRF-Protection", "1")
+            .send({
+                identifier: username,
+                password
+            });
+
+        assertCsrfRejected(response);
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("CSRF rejects login with invalid protection header", async () => {
+    const response = await request(app)
+        .post("/api/auth/login")
+        .set("Origin", clientOrigin)
+        .set("X-CSRF-Protection", "0")
+        .send({
+            identifier: uniqueUsername(),
+            password
+        });
+
+    assertCsrfRejected(response);
+});
+
+test("CSRF rejects logout without protection header", async () => {
+    const username = uniqueUsername();
+
+    try {
+        await createAccount(username);
+
+        const cookie = await loginAndGetCookie(username);
+
+        const response = await request(app)
+            .post("/api/auth/logout")
+            .set("Origin", clientOrigin)
+            .set("Cookie", cookie);
+
+        assertCsrfRejected(response);
+
+        // The original session must still work.
+        const profile = await request(app)
+            .get("/api/auth/me")
+            .set("Cookie", cookie);
+
+        assert.equal(profile.status, 200);
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("CSRF does not block GET health check", async () => {
+    const response = await request(app)
+        .get("/api/health");
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.status, "ok");
 });
