@@ -39,7 +39,8 @@ export function createHUDStore({
     eventBus,
     gameEvents,
     controller,
-    getConfig = getHudConfig
+    getConfig = getHudConfig,
+    hudOptions = {}
 }) {
     if (
         typeof eventBus?.on !== "function" ||
@@ -117,7 +118,7 @@ export function createHUDStore({
 
         try {
             definitions = createMetricDefinitionMap(
-                getConfig(event.levelId)
+                getConfig(event.levelId, hudOptions)
             );
 
             metricDefinitions =
