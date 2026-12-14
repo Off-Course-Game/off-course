@@ -1,16 +1,32 @@
 
 import express from "express";
-import cors from "cors";
 import cookieParser from "cookie-parser";
-
+import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
+import { requireCsrfProtection } from "./middleware/csrfMiddleware.js";
 
 const app = express();
 
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || false,
+    origin: (requestOrigin, callback) => {
+        const allowedOrigin = process.env.CLIENT_URL;
+
+        if (
+            requestOrigin &&
+            allowedOrigin &&
+            requestOrigin === allowedOrigin
+        ) {
+            return callback(null, true);
+        }
+
+        return callback(null, false);
+    },
     credentials: true
 }));
+
+
+app.use("/api", requireCsrfProtection);
 
 app.use(express.json());
 

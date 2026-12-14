@@ -4,10 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/gameProgress.test.js tests/progressValidators.test.js tests/user.test.js tests/authValidators.test.js tests/authSession.test.js",
+    "test": "node --test tests/gameProgress.test.js tests/progressValidators.test.js tests/user.test.js tests/authValidators.test.js tests/authSession.test.js tests/authMiddleware.test.js tests/csrfMiddleware.test.js",
     "test:model": "node --test tests/gameProgress.test.js",
     "test:validators": "node --test tests/progressValidators.test.js",
-    "test:auth": "node --test tests/user.test.js tests/authValidators.test.js tests/authSession.test.js",
+    "test:auth": "node --test tests/user.test.js tests/authValidators.test.js tests/authSession.test.js tests/authMiddleware.test.js tests/csrfMiddleware.test.js",
     "test:db": "node --env-file=.env --test tests/gameProgress.database.test.js tests/user.database.test.js tests/authService.registration.test.js tests/authService.login.test.js tests/authRoutes.test.js",
     "test:db:dns": "node --env-file=.env --import ./tests/dns-setup.js --test tests/gameProgress.database.test.js tests/user.database.test.js tests/authService.registration.test.js tests/authService.login.test.js tests/authRoutes.test.js",
     "test:all": "npm test && npm run test:db",
