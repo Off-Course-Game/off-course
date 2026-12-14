@@ -8,26 +8,29 @@ export const METRIC_TYPES = Object.freeze({
     COMPASS: "compass"
 });
 
-const SHIP_INTEGRITY = Object.freeze({
+const SHIP_INTEGRITY = {
     metricId: "shipIntegrity",
     label: "Ship Integrity",
     type: METRIC_TYPES.PROGRESS,
     min: 0,
     max: 100,
-    unit: "%"
-});
+    unit: "%",
+    icon: "hud-icon-ship-integrity.png"
+};
 
 const HUD_CONFIG = {
     1: [
         {
             metricId: "stones",
             label: "Stones",
-            type: METRIC_TYPES.COUNTER
+            type: METRIC_TYPES.COUNTER,
+            icon: "hud-icon-stones.png"
         },
         {
             metricId: "score",
             label: "Score",
-            type: METRIC_TYPES.COUNTER
+            type: METRIC_TYPES.COUNTER,
+            icon: "hud-icon-score.png"
         }
     ],
 
@@ -39,22 +42,26 @@ const HUD_CONFIG = {
             type: METRIC_TYPES.PROGRESS,
             min: 0,
             max: 100,
-            unit: "%"
+            unit: "%",
+            icon: "hud-icon-water-level.png"
         },
         {
             metricId: "shipReady",
             label: "Ship Ready",
-            type: METRIC_TYPES.STATUS
+            type: METRIC_TYPES.STATUS,
+            icon: "hud-icon-ship-integrity.png"
         },
         {
             metricId: "planks",
             label: "Planks",
-            type: METRIC_TYPES.COUNTER
+            type: METRIC_TYPES.COUNTER,
+            icon: "hud-icon-planks.png"
         },
         {
             metricId: "hasHammer",
             label: "Hammer",
-            type: METRIC_TYPES.STATUS
+            type: METRIC_TYPES.STATUS,
+            icon: "hud-icon-hammer.png"
         },
         {
             metricId: "repairProgress",
@@ -62,7 +69,8 @@ const HUD_CONFIG = {
             type: METRIC_TYPES.PROGRESS,
             min: 0,
             max: 100,
-            unit: "%"
+            unit: "%",
+            icon: "hud-icon-hammer.png"
         }
     ],
 
@@ -71,12 +79,14 @@ const HUD_CONFIG = {
         {
             metricId: "compassHeading",
             label: "Compass",
-            type: METRIC_TYPES.COMPASS
+            type: METRIC_TYPES.COMPASS,
+            icon: "hud-icon-compass.png"
         },
         {
             metricId: "cannonStatus",
             label: "Cannon Status",
-            type: METRIC_TYPES.TEXT
+            type: METRIC_TYPES.TEXT,
+            icon: "hud-icon-cannon.png"
         }
     ],
 
@@ -84,12 +94,14 @@ const HUD_CONFIG = {
         {
             metricId: "detectionStatus",
             label: "Detection Status",
-            type: METRIC_TYPES.TEXT
+            type: METRIC_TYPES.TEXT,
+            icon: "hud-icon-detection.png"
         },
         {
             metricId: "mapCollected",
             label: "Map Collected",
-            type: METRIC_TYPES.STATUS
+            type: METRIC_TYPES.STATUS,
+            icon: "hud-icon-map.png"
         }
     ],
 
@@ -97,7 +109,8 @@ const HUD_CONFIG = {
         {
             metricId: "puzzlesSolved",
             label: "Puzzles Solved",
-            type: METRIC_TYPES.COUNTER
+            type: METRIC_TYPES.COUNTER,
+            icon: "hud-icon-puzzle.png"
         },
         {
             metricId: "puzzleProgress",
@@ -105,12 +118,14 @@ const HUD_CONFIG = {
             type: METRIC_TYPES.PROGRESS,
             min: 0,
             max: 100,
-            unit: "%"
+            unit: "%",
+            icon: "hud-icon-puzzle.png"
         },
         {
             metricId: "treasureReady",
             label: "Treasure Ready",
-            type: METRIC_TYPES.STATUS
+            type: METRIC_TYPES.STATUS,
+            icon: "hud-icon-treasure.png"
         }
     ]
 };
@@ -151,7 +166,8 @@ export function getHudConfig(levelId, options = {}) {
             label: "Chase Distance",
             type: METRIC_TYPES.PROGRESS,
             min: chaseDistanceRange.min,
-            max: chaseDistanceRange.max
+            max: chaseDistanceRange.max,
+            icon: "hud-icon-chase-distance.png"
         });
     }
 

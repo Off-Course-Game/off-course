@@ -1,13 +1,16 @@
 
 import { METRIC_TYPES } from "../../game/config/hudConfig.js";
 
+const HUD_ASSET_PATH =
+    `${import.meta.env.BASE_URL}assets/ui/hud/`;
+
 const COMPASS_DIRECTIONS = [
     "N", "NE", "E", "SE",
     "S", "SW", "W", "NW"
 ];
 
 function formatNumber(value) {
-    return new Intl.NumberFormat("en", {
+    return new Intl.NumberFormat("en-US", {
         maximumFractionDigits: 2
     }).format(value);
 }
@@ -32,15 +35,114 @@ function formatCompass(value) {
     return COMPASS_DIRECTIONS[index];
 }
 
+/**
+ * Reusable decorative HUD icon.
+ */
+function MetricIcon({
+    icon,
+    className = "hud-metric__icon"
+}) {
+    if (!icon) {
+        return null;
+    }
+
+    return (
+        <img
+            className={className}
+            src={`${HUD_ASSET_PATH}${icon}`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+        />
+    );
+}
+
+/**
+ * Shared graphical progress bar.
+ *
+ * Converts the actual metric value into a
+ * presentation percentage without changing
+ * the original gameplay value.
+ */
+function MetricProgress({
+    label,
+    value,
+    min,
+    max,
+    unit
+}) {
+    const percentage =
+        ((value - min) / (max - min)) * 100;
+
+    return (
+        <>
+            <span className="hud-metric__value">
+                {formatNumber(value)}
+                {unit ?? ""}
+            </span>
+
+            <div
+                className="hud-progress__track"
+                role="progressbar"
+                aria-label={label}
+                aria-valuemin={min}
+                aria-valuemax={max}
+                aria-valuenow={value}
+            >
+                <div
+                    className="hud-progress__fill"
+                    style={{
+                        width: `${percentage}%`
+                    }}
+                />
+            </div>
+        </>
+    );
+}
+
+/**
+ * Shared boolean status indicator.
+ */
+function MetricStatus({ value }) {
+    return (
+        <span
+            className="hud-metric__value hud-status"
+            data-active={value}
+        >
+            <MetricIcon
+                icon={
+                    value
+                        ? "hud-icon-check.png"
+                        : "hud-icon-cross.png"
+                }
+                className="hud-status__icon"
+            />
+
+            <span>
+                {value ? "Yes" : "No"}
+            </span>
+        </span>
+    );
+}
+
+/**
+ * Render the value according to its
+ * configured metric type.
+ */
 function MetricValue({ definition, value }) {
-    const { type, label, min, max, unit } =
-        definition;
+    const {
+        type,
+        label,
+        min,
+        max,
+        unit
+    } = definition;
 
     // Missing values must not be displayed as zero.
     if (value === undefined) {
         return (
             <span
-                className="hud-metric__missing"
+                className="hud-metric__value hud-metric__missing"
                 aria-label="Value unavailable"
             >
                 —
@@ -57,58 +159,27 @@ function MetricValue({ definition, value }) {
                 </span>
             );
 
-        case METRIC_TYPES.PROGRESS: {
-            // Presentation conversion only.
-            const percentage =
-                ((value - min) / (max - min)) * 100;
-
+        case METRIC_TYPES.PROGRESS:
             return (
-                <div className="hud-progress">
-                    <div
-                        className="hud-progress__track"
-                        role="progressbar"
-                        aria-label={label}
-                        aria-valuemin={min}
-                        aria-valuemax={max}
-                        aria-valuenow={value}
-                    >
-                        <div
-                            className="hud-progress__fill"
-                            style={{
-                                width: `${percentage}%`
-                            }}
-                        />
-                    </div>
-
-                    <span className="hud-metric__value">
-                        {formatNumber(value)}
-                        {unit ?? ""}
-                    </span>
-                </div>
+                <MetricProgress
+                    label={label}
+                    value={value}
+                    min={min}
+                    max={max}
+                    unit={unit}
+                />
             );
-        }
 
         case METRIC_TYPES.TEXT:
             return (
-                <span className="hud-metric__value">
+                <span className="hud-metric__value hud-metric__value--text">
                     {value}
                 </span>
             );
 
         case METRIC_TYPES.STATUS:
             return (
-                <span
-                    className="hud-status"
-                    data-active={value}
-                >
-                    <span aria-hidden="true">
-                        {value ? "✓" : "✕"}
-                    </span>
-
-                    <span>
-                        {value ? "Yes" : "No"}
-                    </span>
-                </span>
+                <MetricStatus value={value} />
             );
 
         case METRIC_TYPES.TIMER:
@@ -120,21 +191,9 @@ function MetricValue({ definition, value }) {
 
         case METRIC_TYPES.COMPASS:
             return (
-                <div className="hud-compass">
-                    <span
-                        className="hud-compass__needle"
-                        style={{
-                            transform: `rotate(${value}deg)`
-                        }}
-                        aria-hidden="true"
-                    >
-                        ↑
-                    </span>
-
-                    <span className="hud-metric__value">
-                        {formatCompass(value)} {value}°
-                    </span>
-                </div>
+                <span className="hud-metric__value hud-metric__value--text">
+                    {formatCompass(value)} {value}°
+                </span>
             );
 
         default:
@@ -143,22 +202,37 @@ function MetricValue({ definition, value }) {
 }
 
 /**
- * Render any supported metric definition.
+ * Configuration-driven metric display.
+ *
+ * Shared by all game levels.
  */
 export function MetricDisplay({
     definition,
     value
 }) {
     return (
-        <div className="hud-metric">
-            <span className="hud-metric__label">
-                {definition.label}
-            </span>
+        <div
+            className={
+                `hud-metric${
+                    definition.icon
+                        ? ""
+                        : " hud-metric--no-icon"
+                }`
+            }
+            data-metric={definition.metricId}
+        >
+            <MetricIcon icon={definition.icon} />
 
-            <MetricValue
-                definition={definition}
-                value={value}
-            />
+            <div className="hud-metric__info">
+                <span className="hud-metric__label">
+                    {definition.label}
+                </span>
+
+                <MetricValue
+                    definition={definition}
+                    value={value}
+                />
+            </div>
         </div>
     );
 }

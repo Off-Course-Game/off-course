@@ -1,4 +1,4 @@
-
+import { GAME_STATES } from "../game/config/gameStates.js";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -19,7 +19,7 @@ function createEmptyState() {
     return {
         levelId: null,
         attemptId: null,
-        phase: "DESTROYED",
+        phase: GAME_STATES.DESTROYED,
         definitions: [],
         metrics: {},
         objective: null,
@@ -364,7 +364,7 @@ export function createHUDStore({
             return;
         }
 
-        if (activeState.state === "DESTROYED") {
+        if (activeState.state === GAME_STATES.DESTROYED) {
             return;
         }
 
@@ -404,7 +404,6 @@ export function createHUDStore({
                     data.ready,
                     METRIC_TYPES.STATUS
                 );
-
                 break;
 
             case gameEvents.TIMER_UPDATED:
@@ -433,35 +432,34 @@ export function createHUDStore({
                 break;
 
             case gameEvents.LEVEL_READY:
-                if (data.status === "READY") {
-                    updatePhase("READY");
+                if (data.status === GAME_STATES.READY) {
+                    updatePhase(GAME_STATES.READY);
                 }
                 break;
 
             case gameEvents.LEVEL_STARTED:
-                if (data.status === "RUNNING") {
-                    updatePhase("RUNNING");
+                if (data.status === GAME_STATES.RUNNING) {
+                    updatePhase(GAME_STATES.RUNNING);
                 }
                 break;
 
             case gameEvents.GAME_PAUSED:
-                updatePhase("PAUSED");
+                updatePhase(GAME_STATES.PAUSED);
                 break;
 
             case gameEvents.GAME_RESUMED:
-                updatePhase("RUNNING");
+                updatePhase(GAME_STATES.RUNNING);
                 break;
 
             case gameEvents.LEVEL_COMPLETED:
-                updatePhase("COMPLETED");
+                updatePhase(GAME_STATES.COMPLETED);
                 break;
 
             case gameEvents.LEVEL_FAILED:
-                updatePhase("FAILED");
+                updatePhase(GAME_STATES.FAILED);
                 break;
 
             case gameEvents.LEVEL_LOAD_FAILED:
-                updatePhase("LOAD_FAILED");
                 break;
 
             default:
