@@ -42,3 +42,27 @@ These exclusions are project decisions; they are not claims that the assets are 
 - [ ] Include required attribution and accurate modification statements in ASSET_CREDITS.md and the game's accessible credits.
 - [ ] Check that the repository's code license does not purport to relicense third-party assets.
 - [ ] Add and verify every new asset before use.
+
+
+## Shared UI assets
+
+Added: 2026-12-13.
+
+Source: OFF COURSE team-shared UI design package.
+
+| Folder | Assets | Count | Purpose |
+|---|---|---:|---|
+| `client/public/assets/ui/buttons/` | Button backgrounds | 6 | Shared Button component |
+| `client/public/assets/ui/icons/` | UI icons | 3 | Shared action icons |
+| `client/public/assets/ui/panels/` | Graphical panels | 7 | Shared Panel component |
+
+The assets retain their original graphical proportions.
+Text and interactive content are rendered separately in React.
+
+Creator details, original asset provenance, licensing and
+redistribution permissions require team confirmation.
+
+Status: PENDING VERIFICATION.
+
+These assets must not be treated as CC0 or as approved
+third-party assets without supporting evidence.
