@@ -1,57 +1,36 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
+
+import { AuthProvider } from './context/AuthProvider.jsx'
+import { createApiClient } from './services/apiClient.js'
+import { createAuthService } from './services/authService.js'
+
+import AppRoutes from './routes/AppRoutes.jsx'
+import ErrorBoundary from './components/errors/ErrorBoundary.jsx'
+
 import './App.css'
 
-import AppLayout from './components/layout/AppLayout'
-import WelcomePage from './pages/WelcomePage'
-import PlaceholderPage from './pages/PlaceholderPage'
+function CrashTest() {
+  throw new Error('Testing ErrorBoundary')
+}
 
+const apiClient = createApiClient({
+  baseUrl: '/api',
+  csrfHeaders: () => ({
+    'X-CSRF-Protection': '1',
+  }),
+})
+
+const authService = createAuthService(apiClient)
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<WelcomePage />} />
-
-          {/* D04: Registration and Login forms */}
-          <Route
-            path="/register"
-            element={<PlaceholderPage title="Registration" />}
-          />
-          <Route
-            path="/login"
-            element={<PlaceholderPage title="Login" />}
-          />
-
-          {/* E03: Tutorial, Information and Status */}
-          {/* Initial tutorial is shown after authentication,
-              according to integration contract */}
-          <Route
-            path="/onboarding"
-            element={<PlaceholderPage title="Onboarding" />}
-          />
-          <Route
-            path="/status"
-            element={<PlaceholderPage title="Player Status" />}
-          />
-
-          {/* A03: Integrate the single shared GameHost here.
-              Do not create another Phaser instance. */}
-          <Route
-            path="/gameplay"
-            element={<PlaceholderPage title="Gameplay" />}
-          />
-
-          {/* E04: Shared game result screens */}
-          <Route
-            path="/results"
-            element={<PlaceholderPage title="Results" />}
-          />
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <AuthProvider service={authService}>
+        <BrowserRouter>
+          <CrashTest />
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   )
 }
 

@@ -1,0 +1,185 @@
+.screen {
+  position: fixed;
+  inset: 0;
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+  padding: 24px;
+
+  overflow: auto;
+
+  background-color: #142f35;
+  background-image:
+    linear-gradient(
+      rgba(0, 0, 0, 0.35),
+      rgba(0, 0, 0, 0.45)
+    ),
+    url('/assets/ui/backgrounds/bg-landing.png');
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+
+  color: #f3dfb2;
+  font-family: Cinzel, Georgia, serif;
+}
+
+.logo {
+  display: block;
+
+  width: min(550px, 65vw);
+  max-height: 20vh;
+
+  object-fit: contain;
+}
+
+.ornament {
+  display: block;
+
+  width: min(350px, 50vw);
+  height: auto;
+
+  object-fit: contain;
+  align-self: center;
+
+  margin-bottom: -12px;
+
+  transform: translateX(-10px);
+
+  flex-shrink: 0;
+}
+
+.panel {
+  position: relative;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: min(850px, 90vw, 110vh);
+  aspect-ratio: 1071 / 590;
+  padding: 5% 8%;
+
+  background-image:
+    url('/assets/ui/panels/result-panel.webp');
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  text-align: center;
+}
+
+.warningIcon {
+  font-size: clamp(32px, 5vh, 52px);
+  line-height: 1;
+  color: #dfb86b;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 700;
+
+  color: #f3dfb2;
+
+  text-shadow: 0 2px 3px #101b20;
+}
+
+.divider {
+  width: 75%;
+  height: 1px;
+
+  margin: 20px 0;
+
+  background: linear-gradient(
+    to right,
+    transparent,
+    #c4a365,
+    transparent
+  );
+}
+
+.description {
+  margin: 0 0 10px;
+
+  font-size: clamp(14px, 1.6vw, 18px);
+  line-height: 1.6;
+
+  color: #f0dfbd;
+}
+
+.warning {
+  margin: 0 0 24px;
+
+  font-size: 15px;
+  line-height: 1.5;
+
+  color: #dec28e;
+}
+
+.homeButton {
+  appearance: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  width: min(320px, 100%);
+  aspect-ratio: 1086 / 250;
+  min-height: 48px;
+
+  padding: 10px 22px;
+
+  border: none;
+  background-color: transparent;
+  background-image:
+    url('/assets/ui/buttons/button-teal.png');
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  color: #f4dfad;
+
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(14px, 1.6vw, 18px);
+  font-weight: 700;
+
+  text-shadow: 0 1px 2px #151a16;
+
+  cursor: pointer;
+
+  transition: filter 150ms ease;
+}
+
+.homeButton:hover {
+  filter: brightness(1.15);
+}
+
+.homeButton:active {
+  filter: brightness(0.9);
+}
+
+.homeButton:focus-visible {
+  outline: 3px solid #fff1b6;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeButton {
+    transition: none;
+  }
+}
