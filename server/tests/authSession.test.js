@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
 
 import {
+    SESSION_DURATION_SECONDS,
     SESSION_COOKIE_NAME,
     createSessionToken,
     getSessionCookieOptions,
@@ -45,7 +46,10 @@ test("JWT contains correct user identity and expiry", () => {
     assert.equal(payload.sub, "user-123");
     assert.ok(payload.iat);
     assert.ok(payload.exp);
-    assert.equal(payload.exp - payload.iat, 86400);
+    assert.equal(
+        payload.exp - payload.iat,
+        SESSION_DURATION_SECONDS
+    );
 });
 
 test("JWT rejects missing or weak secret", () => {
@@ -66,7 +70,10 @@ test("Cookie has the agreed security settings", () => {
     assert.equal(options.secure, false);
     assert.equal(options.sameSite, "lax");
     assert.equal(options.path, "/api");
-    assert.equal(options.maxAge, 86400000);
+    assert.equal(
+        options.maxAge,
+        SESSION_DURATION_SECONDS * 1000
+    );
 });
 
 test("Cookie is Secure in production", () => {

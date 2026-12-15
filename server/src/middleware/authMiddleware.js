@@ -2,7 +2,13 @@
 import jwt from "jsonwebtoken";
 
 import User from "../models/User.js";
-import { SESSION_COOKIE_NAME } from "../utils/authSession.js";
+import {
+    SESSION_COOKIE_NAME,
+    SESSION_DURATION_SECONDS,
+    assertSessionConfiguration
+} from "../utils/authSession.js";
+
+import { toUserProfile } from "../utils/userProfile.js";
 
 // Return a consistent authentication error.
 function sendUnauthorized(res) {
@@ -24,24 +30,10 @@ export async function requireAuth(req, res, next) {
         return sendUnauthorized(res);
     }
 
-    // 2. Verify server configuration.
-    const secret = process.env.JWT_SECRET;
-
-    if (
-        typeof secret !== "string" ||
-        Buffer.byteLength(secret, "utf8") < 32
-    ) {
-        return res.status(500).json({
-            success: false,
-            error: {
-                code: "INTERNAL_ERROR",
-                message: "An unexpected error occurred"
-            }
-        });
-    }
-
     try {
-        // 3. Verify signature, algorithm and expiration.
+        const secret = assertSessionConfiguration();
+
+        // Verify signature, algorithm and expiration.
         const payload = jwt.verify(token, secret, {
             algorithms: ["HS256"]
         });
@@ -54,8 +46,7 @@ export async function requireAuth(req, res, next) {
             !/^[a-f\d]{24}$/i.test(payload.sub) ||
             !Number.isInteger(payload.iat) ||
             !Number.isInteger(payload.exp) ||
-            payload.exp - payload.iat !== 86400
-        ) {
+            payload.exp - payload.iat !== SESSION_DURATION_SECONDS) {
             return sendUnauthorized(res);
         }
 
@@ -69,13 +60,7 @@ export async function requireAuth(req, res, next) {
         }
 
         // 6. Attach the verified identity to the request.
-        req.user = {
-            id: user._id.toString(),
-            username: user.username,
-            email: user.email,
-            characterName: user.characterName,
-            tutorialCompleted: user.tutorialCompleted
-        };
+        req.user = toUserProfile(user);
 
         // 7. Continue to the protected route.
         return next();

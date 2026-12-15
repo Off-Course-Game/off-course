@@ -47,6 +47,13 @@ function securePost(path) {
         .set("X-CSRF-Protection", "1");
 }
 
+function securePatch(path) {
+    return request(app)
+        .patch(path)
+        .set("Origin", clientOrigin)
+        .set("X-CSRF-Protection", "1");
+}
+
 function uniqueUsername() {
     return `http${randomBytes(5).toString("hex")}`;
 }
@@ -180,7 +187,12 @@ test("POST /api/auth/register creates account and returns session cookie", async
     const username = uniqueUsername();
 
     try {
-        const response = await securePost("/api/auth/register")
+        const agent = request.agent(app);
+
+        const response = await agent
+            .post("/api/auth/register")
+            .set("Origin", clientOrigin)
+            .set("X-CSRF-Protection", "1")
             .send(registrationData(username));
 
         assert.equal(response.status, 201);
@@ -206,6 +218,17 @@ test("POST /api/auth/register creates account and returns session cookie", async
         assert.equal(progress.currentLevel, 1);
         assert.deepEqual([...progress.completedLevels], []);
 
+        // The agent should automatically reuse the registration cookie.
+        const profileResponse = await agent.get("/api/auth/me");
+
+        assert.equal(profileResponse.status, 200);
+        assert.equal(profileResponse.body.success, true);
+
+        assertPublicProfile(
+            profileResponse.body.data.user,
+            username,
+            user.id
+        );
     } finally {
         await cleanupUser(username);
     }
@@ -465,25 +488,57 @@ test("GET /api/auth/me ignores another user's ID in query parameters", async () 
 // Logout
 // ==================================================
 
-test("POST /api/auth/logout clears a valid session", async () => {
+test("Login, logout and subsequent profile request reject the cleared session", async () => {
     const username = uniqueUsername();
+    const agent = request.agent(app);
 
     try {
-        await createAccount(username);
+        const account = await createAccount(username);
 
-        const cookie = await loginAndGetCookie(username);
+        // Login and let the agent store the session cookie.
+        const loginResponse = await agent
+            .post("/api/auth/login")
+            .set("Origin", clientOrigin)
+            .set("X-CSRF-Protection", "1")
+            .send({
+                identifier: username,
+                password
+            });
 
-        const response = await securePost("/api/auth/logout")
-            .set("Cookie", cookie);
+        assert.equal(loginResponse.status, 200);
+        assertSessionCookie(loginResponse, account.id);
 
-        assert.equal(response.status, 200);
+        // Confirm that the session works before logout.
+        const profileBeforeLogout = await agent
+            .get("/api/auth/me");
 
-        assert.deepEqual(response.body, {
+        assert.equal(profileBeforeLogout.status, 200);
+
+        // Logout using the same cookie-managing agent.
+        const logoutResponse = await agent
+            .post("/api/auth/logout")
+            .set("Origin", clientOrigin)
+            .set("X-CSRF-Protection", "1");
+
+        assert.equal(logoutResponse.status, 200);
+
+        assert.deepEqual(logoutResponse.body, {
             success: true,
             data: {}
         });
 
-        assertSessionCookieCleared(response);
+        assertSessionCookieCleared(logoutResponse);
+
+        // The agent must no longer be authenticated.
+        const profileAfterLogout = await agent
+            .get("/api/auth/me");
+
+        assert.equal(profileAfterLogout.status, 401);
+        assert.equal(profileAfterLogout.body.success, false);
+        assert.equal(
+            profileAfterLogout.body.error.code,
+            "UNAUTHORIZED"
+        );
 
     } finally {
         await cleanupUser(username);
@@ -570,6 +625,38 @@ test("CORS does not authorize external preflight requests", async () => {
     );
 });
 
+test("CORS allows authorized preflight requests with CSRF header", async () => {
+    const response = await request(app)
+        .options("/api/auth/login")
+        .set("Origin", clientOrigin)
+        .set("Access-Control-Request-Method", "POST")
+        .set(
+            "Access-Control-Request-Headers",
+            "content-type,x-csrf-protection"
+        );
+
+    assert.equal(response.status, 204);
+
+    assert.equal(
+        response.headers["access-control-allow-origin"],
+        clientOrigin
+    );
+
+    assert.equal(
+        response.headers["access-control-allow-credentials"],
+        "true"
+    );
+
+    assert.match(
+        response.headers["access-control-allow-methods"],
+        /\bPOST\b/i
+    );
+
+    assert.match(
+        response.headers["access-control-allow-headers"],
+        /x-csrf-protection/i
+    );
+});
 
 // ==================================================
 // CSRF protection
@@ -696,4 +783,178 @@ test("CSRF does not block GET health check", async () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.body.status, "ok");
+});
+
+test("Malformed JSON returns a consistent validation error", async () => {
+    const response = await request(app)
+        .post("/api/auth/login")
+        .set("Origin", clientOrigin)
+        .set("X-CSRF-Protection", "1")
+        .set("Content-Type", "application/json")
+        .send('{"identifier":');
+
+    assert.equal(response.status, 400);
+
+    assert.deepEqual(response.body, {
+        success: false,
+        error: {
+            code: "VALIDATION_ERROR",
+            message: "Invalid request data"
+        }
+    });
+
+    assert.match(
+        response.headers["content-type"],
+        /application\/json/
+    );
+});
+
+
+test("PATCH /api/users/me updates character name", async () => {
+    const username = uniqueUsername();
+
+    try {
+        const account = await createAccount(username);
+        const cookie = await loginAndGetCookie(username);
+
+        const response = await securePatch("/api/users/me")
+            .set("Cookie", cookie)
+            .send({ characterName: "New Pirate Name" });
+
+        assert.equal(response.status, 200);
+        assert.equal(response.body.success, true);
+        assert.equal(response.body.data.user.id, account.id);
+        assert.equal(
+            response.body.data.user.characterName,
+            "New Pirate Name"
+        );
+
+        const savedUser = await User.findById(account.id);
+
+        assert.equal(savedUser.characterName, "New Pirate Name");
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("PATCH /api/users/me rejects unauthenticated requests", async () => {
+    const response = await securePatch("/api/users/me")
+        .send({ characterName: "New Name" });
+
+    assert.equal(response.status, 401);
+    assert.equal(response.body.error.code, "UNAUTHORIZED");
+});
+
+test("PATCH /api/users/me rejects additional fields", async () => {
+    const username = uniqueUsername();
+
+    try {
+        await createAccount(username);
+        const cookie = await loginAndGetCookie(username);
+
+        const response = await securePatch("/api/users/me")
+            .set("Cookie", cookie)
+            .send({
+                characterName: "New Name",
+                email: "other@example.com"
+            });
+
+        assert.equal(response.status, 400);
+        assert.equal(response.body.error.code, "VALIDATION_ERROR");
+
+        const savedUser = await User.findOne({ username });
+        assert.equal(savedUser.characterName, "Captain Maya");
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("PATCH /api/users/me/tutorial completes tutorial", async () => {
+    const username = uniqueUsername();
+
+    try {
+        const account = await createAccount(username);
+        const cookie = await loginAndGetCookie(username);
+
+        const response = await securePatch("/api/users/me/tutorial")
+            .set("Cookie", cookie)
+            .send({ tutorialCompleted: true });
+
+        assert.equal(response.status, 200);
+        assert.equal(response.body.success, true);
+        assert.equal(response.body.data.user.id, account.id);
+        assert.equal(
+            response.body.data.user.tutorialCompleted,
+            true
+        );
+
+        const savedUser = await User.findById(account.id);
+        assert.equal(savedUser.tutorialCompleted, true);
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("PATCH /api/users/me/tutorial allows repeated completion", async () => {
+    const username = uniqueUsername();
+
+    try {
+        await createAccount(username);
+        const cookie = await loginAndGetCookie(username);
+
+        const firstResponse = await securePatch(
+            "/api/users/me/tutorial"
+        )
+            .set("Cookie", cookie)
+            .send({ tutorialCompleted: true });
+
+        const secondResponse = await securePatch(
+            "/api/users/me/tutorial"
+        )
+            .set("Cookie", cookie)
+            .send({ tutorialCompleted: true });
+
+        assert.equal(firstResponse.status, 200);
+        assert.equal(secondResponse.status, 200);
+        assert.equal(
+            secondResponse.body.data.user.tutorialCompleted,
+            true
+        );
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("PATCH /api/users/me/tutorial rejects unauthenticated requests", async () => {
+    const response = await securePatch(
+        "/api/users/me/tutorial"
+    ).send({ tutorialCompleted: true });
+
+    assert.equal(response.status, 401);
+    assert.equal(response.body.error.code, "UNAUTHORIZED");
+});
+
+test("PATCH /api/users/me/tutorial rejects false values", async () => {
+    const username = uniqueUsername();
+
+    try {
+        await createAccount(username);
+        const cookie = await loginAndGetCookie(username);
+
+        const response = await securePatch(
+            "/api/users/me/tutorial"
+        )
+            .set("Cookie", cookie)
+            .send({ tutorialCompleted: false });
+
+        assert.equal(response.status, 400);
+        assert.equal(response.body.error.code, "VALIDATION_ERROR");
+
+    } finally {
+        await cleanupUser(username);
+    }
 });

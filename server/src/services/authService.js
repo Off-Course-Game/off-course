@@ -10,6 +10,8 @@ import {
     validateLoginInput
 } from "../utils/authValidators.js";
 
+import { toUserProfile } from "../utils/userProfile.js";
+
 // Standard service error for authentication operations.
 export class AuthServiceError extends Error {
     constructor(code, message, statusCode, details) {
@@ -95,13 +97,7 @@ export async function registerUser(input) {
             );
 
             // 8. Prepare safe user data.
-            safeUser = {
-                id: user._id.toString(),
-                username: user.username,
-                email: user.email,
-                characterName: user.characterName,
-                tutorialCompleted: user.tutorialCompleted
-            };
+            safeUser = toUserProfile(user);
         });
 
         return safeUser;
@@ -191,11 +187,5 @@ export async function verifyLoginCredentials(input) {
     }
 
     // 5. Return only permitted user information.
-    return {
-        id: user._id.toString(),
-        username: user.username,
-        email: user.email,
-        characterName: user.characterName,
-        tutorialCompleted: user.tutorialCompleted
-    };
+    return toUserProfile(user);
 }

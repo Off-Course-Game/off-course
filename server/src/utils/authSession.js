@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 
 export const SESSION_COOKIE_NAME = "off_course_session";
 
-const SESSION_DURATION_SECONDS = 86400;
+export const SESSION_DURATION_SECONDS = 86400;
 const SESSION_DURATION_MS = SESSION_DURATION_SECONDS * 1000;
 
 export function assertSessionConfiguration() {
@@ -15,6 +15,8 @@ export function assertSessionConfiguration() {
     ) {
         throw new Error("JWT_SECRET is missing or too short");
     }
+
+    return secret;
 }
 
 // Create a signed JWT for an authenticated user.
