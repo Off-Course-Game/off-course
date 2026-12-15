@@ -1,10 +1,5 @@
 /* Minimal global baseline. Keep screen styling in each page's own CSS file. */
 
-:root {
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
-
 *,
 *::before,
 *::after {

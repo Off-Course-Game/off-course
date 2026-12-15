@@ -5,6 +5,7 @@ import AppLayout from './components/layout/AppLayout'
 import WelcomePage from './pages/WelcomePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 
+
 function App() {
   return (
     <BrowserRouter>
@@ -24,7 +25,7 @@ function App() {
 
           {/* E03: Tutorial, Information and Status */}
           {/* Initial tutorial is shown after authentication,
-              according to integration contract v1.0.1. */}
+              according to integration contract */}
           <Route
             path="/onboarding"
             element={<PlaceholderPage title="Onboarding" />}

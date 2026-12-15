@@ -1,9 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap');
 
-/*
- * Welcome screen styles only.
- * Keep selectors under the .welcome- prefix to avoid affecting other screens.
- */
+/* Welcome Screen */
 
 .welcome-screen {
   width: 100%;
@@ -11,222 +8,137 @@
   min-height: 100svh;
   margin: 0;
   padding: 1.5svh 0;
+
   display: grid;
   place-items: center;
+
   overflow: hidden;
+
   background:
-    linear-gradient(rgba(25, 15, 7, 0.025), rgba(25, 15, 7, 0.025)),
-    url('/assets/welcome/bg-landing.webp') center center / cover no-repeat;
+    linear-gradient(
+      rgba(25, 15, 7, 0.025),
+      rgba(25, 15, 7, 0.025)
+    ),
+    url('/assets/welcome/bg-landing.webp')
+      center center / cover no-repeat;
+
   color: #f4dfad;
   font-family: 'Source Sans 3', Georgia, serif;
 }
 
+/* Main Composition */
+
 .welcome-composition {
   width: min(94vw, 64rem, 104svh);
+
   display: flex;
   flex-direction: column;
   align-items: center;
+
   gap: clamp(4px, 0.7svh, 9px);
   margin: auto;
 }
 
+/* Accessibility */
+
 .welcome-visually-hidden {
   position: absolute;
+
   width: 1px;
   height: 1px;
+
   padding: 0;
   margin: -1px;
+
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+
   white-space: nowrap;
   border: 0;
 }
+
+/* Logo */
 
 .welcome-logo {
   display: block;
+
   width: 96%;
   height: auto;
+
   object-fit: contain;
-  filter: drop-shadow(0 7px 7px rgba(24, 12, 4, 0.45));
+
+  filter:
+    drop-shadow(0 7px 7px rgba(24, 12, 4, 0.45));
 }
+
+/* Slogan */
 
 .welcome-banner {
   display: block;
+
   width: 70%;
   height: auto;
+
   object-fit: contain;
-  filter: drop-shadow(0 4px 4px rgba(24, 12, 4, 0.38));
+
+  filter:
+    drop-shadow(0 4px 4px rgba(24, 12, 4, 0.38));
 }
+
+/* Decorative Divider */
 
 .welcome-divider {
   display: block;
+
   width: 34%;
   height: auto;
+
   object-fit: contain;
+
   margin: 0.2svh 0 0.4svh;
 }
 
-/* The frame is an img element so its loading can be checked in DevTools. */
+/* Shared Panel Customization */
+
 .welcome-panel {
-  position: relative;
-  width: 94%;
-  aspect-ratio: 1071 / 372;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 0;
-  filter: drop-shadow(0 8px 8px rgba(24, 12, 4, 0.4));
-}
-
-.welcome-panel-frame {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
+  max-width: 850px;
 }
 
-.welcome-panel-content {
-  position: relative;
-  z-index: 1;
-  width: 82%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+/*
+  Override only the content layout of this Panel.
+  Do not modify the shared Panel component styles.
+*/
+
+.welcome-screen .welcome-panel-content {
   align-items: center;
   justify-content: center;
-  gap: 5%;
-  padding: 11% 0 12%;
+
+  gap: clamp(0.5rem, 1.5svh, 0.85rem);
 }
+
+/* Primary Actions */
 
 .welcome-actions {
   width: 100%;
+
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4%;
-}
-
-.welcome-button {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  aspect-ratio: 1086 / 250;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  gap: 0.55em;
-  padding: 0 4%;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #f4dfad;
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.68rem, 1.05vw, 1.18rem);
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-  text-decoration: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    filter 150ms ease,
-    transform 150ms ease;
+
+  gap: clamp(0.5rem, 2vw, 1rem);
 }
 
-.welcome-button--register,
-.welcome-button--login {
-  width: 48%;
-}
+/* Shared Button Customization */
 
-.welcome-button--register {
-  color: #173d3c;
-  text-shadow: none;
-}
+/* .welcome-screen .welcome-action-button[data-size='medium'] {
+  --button-width: 260px;
+} */
 
-.welcome-button--about {
-  width: 44%;
-  font-size: clamp(0.64rem, 0.95vw, 1.05rem);
-}
+/* Responsive Sizing */
 
-.welcome-button-frame {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-}
-
-.welcome-button-icon {
-  display: block;
-  flex: 0 0 auto;
-  width: 1.2em;
-  height: 1.2em;
-  object-fit: contain;
-}
-
-.welcome-button:hover {
-  filter: brightness(1.15);
-  transform: translateY(-2px);
-}
-
-.welcome-button:active {
-  filter: brightness(0.92);
-  transform: translateY(1px);
-}
-
-.welcome-button:focus-visible {
-  outline: 3px solid #fff0b4;
-  outline-offset: 3px;
-}
-
-/* About dialog */
-.welcome-dialog {
-  width: min(90vw, 31rem);
-  max-width: 31rem;
-  margin: auto;
-  padding: clamp(1.25rem, 4vw, 2rem);
-  border: 3px solid #b88b48;
-  border-radius: 0;
-  background: #173d3c;
-  color: #f4dfad;
-  text-align: center;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.65);
-  font-family: 'Source Sans 3', Georgia, serif;
-}
-
-.welcome-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.72);
-}
-
-.welcome-dialog h2 {
-  margin: 0 0 1rem;
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 1.35rem;
-}
-
-.welcome-dialog p {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.65;
-}
-
-.welcome-button--dialog {
-  width: min(12rem, 100%);
-  margin: 1.25rem auto 0;
-  aspect-ratio: 1086 / 250;
-  font-size: 1rem;
-}
-
-/* Responsive sizing */
 @media (max-width: 640px) {
+
   .welcome-composition {
     width: min(94vw, 90svh);
     gap: 0.5svh;
@@ -244,25 +156,22 @@
     width: 32%;
   }
 
-  .welcome-panel-content {
-    width: 84%;
-    gap: 4%;
-    padding-top: 12%;
-    padding-bottom: 13%;
+  .welcome-screen .welcome-panel-content {
+    gap: 0.4rem;
   }
 
-  .welcome-button {
-    gap: 0.3em;
-    padding-inline: 2%;
-    font-size: clamp(0.48rem, 2.5vw, 0.7rem);
+  .welcome-actions {
+    gap: 2%;
   }
 
-  .welcome-button--about {
-    font-size: clamp(0.48rem, 2.25vw, 0.66rem);
-  }
+  /* .welcome-screen .welcome-action-button[data-size='medium'] {
+    --button-width: min(260px, 48%);
+    --button-font-size: clamp(0.75rem, 3.2vw, 1rem);
+  } */
 }
 
 @media (max-height: 620px) and (min-width: 641px) {
+
   .welcome-composition {
     width: min(88vw, 90svh, 64rem);
     gap: 3px;
@@ -270,7 +179,66 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-button {
+
+  .welcome-screen .welcome-action-button {
     transition: none;
   }
+}
+
+
+/* =========================================
+   ABOUT DIALOG
+   ========================================= */
+
+.welcome-dialog {
+  box-sizing: border-box;
+
+  width: min(900px, 90vw, 70vh);
+  max-width: calc(100vw - 2rem);
+  max-height: 90vh;
+
+  margin: auto;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+
+  overflow: visible;
+}
+
+.welcome-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+/* Shared About Panel */
+
+.welcome-dialog .welcome-about-panel {
+  --panel-width: 100%;
+}
+
+/* About Content */
+
+.welcome-dialog .welcome-about-content {
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.8rem;
+  text-align: center;
+}
+
+.welcome-about-content h2 {
+  margin: 0;
+
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1rem, 1.7vw, 1.5rem);
+}
+
+.welcome-about-content p {
+  max-width: 62ch;
+  margin: 0;
+
+  font-family: 'Source Sans 3', Georgia, serif;
+  font-size: clamp(0.8rem, 1.15vw, 0.95rem);
+  line-height: 1.55;
 }
