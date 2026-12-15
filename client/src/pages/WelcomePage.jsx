@@ -52,7 +52,6 @@ function WelcomePage() {
                     OFF COURSE
                 </h1>
 
-                {/* Game Logo */}
                 <img
                     className="welcome-logo"
                     src={`${ASSET_PATH}/logo-off-course.webp`}
@@ -60,14 +59,12 @@ function WelcomePage() {
                     fetchPriority="high"
                 />
 
-                {/* Game Slogan */}
                 <img
                     className="welcome-banner"
                     src={`${ASSET_PATH}/slogan-banner.webp`}
                     alt="A Journey Beyond the Known Seas."
                 />
 
-                {/* Nautical Divider */}
                 <img
                     className="welcome-divider"
                     src={`${ASSET_PATH}/nautical-divider.webp`}
@@ -75,7 +72,6 @@ function WelcomePage() {
                     aria-hidden="true"
                 />
 
-                {/* Main Navigation Panel */}
                 <Panel
                     variant="nautical"
                     className="welcome-panel"
@@ -86,7 +82,6 @@ function WelcomePage() {
 
                     <div className="welcome-actions">
 
-                        {/* Registration */}
                         <Button
                             variant="parchment"
                             size="medium"
@@ -103,7 +98,6 @@ function WelcomePage() {
                             Create Account
                         </Button>
 
-                        {/* Login */}
                         <Button
                             variant="teal"
                             size="medium"
@@ -122,7 +116,6 @@ function WelcomePage() {
 
                     </div>
 
-                    {/* About */}
                     <Button
                         variant="teal"
                         size="medium"

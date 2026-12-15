@@ -9,10 +9,6 @@ import ErrorBoundary from './components/errors/ErrorBoundary.jsx'
 
 import './App.css'
 
-function CrashTest() {
-  throw new Error('Testing ErrorBoundary')
-}
-
 const apiClient = createApiClient({
   baseUrl: '/api',
   csrfHeaders: () => ({
@@ -27,7 +23,7 @@ function App() {
     <ErrorBoundary>
       <AuthProvider service={authService}>
         <BrowserRouter>
-          <CrashTest />
+          <AppRoutes />
         </BrowserRouter>
       </AuthProvider>
     </ErrorBoundary>

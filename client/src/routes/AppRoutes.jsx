@@ -52,11 +52,6 @@ function AppRoutes() {
             element={<WelcomePage />}
           />
 
-          <Route
-            path="about"
-            element={<PlaceholderPage title="About" />}
-          />
-
         </Route>
 
         <Route element={<GuestOnlyRoute authForm />}>
