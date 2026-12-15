@@ -1,22 +1,42 @@
-
 import express from "express";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 
 import authRoutes from "./routes/authRoutes.js";
+import { requireCsrfProtection } from "./middleware/csrfMiddleware.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
+import userRoutes from "./routes/userRoutes.js";
 
 const app = express();
 
-// Allow requests from the configured frontend.
 app.use(cors({
-    origin: process.env.CLIENT_URL || false,
+    origin: (requestOrigin, callback) => {
+        const allowedOrigin = process.env.CLIENT_URL;
+
+        if (
+            requestOrigin &&
+            allowedOrigin &&
+            requestOrigin === allowedOrigin
+        ) {
+            return callback(null, true);
+        }
+
+        return callback(null, false);
+    },
     credentials: true
 }));
 
-// Parse incoming JSON requests.
+app.use("/api", requireCsrfProtection);
+
 app.use(express.json());
+
+// Parse authentication cookies before protected routes.
+app.use(cookieParser());
 
 // Authentication routes.
 app.use("/api/auth", authRoutes);
+
+app.use("/api/users", userRoutes);
 
 // Health check.
 app.get("/api/health", (req, res) => {
@@ -25,5 +45,8 @@ app.get("/api/health", (req, res) => {
         message: "Off Course server is running"
     });
 });
+
+// Centralized error handling must be registered last.
+app.use(errorHandler);
 
 export default app;

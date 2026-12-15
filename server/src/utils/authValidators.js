@@ -226,3 +226,44 @@ export function validateLoginInput(input) {
         errors
     };
 }
+
+export function validateCharacterNameUpdate(input) {
+    const errors = [];
+
+    if (!validateRequestBody(input, ["characterName"], errors)) {
+        return { isValid: false, data: null, errors };
+    }
+
+    const data = {
+        characterName: validateCharacterName(input.characterName, errors)
+    };
+
+    return {
+        isValid: errors.length === 0,
+        data: errors.length === 0 ? data : null,
+        errors
+    };
+}
+
+export function validateTutorialCompletionInput(input) {
+    const errors = [];
+
+    if (!validateRequestBody(input, ["tutorialCompleted"], errors)) {
+        return { isValid: false, data: null, errors };
+    }
+
+    if (input.tutorialCompleted !== true) {
+        errors.push({
+            field: "tutorialCompleted",
+            message: "Tutorial completion must be true"
+        });
+    }
+
+    return {
+        isValid: errors.length === 0,
+        data: errors.length === 0
+            ? { tutorialCompleted: true }
+            : null,
+        errors
+    };
+}

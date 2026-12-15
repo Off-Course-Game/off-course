@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+    validateCharacterNameUpdate,
+    validateTutorialCompletionInput,
     validateRegistrationInput,
     validateLoginInput
 } from "../src/utils/authValidators.js";
@@ -317,4 +319,71 @@ test("Registration counts Unicode code points in character name", () => {
 
     assert.equal(valid.isValid, true);
     assert.equal(invalid.isValid, false);
+});
+
+// PROFILE UPDATE TESTS
+
+test("Character name update accepts valid input", () => {
+    const result = validateCharacterNameUpdate({
+        characterName: "New Captain"
+    });
+
+    assert.equal(result.isValid, true);
+    assert.equal(result.data.characterName, "New Captain");
+});
+
+test("Character name update rejects empty names", () => {
+    assertInvalid(
+        validateCharacterNameUpdate({ characterName: "   " }),
+        "characterName"
+    );
+});
+
+test("Character name update rejects names longer than 40 characters", () => {
+    assertInvalid(
+        validateCharacterNameUpdate({
+            characterName: "A".repeat(41)
+        }),
+        "characterName"
+    );
+});
+
+test("Character name update rejects additional fields", () => {
+    assertInvalid(
+        validateCharacterNameUpdate({
+            characterName: "Captain",
+            email: "other@example.com"
+        }),
+        "email"
+    );
+});
+
+test("Tutorial completion accepts true", () => {
+    const result = validateTutorialCompletionInput({
+        tutorialCompleted: true
+    });
+
+    assert.equal(result.isValid, true);
+    assert.deepEqual(result.data, {
+        tutorialCompleted: true
+    });
+});
+
+test("Tutorial completion rejects false", () => {
+    assertInvalid(
+        validateTutorialCompletionInput({
+            tutorialCompleted: false
+        }),
+        "tutorialCompleted"
+    );
+});
+
+test("Tutorial completion rejects additional fields", () => {
+    assertInvalid(
+        validateTutorialCompletionInput({
+            tutorialCompleted: true,
+            username: "another-user"
+        }),
+        "username"
+    );
 });
