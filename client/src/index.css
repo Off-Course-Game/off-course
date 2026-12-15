@@ -1,0 +1,43 @@
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/assets/fonts/Cinzel-VariableFont_wght.ttf')
+    format('truetype');
+
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: 'Cinzel', Georgia, serif;
+
+  --color-gold: #ffd88a;
+  --color-gold-light: #f7d99a;
+  --color-teal: #103e40;
+  --color-parchment: #ecdcba;
+  --color-ink: #30200f;
+  --color-dark: #21170f;
+
+  /* Feedback colors */
+  --color-error: #ffb9a8;
+  --color-success: #a7d5ac;
+  --color-warning: #f4cc78;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

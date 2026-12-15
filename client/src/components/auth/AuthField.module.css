@@ -1,0 +1,75 @@
+.field { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+/* Original PNG, compensated for its transparent margins. No border-image. */
+.frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 1788 / 285;
+  padding: 0 5%;
+  gap: 6px;
+  background-image: url('/assets/ui/inputs/input-parchment.png');
+  background-size: 114.5% auto;
+  background-position: 50% 43%;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  color: var(--color-ink, #30200f);
+  filter: drop-shadow(0 2px 2px #0007);
+}
+.field[data-field='characterName'] .frame {
+  aspect-ratio: 3597 / 294;
+  padding-inline: 2.5%;
+  background-image: url('/assets/ui/inputs/input-parchment-wide.png');
+  background-size: contain;
+  background-position: center;
+}
+.icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transform: scale(calc(var(--auth-icon-size, 42px) / 26px));
+  pointer-events: none;
+}
+.inputArea {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid #8d6b36;
+  padding-left: 7px;
+}
+.label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.input {
+  width: 100%; min-width: 0; border: 0; outline: none; padding: 0;
+  background: transparent;
+  color: var(--color-ink, #30200f);
+  font-family: var(--font-ui, Cinzel, Georgia, serif);
+  font-size: var(--auth-input-font, 13px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.input::placeholder { color: #50391d; opacity: 1; }
+.eyeButton {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 24px; height: 24px; padding: 0; border: 0;
+  background: transparent; cursor: pointer;
+}
+.eyeButton img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(calc(var(--auth-eye-size, 34px) / 24px)); pointer-events: none; }
+.eyeButton:hover:not(:disabled) { filter: brightness(1.25); }
+.eyeButton:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.frame:focus-within { filter: drop-shadow(0 0 4px var(--color-gold)); }
+.frame[data-disabled='true'] { opacity: .65; }
+.input:disabled, .eyeButton:disabled { cursor: not-allowed; }
+.error {
+  min-height: 1.25em;
+  margin: 4px 3px 0;
+  color: var(--color-gold-light, #f7d99a);
+  font-size: var(--auth-error-font, 12px);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
