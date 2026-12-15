@@ -1,5 +1,6 @@
 
 import mongoose from "mongoose";
+import { countUnicodeCodePoints } from "../utils/stringUtils.js";
 
 const { Schema } = mongoose;
 
@@ -34,8 +35,13 @@ const userSchema = new Schema(
             type: String,
             required: [true, "Character name is required"],
             trim: true,
-            minlength: 1,
-            maxlength: 40
+            validate: {
+                validator: value => {
+                    const length = countUnicodeCodePoints(value);
+                    return length >= 1 && length <= 40;
+                },
+                message: "Character name must contain 1-40 characters"
+            }
         },
 
         email: {

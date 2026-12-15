@@ -62,6 +62,25 @@ async function cleanupUser(username) {
     await User.deleteOne({ _id: user._id });
 }
 
+function assertOneSuccessAndOneConflict(results, expectedCode) {
+    const successes = results.filter(
+        result => result.status === "fulfilled"
+    );
+
+    const failures = results.filter(
+        result => result.status === "rejected"
+    );
+
+    assert.equal(successes.length, 1);
+    assert.equal(failures.length, 1);
+
+    const error = failures[0].reason;
+
+    assert.ok(error instanceof AuthServiceError);
+    assert.equal(error.code, expectedCode);
+    assert.equal(error.statusCode, 409);
+}
+
 // 1. Successful registration
 
 test("Registration creates user and initial game progress", async () => {
@@ -131,7 +150,7 @@ test("Registration rejects duplicate username", async () => {
             ),
             error =>
                 error instanceof AuthServiceError &&
-                error.code === "DUPLICATE_USERNAME" &&
+                error.code === "USERNAME_TAKEN" &&
                 error.statusCode === 409
         );
 
@@ -216,5 +235,69 @@ test("Registration rolls back user when progress creation fails", async () => {
     } finally {
         GameProgress.create = originalCreate;
         await cleanupUser(username);
+    }
+});
+
+test("Concurrent registrations with the same username create only one account and progress", async () => {
+    const username = uniqueUsername();
+
+    const email1 = `${uniqueUsername()}@example.com`;
+    const email2 = `${uniqueUsername()}@example.com`;
+
+    try {
+        const results = await Promise.allSettled([
+            registerUser(registrationData(username, email1)),
+            registerUser(registrationData(username, email2))
+        ]);
+
+        assertOneSuccessAndOneConflict(
+            results,
+            "USERNAME_TAKEN"
+        );
+
+        const users = await User.find({ username });
+
+        assert.equal(users.length, 1);
+
+        const progressCount = await GameProgress.countDocuments({
+            userId: users[0]._id
+        });
+
+        assert.equal(progressCount, 1);
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+test("Concurrent registrations with the same email create only one account and progress", async () => {
+    const username1 = uniqueUsername();
+    const username2 = uniqueUsername();
+    const email = `${uniqueUsername()}@example.com`;
+
+    try {
+        const results = await Promise.allSettled([
+            registerUser(registrationData(username1, email)),
+            registerUser(registrationData(username2, email))
+        ]);
+
+        assertOneSuccessAndOneConflict(
+            results,
+            "EMAIL_TAKEN"
+        );
+
+        const users = await User.find({ email });
+
+        assert.equal(users.length, 1);
+
+        const progressCount = await GameProgress.countDocuments({
+            userId: users[0]._id
+        });
+
+        assert.equal(progressCount, 1);
+
+    } finally {
+        await cleanupUser(username1);
+        await cleanupUser(username2);
     }
 });

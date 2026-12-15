@@ -150,7 +150,7 @@ test("POST /api/auth/register rejects duplicate username", async () => {
         assert.equal(response.body.success, false);
         assert.equal(
             response.body.error.code,
-            "DUPLICATE_USERNAME"
+            "USERNAME_TAKEN"
         );
 
     } finally {

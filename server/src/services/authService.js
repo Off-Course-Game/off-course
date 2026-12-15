@@ -47,7 +47,7 @@ export async function registerUser(input) {
 
     if (existingUser) {
         throw new AuthServiceError(
-            "DUPLICATE_USERNAME",
+            "USERNAME_TAKEN",
             "Username already exists",
             409
         );
@@ -116,7 +116,7 @@ export async function registerUser(input) {
                 error.keyValue?.username
             ) {
                 throw new AuthServiceError(
-                    "DUPLICATE_USERNAME",
+                    "USERNAME_TAKEN",
                     "Username already exists",
                     409
                 );

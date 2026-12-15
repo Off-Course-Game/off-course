@@ -60,7 +60,7 @@ export async function registerController(req, res) {
         return res.status(500).json({
             success: false,
             error: {
-                code: "INTERNAL_SERVER_ERROR",
+                code: "INTERNAL_ERROR",
                 message: "An unexpected error occurred"
             }
         });
@@ -117,7 +117,7 @@ export async function loginController(req, res) {
         return res.status(500).json({
             success: false,
             error: {
-                code: "INTERNAL_SERVER_ERROR",
+                code: "INTERNAL_ERROR",
                 message: "An unexpected error occurred"
             }
         });

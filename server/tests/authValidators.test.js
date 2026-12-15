@@ -305,3 +305,16 @@ test("Registration accepts email with exactly 254 characters", () => {
 
     assert.equal(result.isValid, true);
 });
+
+test("Registration counts Unicode code points in character name", () => {
+    const valid = validateRegistrationInput(
+        validRegistration({ characterName: "😀".repeat(40) })
+    );
+
+    const invalid = validateRegistrationInput(
+        validRegistration({ characterName: "😀".repeat(41) })
+    );
+
+    assert.equal(valid.isValid, true);
+    assert.equal(invalid.isValid, false);
+});

@@ -1,3 +1,4 @@
+import { countUnicodeCodePoints } from "./stringUtils.js";
 
 const USERNAME_REGEX = /^[a-z0-9_-]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -146,8 +147,7 @@ function validateCharacterName(value, errors) {
     }
 
     const characterName = value.trim();
-    const length = [...characterName].length;
-
+    const length = countUnicodeCodePoints(characterName);
     if (length < 1 || length > 40) {
         errors.push({
             field: "characterName",

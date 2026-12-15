@@ -1,8 +1,8 @@
 # OFF COURSE — Shared Game & API Integration Contracts
 
-גרסה 1.1.1 | 9 בדצמבר 2026 | הרחבת D01 ועדכון גרסאות Node.js ו־npm
+גרסה 2.0.0 | 14 בדצמבר 2026 | שינוי שובר תאימות מאושר: Email חובה והתחברות באמצעות identifier
 
-סטטוס: גרסה 1.0 של החוזה הוסכמה ומוזגה ל־dev. עדכוני חוזה מאוחרים יותר מתועדים בגרסאות עוקבות וממוזגים באמצעות Pull Request לאחר Code Review.
+סטטוס: גרסה 1.0 של החוזה הוסכמה ומוזגה ל־dev. גרסה 2.0.0 מתעדת שינוי שובר תאימות שאושר על ידי הצוות בנושא Email והתחברות באמצעות identifier. יש להעלות את העדכון ל־Pull Request, לבצע Code Review ולמזג ל־dev; עד המיזוג, מסמך החוזה שבמאגר נשאר מקור האמת.
 
 ## 1. מטרת המסמך ומעמדו
 
@@ -324,14 +324,15 @@ React מנהל מצבי שמירה נפרדים: IDLE (טרם נדרשה), SAVIN
 
 ## 9. מודלים, DTOs והתקדמות (שלב 8)
 
-שני אוספים מרכזיים Users ו־GameProgress; קשר 1:1 לפי Users.\_id → GameProgress.userId. שם המשתמש ו־userId באוספיהם עם אינדקס ייחודי. מזהים פנימיים ObjectId, תאריכים Date; בתגובות JSON מזהים כמחרוזות ותאריכים ISO 8601 UTC. אין לחשוף passwordHash, סיסמה, או JWT בתוך JSON. שמות האוספים הלוגיים אינם הוראה לשנות שמות אוספים קיימים בפועל ללא תיאום.
+שני אוספים מרכזיים Users ו־GameProgress; קשר 1:1 לפי Users.\_id → GameProgress.userId. ב־Users קיימים אינדקסים ייחודיים ל־username ול־email; ב־GameProgress קיים אינדקס ייחודי ל־userId. מזהים פנימיים ObjectId, תאריכים Date; בתגובות JSON מזהים כמחרוזות ותאריכים ISO 8601 UTC. אין לחשוף passwordHash, סיסמה, או JWT בתוך JSON. שמות האוספים הלוגיים אינם הוראה לשנות שמות אוספים קיימים בפועל ללא תיאום.
 
 | Users             | טיפוס    | ברירת מחדל / כלל                                                                                                                                                                                                            |
 | ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | \_id              | ObjectId | נוצר אוטומטית                                                                                                                                                                                                               |
-| username          | String   | חובה, ייחודי, מנורמל לפי סעיף 11                                                                                                                                                                                            |
+| username          | String   | חובה, ייחודי, trim ואז lowercase; כללי פורמט לפי סעיף 11.1                                                                                                                                                                  |
+| email             | String   | חובה, עד 254 תווים, ייחודי, כתובת בפורמט תקין, trim ואז lowercase; ייחודיות ללא תלות ברישיות                                                                                                                                |
 | passwordHash      | String   | חובה, bcrypt בשרת בלבד                                                                                                                                                                                                      |
-| characterName     | String   | חובה, אינו חייב להיות ייחודי                                                                                                                                                                                                |
+| characterName     | String   | חובה, 1–40 Unicode Code Points לאחר trim; אינו חייב להיות ייחודי                                                                                                                                                            |
 | tutorialCompleted | Boolean  | false; משתנה ל־true רק לאחר שהמשתמשת מגיעה למסך האחרון של ההדרכה הראשונית ובוחרת "המשך", והשרת מאשר את עדכון הערך. עצם הצגת ההדרכה או פתיחתה מחדש באמצעות Info אינה מסמנת השלמה. השדה אינו מתייחס להוראות הספציפיות לשלבים. |
 | createdAt         | Date     | זמן שרת ביצירה                                                                                                                                                                                                              |
 | updatedAt         | Date     | זמן שרת בעדכון                                                                                                                                                                                                              |
@@ -364,12 +365,13 @@ React מנהל מצבי שמירה נפרדים: IDLE (טרם נדרשה), SAVIN
 {
   "id": "674d1234567890abcdef0001",
   "username": "pirate123",
+  "email": "maya@example.com",
   "characterName": "Captain Maya",
   "tutorialCompleted": false
 }
 ```
 
-זהו UserProfile הציבורי. GameProgressDTO ציבורי מכיל currentLevel, completedLevels, shipState, levelResults, gameCompleted, updatedAt בלבד (ללא \_id ו־userId). דוגמה מלאה לאחר שלב 2:
+זהו מבנה UserProfile המוחזר בתגובות API עבור המשתמשת עצמה בלבד; אין בכך הרשאה לצפייה בפרופיל של משתמשת אחרת. GameProgressDTO הוא מבנה התקדמות המוחזר למשתמשת המזוהה ומכיל currentLevel, completedLevels, shipState, levelResults, gameCompleted, updatedAt בלבד (ללא \_id ו־userId). דוגמה מלאה לאחר שלב 2:
 
 ```json
 {
@@ -414,18 +416,18 @@ REST/JSON, בסיס /api, שירותי HTTP משותפים ב־React (fetch מו
 
 בכל תגובה מוצלחת data הוא אובייקט; בשגיאה error כולל code ו־message, ו־details אופציונלי (מערך שדות והודעות). אין חשיפת Stack Trace, שאילתות, סודות, סיסמה או Hash. React מתבסס על code ולא על טקסט הודעה; הודעות תצוגה בטוחות וידידותיות. אין גוף בבקשות GET או logout.
 
-| Method ונתיב                       | גוף בקשה                          | data בתגובה מוצלחת                               | HTTP / הזדהות                   |
-| ---------------------------------- | --------------------------------- | ------------------------------------------------ | ------------------------------- |
-| POST /api/auth/register            | username, password, characterName | { user }                                         | 201; לא                         |
-| POST /api/auth/login               | username, password                | { user }                                         | 200; לא                         |
-| POST /api/auth/logout              | ללא גוף                           | {}                                               | 200; ניקוי Cookie גם אם פג תוקף |
-| GET /api/auth/me                   | ללא גוף                           | { user }                                         | 200; כן                         |
-| PATCH /api/users/me                | characterName בלבד                | { user }                                         | 200; כן                         |
-| PATCH /api/users/me/tutorial       | { tutorialCompleted: true }       | { user }                                         | 200; כן                         |
-| GET /api/game/progress             | ללא גוף                           | { progress }                                     | 200; כן                         |
-| GET /api/game/levels               | ללא גוף                           | { levels }                                       | 200; כן                         |
-| POST /api/game/levels/:id/complete | metrics; shipState רק בשלב 2      | { progress }                                     | 200; כן                         |
-| GET /api/game/summary              | ללא גוף                           | { gameCompleted, completedLevels, levelResults } | 200; כן                         |
+| Method ונתיב                       | גוף בקשה                                 | data בתגובה מוצלחת                               | HTTP / הזדהות                   |
+| ---------------------------------- | ---------------------------------------- | ------------------------------------------------ | ------------------------------- |
+| POST /api/auth/register            | username, email, password, characterName | { user }                                         | 201; לא                         |
+| POST /api/auth/login               | identifier, password                     | { user }                                         | 200; לא                         |
+| POST /api/auth/logout              | ללא גוף                                  | {}                                               | 200; ניקוי Cookie גם אם פג תוקף |
+| GET /api/auth/me                   | ללא גוף                                  | { user }                                         | 200; כן                         |
+| PATCH /api/users/me                | characterName בלבד                       | { user }                                         | 200; כן                         |
+| PATCH /api/users/me/tutorial       | { tutorialCompleted: true }              | { user }                                         | 200; כן                         |
+| GET /api/game/progress             | ללא גוף                                  | { progress }                                     | 200; כן                         |
+| GET /api/game/levels               | ללא גוף                                  | { levels }                                       | 200; כן                         |
+| POST /api/game/levels/:id/complete | metrics; shipState רק בשלב 2             | { progress }                                     | 200; כן                         |
+| GET /api/game/summary              | ללא גוף                                  | { gameCompleted, completedLevels, levelResults } | 200; כן                         |
 
 user הוא UserProfile; progress הוא GameProgressDTO. בהרשמה ובהתחברות מונפק JWT ב־Cookie; אין החזרת Token ב־JSON. logout מנקה Cookie עם מאפיינים תואמים. סימון ההדרכה אינו פותח שלב; בקשת true חוזרת יכולה להחזיר את המצב הקיים. רשימת levels מכילה בדיוק חמישה פריטים, בסדר העלילתי, כל אחד עם levelId ו־status: COMPLETED, AVAILABLE או LOCKED. נגזרת מהתקדמות בלבד, לא נשמרת כשדה נפרד. כשכל המשחק הושלם אין AVAILABLE. הסיכום מכיל תוצאות שכבר נשמרו, גם אם המשחק טרם הושלם.
 
@@ -446,84 +448,78 @@ user הוא UserProfile; progress הוא GameProgressDTO. בהרשמה ובהת�
 
 ### 11.1 חוזה הרשמה, פרופיל והזדהות
 
-| שדה           | ולידציה / כלל                                                                            |
-| ------------- | ---------------------------------------------------------------------------------------- |
-| username      | 3–30 תווים; אותיות אנגלית, ספרות, \_ או -; trim ואז lowercase; ייחודיות ללא תלות ברישיות |
-| characterName | 1–40 תווים לאחר trim; לא ייחודי                                                          |
-| password      | לפחות 8 תווים ועד 72 בתים ב־UTF-8 (מגבלת bcrypt); אין trim או קיטום                      |
-| passwordHash  | bcrypt בלבד; Work Factor מומלץ לפחות 10, בהתאם לביצועים                                  |
-| JWT           | חתימה ותוקף מאומתים בכל נתיב מוגן; תוקף 24 שעות בהתאם לסעיף 11.1.1                       |
+| שדה           | ולידציה / כלל                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| username      | חובה; 3–30 תווים; אותיות אנגלית, ספרות, \_ או -; trim ואז lowercase; ייחודי ללא תלות ברישיות |
+| email         | חובה; עד 254 תווים; כתובת דוא״ל בפורמט תקין; trim ואז lowercase; ייחודית ללא תלות ברישיות    |
+| characterName | חובה; 1–40 Unicode Code Points לאחר trim; לא ייחודי                                          |
+| password      | חובה; לפחות 8 תווים ועד 72 בתים ב־UTF-8 (מגבלת bcrypt); אין trim או קיטום                    |
+| passwordHash  | bcrypt בלבד; Work Factor מומלץ לפחות 10, בהתאם לביצועים                                      |
+| identifier    | חובה בהתחברות; username או email; trim ואז lowercase לפני חיפוש, ללא תלות ברישיות            |
+| JWT           | חתימה ותוקף מאומתים בכל נתיב מוגן; תוקף 24 שעות בהתאם לסעיף 11.1.1                           |
+
+**הרשמה — POST /api/auth/register**
+
+גוף הבקשה כולל את כל השדות הבאים:
 
 ```json
-{"username":"pirate123","password":"<user password>",
- "characterName":"Captain Maya"}
-{"success":true,"data":{"user":{
- "id":"674d1234567890abcdef0001","username":"pirate123",
- "characterName":"Captain Maya","tutorialCompleted":false}}}
+{
+  "username": "pirate123",
+  "email": "maya@example.com",
+  "password": "<user password>",
+  "characterName": "Captain Maya"
+}
 ```
 
-החוזה אינו כולל שינוי שם משתמש, שינוי סיסמה או Refresh Token ב־MVP. HttpOnly; Secure ב־Production; SameSite=Lax בהנחת same-site. אם פריסה שונה, יש לתאם CORS, SameSite, HTTPS ו־credentials מחדש (לא להחליש אבטחה בשקט). תצורת פריסה מוצעת לפי §14 במפרט: EC2 אחד עם Express שמגיש את Vite build, כתובת ציבורית אחת, MongoDB Atlas; בחירת השירותים הסופית במסגרת C09/E09. בודקים מקור בקשות משנות מידע ומוסיפים מנגנון CSRF מוסכם; CORS לבדו אינו הגנת CSRF .מנגנון הגנת CSRF מוגדר בסעיף 11.1.2 וייאכף במסגרת D03/D04, כולל register/login/logout, וייבדק במסגרת D09. מגבלת קצב על הרשמה/התחברות ובקשות רגישות; ערכים לפי D09. החזר הודעה כללית לאימות שגוי. סודות במשתני סביבה בלבד. logout מנקה Cookie, אך ללא מנגנון ביטול JWT מרכזי אסימון שהועתק עלול להיות תקף עד תפוגה. אין להציג זאת כביטול כל האסימונים.
+- `username` ו־`email` הם שדות חובה ונדרשים להיות ייחודיים.
+- לפני בדיקת ייחודיות ושמירה, `username` ו־`email` עוברים trim והמרה לאותיות קטנות.
+- כתובת email חייבת לעמוד בבדיקת פורמט דוא״ל ואורכה לא יעלה על 254 תווים.
+- `characterName` חייב להכיל 1–40 Unicode Code Points לאחר trim; אותה שיטת ספירה משמשת בוולידציה ובמודל המשתמש.
+- כפילות username מחזירה HTTP 409 עם `USERNAME_TAKEN`.
+- כפילות email מחזירה HTTP 409 עם `EMAIL_TAKEN`.
+- האינדקסים הייחודיים במסד הנתונים הם אכיפה מחייבת; בדיקה מוקדמת לבדה אינה מספיקה.
+- הסיסמה נשמרת באמצעות bcrypt בלבד; אין לשמור או להחזיר סיסמה בטקסט גלוי.
+- בהרשמה מוצלחת נוצרת גם רשומת GameProgress ראשונית באותו תהליך מתואם, לפי סעיף 9.
 
-### Email Support – D02
+**התחברות — POST /api/auth/login**
 
-**User Model**
+גוף הבקשה:
 
-- `username`: חובה, ייחודי, נשמר באותיות קטנות לאחר trim.
-- `email`: חובה, ייחודי, נשמר באותיות קטנות לאחר trim.
-- `characterName`: חובה, 1–40 תווים.
-- `passwordHash`: חובה, שמירת Hash חד-כיווני של הסיסמה באמצעות bcrypt בלבד. לעולם אין לשמור סיסמה בטקסט גלוי.
-- `tutorialCompleted`: Boolean, ברירת מחדל false.
-
-**Registration**
-
-Endpoint: `POST /api/auth/register`
-
-Request:
+```json
 {
-"username": "pirate123",
-"email": "maya@example.com",
-"password": "StrongPassword123!",
-"characterName": "Captain Maya"
+  "identifier": "maya@example.com",
+  "password": "<user password>"
 }
+```
 
-- Email הוא שדה חובה.
-- Username ו-Email חייבים להיות ייחודיים.
-- בדיקת ייחודיות אינה רגישה לאותיות גדולות וקטנות.
-- סיסמה נשמרת באמצעות bcrypt בלבד.
-- בהרשמה מוצלחת נוצרת רשומת GameProgress ראשונית עבור המשתמש.
-
-**Login**
-
-Endpoint: `POST /api/auth/login`
-
-Request:
-{
-"identifier": "maya@example.com",
-"password": "StrongPassword123!"
-}
-
-- `identifier` יכול להכיל Username או Email.
-- החיפוש מתבצע ללא תלות באותיות גדולות וקטנות.
+- `identifier` יכול להכיל username או email.
+- החיפוש מתבצע ללא תלות באותיות גדולות וקטנות; הערך עובר trim ו־lowercase לפני החיפוש.
 - אימות הסיסמה מתבצע באמצעות bcrypt.
-- משתמש שאינו קיים וסיסמה שגויה יקבלו אותה הודעת שגיאה.
-- התחברות מוצלחת מחזירה את פרטי המשתמש המותרים ומקימה Session בהתאם לחוזה האימות.
+- משתמש שאינו קיים וסיסמה שגויה מקבלים אותה הודעת שגיאה כללית וקוד `INVALID_CREDENTIALS`.
+- התחברות מוצלחת מחזירה את פרטי המשתמש המותרים ומנפיקה Session באמצעות Cookie בהתאם לסעיף 11.1.1.
+- אין לשנות או להסיר את שדה `username`; הוא נשאר מזהה ייחודי נפרד גם כאשר המשתמשת מתחברת באמצעות email.
 
-**User Profile**
+**UserProfile**
 
-כל תגובת User Profile תכלול:
+כל תגובת User Profile, לרבות הרשמה, התחברות ו־GET /api/auth/me, תכלול את השדות הבאים:
 
-- id
-- username
-- email
-- characterName
-- tutorialCompleted
+```json
+{
+  "id": "674d1234567890abcdef0001",
+  "username": "pirate123",
+  "email": "maya@example.com",
+  "characterName": "Captain Maya",
+  "tutorialCompleted": false
+}
+```
 
-**Security**
+- `email` הוא חלק מ־UserProfile המוחזר למשתמשת עצמה בתגובות API המיועדות לחשבונה; אין endpoint המאפשר למשתמשת לצפות בפרופיל של משתמשת אחרת.
+- `email` אינו ניתן לעדכון דרך `PATCH /api/users/me` ב־MVP; נתיב זה מעדכן `characterName` בלבד.
+- אין לכלול `password`, `passwordHash` או JWT ב־UserProfile או בתגובת JSON.
+- email אינו נכלל ב־JWT.
+- אין אימות כתובת דוא״ל, איפוס סיסמה או שינוי כתובת email ב־MVP.
 
-- לעולם אין להחזיר password או passwordHash בתגובות API.
-- אין לשמור סיסמאות בטקסט גלוי.
-- Email אינו נכלל ב-JWT.
-- יש להקפיד על אינדקס ייחודי במסד הנתונים עבור username ועבור email.
+החוזה אינו כולל שינוי שם משתמש, שינוי סיסמה או Refresh Token ב־MVP. HttpOnly; Secure ב־Production; SameSite=Lax בהנחת same-site. אם פריסה שונה, יש לתאם CORS, SameSite, HTTPS ו־credentials מחדש (לא להחליש אבטחה בשקט). תצורת פריסה מוצעת לפי §14 במפרט: EC2 אחד עם Express שמגיש את Vite build, כתובת ציבורית אחת, MongoDB Atlas; בחירת השירותים הסופית במסגרת C09/E09. בודקים מקור בקשות משנות מידע ומוסיפים מנגנון CSRF מוסכם; CORS לבדו אינו הגנת CSRF. מנגנון הגנת CSRF מוגדר בסעיף 11.1.2 וייאכף במסגרת D03/D04, כולל register/login/logout, וייבדק במסגרת D09. מגבלת קצב על הרשמה/התחברות ובקשות רגישות; ערכים לפי D09. החזר הודעה כללית לאימות שגוי. סודות במשתני סביבה בלבד. logout מנקה Cookie, אך ללא מנגנון ביטול JWT מרכזי אסימון שהועתק עלול להיות תקף עד תפוגה. אין להציג זאת כביטול כל האסימונים.
 
 ### 11.1.1 מדיניות הזדהות וניהול אסימונים (D01)
 
@@ -646,13 +642,15 @@ HTTP 401 INVALID_CREDENTIALS בבקשת login מטופל כשגיאת טופס �
 ### 11.1.5 תיאום בין משימות ומפתחות
 
 - D01 — הגדרת חוזה ההזדהות, האבטחה והאינטגרציה.
-- D02 — מודל המשתמש, הרשמה, bcrypt ואתחול התקדמות בתיאום עם C02.
-- D03 — התחברות, JWT, Middleware, logout ואכיפת אבטחת הבקשות.
+- D02 — מודל המשתמש, הרשמה והתחברות (username או email באמצעות `identifier`), bcrypt ואתחול התקדמות בתיאום עם C02.
+- D03 — אימות Session באמצעות JWT, Middleware לנתיבים מוגנים, הצמדת זהות המשתמשת לבקשה, בדיקת פרופיל/Session (`GET /api/auth/me`), logout ואכיפת הגנת CSRF.
 - D04 — טפסים, AuthContext, שירותי Auth והגנת נתיבים.
 - E02 — שילוב הנתיבים והמסכים במעטפת React.
 - E03 — הדרכה ראשונית ומסך סטטוס.
 - E06 — שילוב הזדהות, התקדמות ומחזור החיים של המשחק.
 - D08/D09 — בדיקות הזדהות ואבטחה.
+
+תיאום השינוי שאושר: D02 אחראית לשדה email במודל, לוולידציית ההרשמה, לאינדקס הייחודי, למיפוי כפילות ל־EMAIL_TAKEN ולתמיכה בהתחברות באמצעות `identifier` המקבל username או email. D03 אחראית לאימות ה־JWT וה־Session, ל־Middleware של נתיבים מוגנים, ל־`GET /api/auth/me`, ל־logout ולהגנת CSRF. D04 מעדכנת את טופסי ההרשמה וההתחברות, הוולידציות בצד הלקוח, שליחת בקשות עם credentials וכותרת CSRF, ואת AuthContext. C02 מוודאת תאימות של יצירת המשתמש ורשומת GameProgress בתהליך האטומי. כל UserProfile, דוגמאות ונתוני Mock חייבים לכלול email.
 
 יצירת משתמש ורשומת GameProgress מתבצעת בתהליך אחד. בהתאם לסעיף 9, העדיפות היא ל־MongoDB Transaction. אין להנפיק JWT או להחזיר הצלחת הרשמה לפני יצירת שתי הרשומות בהצלחה. בחירת מנגנון ההתאוששות במקרה שלא ניתן להשתמש ב־Transaction תתואם במסגרת D02 מול C.
 
@@ -695,7 +693,8 @@ Content-Type: application/json
 | 403       | FORBIDDEN               | פעולה אסורה                 |
 | 403       | CSRF_VALIDATION_FAILED  | הגנת CSRF נכשלה             |
 | 404       | LEVEL_NOT_FOUND         | מזהה שלב לא קיים            |
-| 409       | USERNAME_TAKEN          | שם תפוס                     |
+| 409       | USERNAME_TAKEN          | שם משתמש תפוס               |
+| 409       | EMAIL_TAKEN             | כתובת דוא״ל תפוסה           |
 | 409       | LEVEL_LOCKED            | השלב עדיין נעול             |
 | 409       | LEVEL_ALREADY_COMPLETED | השלב כבר הושלם              |
 | 409       | GAME_ALREADY_COMPLETED  | המשחק כבר הסתיים            |
@@ -708,51 +707,24 @@ NETWORK_ERROR ו־REQUEST_TIMEOUT הם קודים מקומיים בלקוח ול
 
 ### 11.4 תהליך השלמת ההדרכה הראשונית
 
-1. לאחר שהמשתמשת השלימה את תוכן ההדרכה וביצעה
-   את פעולת ההשלמה הסופית שהוגדרה בממשק, React
-   שולח בקשת PATCH /api/users/me/tutorial
-   עם tutorialCompleted: true.
+1. לאחר שהמשתמשת השלימה את תוכן ההדרכה וביצעה את פעולת ההשלמה הסופית שהוגדרה בממשק, React שולח בקשת PATCH /api/users/me/tutorial עם tutorialCompleted: true.
 
-2. React ממתין לתשובת HTTP 200 שבה
-   data.user.tutorialCompleted === true.
-   רק לאחר קבלת אישור זה ניתן לסגור את ההדרכה
-   ולהמשיך לזרימת האפליקציה הרגילה.
-   אם התקבלה תשובה שאינה מאשרת true, אין לסגור
-   את ההדרכה.
+2. React ממתין לתשובת HTTP 200 שבה data.user.tutorialCompleted === true. רק לאחר קבלת אישור זה ניתן לסגור את ההדרכה ולהמשיך לזרימת האפליקציה הרגילה. אם התקבלה תשובה שאינה מאשרת true, אין לסגור את ההדרכה.
 
-3. במקרה של 401 יש לבצע טיפול בהזדהות וניקוי
-   מידע מקומי. בשגיאות 400/403 אין לבצע Retry עיוור.
-   במקרה של 429 אין לבצע ניסיון חוזר מיידי,
-   ויש לפעול לפי מדיניות Rate Limit שאושרה.
+3. במקרה של 401 יש לבצע טיפול בהזדהות וניקוי מידע מקומי. בשגיאות 400/403 אין לבצע Retry עיוור. במקרה של 429 אין לבצע ניסיון חוזר מיידי, ויש לפעול לפי מדיניות Rate Limit שאושרה.
 
-4. במקרה של תוצאה לא ודאית, כגון NETWORK_ERROR,
-   REQUEST_TIMEOUT או 500/503, React בודק תחילה
-   את מצב המשתמש באמצעות GET /api/auth/me.
-   - אם השרת מחזיר tutorialCompleted=true,
-     ניתן להמשיך.
+4. במקרה של תוצאה לא ודאית, כגון NETWORK_ERROR, REQUEST_TIMEOUT או 500/503, React בודק תחילה את מצב המשתמש באמצעות GET /api/auth/me.
+   - אם השרת מחזיר tutorialCompleted=true, ניתן להמשיך.
+   - אם השרת מחזיר tutorialCompleted=false, ההדרכה נשארת פתוחה וניתן לנסות שוב בהתאם לכללי ההזדהות והגבלת הקצב.
+   - אם גם בדיקת המצב נכשלת, אין להניח שההדרכה הושלמה ואין לסגור אותה.
 
-   - אם השרת מחזיר tutorialCompleted=false,
-     ההדרכה נשארת פתוחה וניתן לנסות שוב בהתאם
-     לכללי ההזדהות והגבלת הקצב.
+5. אם המשתמשת יוצאת מהאפליקציה לפני ביצוע פעולת ההשלמה, אין לשלוח בקשת השלמה. בכניסה הבאה ההדרכה תוצג בהתאם לערך השמור בשרת.
 
-   - אם גם בדיקת המצב נכשלת, אין להניח
-     שההדרכה הושלמה ואין לסגור אותה.
+6. בקשת PATCH חוזרת עם tutorialCompleted=true אינה יוצרת השלמה נוספת. השרת רשאי להחזיר את המצב הקיים, בהתאם לחוזה הקיים.
 
-5. אם המשתמשת יוצאת מהאפליקציה לפני ביצוע
-   פעולת ההשלמה, אין לשלוח בקשת השלמה.
-   בכניסה הבאה ההדרכה תוצג בהתאם לערך השמור
-   בשרת.
+7. פתיחה חוזרת באמצעות Info אינה שולחת בקשת השלמה נוספת ואינה משנה את הערך השמור.
 
-6. בקשת PATCH חוזרת עם tutorialCompleted=true
-   אינה יוצרת השלמה נוספת. השרת רשאי להחזיר
-   את המצב הקיים, בהתאם לחוזה הקיים.
-
-7. פתיחה חוזרת באמצעות Info אינה שולחת
-   בקשת השלמה נוספת ואינה משנה את הערך השמור.
-
-8. השלמת ההדרכה אינה משנה את GameProgress
-   ואינה פותחת שלבים. פתיחת שלבים נשארת כפופה
-   להתקדמות שאושרה על ידי השרת.
+8. השלמת ההדרכה אינה משנה את GameProgress ואינה פותחת שלבים. פתיחת שלבים נשארת כפופה להתקדמות שאושרה על ידי השרת.
 
 **דוגמת בקשה:**
 
@@ -776,6 +748,7 @@ Content-Type: application/json
     "user": {
       "id": "674d1234567890abcdef0001",
       "username": "pirate123",
+      "email": "maya@example.com",
       "characterName": "Captain Maya",
       "tutorialCompleted": true
     }
@@ -891,6 +864,7 @@ Mock fixtures משותפים תואמים למבנים האמיתיים, בשי�
 export const mockNewUser = {
   id: "674d1234567890abcdef0001",
   username: "pirate123",
+  email: "maya@example.com",
   characterName: "Captain Maya",
   tutorialCompleted: false,
 };
@@ -919,6 +893,10 @@ export const mockSaveError = {
 export const mockUnauthorizedError = {
   success: false,
   error: { code: "UNAUTHORIZED", message: "Authentication required" },
+};
+export const mockEmailTakenError = {
+  success: false,
+  error: { code: "EMAIL_TAKEN", message: "Email is already in use" },
 };
 ```
 
@@ -987,7 +965,7 @@ export const mockCompletedGame = {
 | E06     | חיבור כל הרכיבים, Auth, Progress API, GameHost, HUD, Pause, שמירה  |
 | E08/E09 | אינטגרציית כל השלבים, קבלה, פריסת לקוח ותיעוד                      |
 
-פערי כיסוי שאושרו להשלמה: PATCH /api/users/me ב־D02 או D03 בתיאום D01; GET /api/game/levels ו־GET /api/game/summary ב־C03, צרכנים E03/E04/E06; שימוש ב־Projectile משותף ב־A06/C06; תיאום B04→E06. אין צורך להוסיף Issues חדשים רק לצורך אלה. נוסחי תיקון המשימות הם תוצר נפרד מהמסמך, ויש ליישמם ידנית לאחר אימות מספרי GitHub. לא בוצעו שינויים במאגר.
+פערי כיסוי שאושרו להשלמה: האחריות למימוש `PATCH /api/users/me` (עדכון `characterName` בלבד) טרם הוכרעה בין D02 ל־D03, ויש לקבוע אותה בתיאום עם D01 לפני המימוש. GET /api/game/levels ו־GET /api/game/summary באחריות C03, צרכנים E03/E04/E06; שימוש ב־Projectile משותף ב־A06/C06; תיאום B04→E06. אין צורך להוסיף Issues חדשים רק לצורך אלה. נוסחי תיקון המשימות הם תוצר נפרד מהמסמך, ויש ליישמם ידנית לאחר אימות מספרי GitHub. לא בוצעו שינויים במאגר.
 
 ## 15. פערים, הסתייגויות והחלטות להשלמה
 
@@ -1008,6 +986,6 @@ export const mockCompletedGame = {
 
 ## 16. ניהול גרסאות, שינויים וסיום A02 (שלב 13)
 
-מסמך החוזים הרשמי והיחיד של הפרויקט הוא `docs/integration-contracts.md` במאגר GitHub. קובץ זה הוא מקור האמת לעדכוני החוזה, ויש לסמן בו מספר גרסה ותאריך עדכון. לאחר כל עדכון גרסה של המסמך ב-GitHub, יש לעדכן גם את עותק העזר במקורות פרויקט OFF COURSE ב-ChatGPT, כדי שישקף את הגרסה העדכנית. עותק זה אינו מקור אמת נפרד. קובץ הוראות פרויקט נפרד מיועד להגדרות הפרויקט, לא לקוד. גרסה 1.0 היא בסיס התכנון; Approved רק לאחר אישור כל חמש המפתחות. תיקון תיעוד 1.0.1; הרחבה תואמת 1.1; שינוי שובר תאימות 2.0. אין להחליף מסמך קיים או לשנות חוזה ללא תיאום. שינויים: זהה צורך → בדוק צרכנים/Issues → אישור צוות → עדכן חוזה → Branch משימה מתוך dev → בדיקות ו־Review → מיזוג ועדכון מקורות. שינוי תכולה אינו מחייב פיתוח ישיר ב־main/dev.
+מסמך החוזים הרשמי והיחיד של הפרויקט הוא `docs/integration-contracts.md` במאגר GitHub. קובץ זה הוא מקור האמת לעדכוני החוזה, ויש לסמן בו מספר גרסה ותאריך עדכון. לאחר כל עדכון גרסה של המסמך ב-GitHub, יש לעדכן גם את עותק העזר במקורות פרויקט OFF COURSE ב-ChatGPT, כדי שישקף את הגרסה העדכנית. עותק זה אינו מקור אמת נפרד. קובץ הוראות פרויקט נפרד מיועד להגדרות הפרויקט, לא לקוד. גרסה 1.0 היא בסיס התכנון; Approved רק לאחר אישור כל חמש המפתחות. תיקון תיעוד שאינו שובר תאימות מעלה PATCH (למשל 1.0.1); הרחבה תואמת מעלה MINOR (למשל 1.1); שינוי שובר תאימות מעלה MAJOR. גרסה 2.0.0 מתעדת שינוי שובר תאימות שאושר ב־14 בדצמבר 2026: Email הוא שדה חובה בהרשמה, ו־POST /api/auth/login מקבל identifier המאפשר התחברות באמצעות username או email. אין להחליף מסמך קיים או לשנות חוזה ללא תיאום. שינויים: זהה צורך → בדוק צרכנים/Issues → אישור צוות → עדכן חוזה → Branch משימה מתוך dev → בדיקות ו־Review → מיזוג ועדכון מקורות. שינוי תכולה אינו מחייב פיתוח ישיר ב־main/dev.
 
 תנאי סיום A02: כל חמש המפתחות מאשרות את המסמך; כל שלב יכול לפתח מול חוזה ונתוני דמה; התיעוד הועלה למאגר ב־PR, בדיקה על ידי מפתחת אחרת, בדיקות רלוונטיות עוברות ומיזוג ל־dev. Branch לדוגמה feature/<issue-number>-integration-contracts (החליפו במספר אמיתי). Commit מוצע: docs: define shared game and API integration contracts. לא נדרש לבצע את כל בדיקות המשחק בשלב תכנון A02, אלא לאמת חוזים/דוגמאות; יתר הבדיקות במשימות המימוש. אין לסמן Issue Done טרם קיום תנאי הקבלה. הגישה של העוזר ל־GitHub היא לקריאה בלבד; המפתחות מבצעות את השינויים בפועל.

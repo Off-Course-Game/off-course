@@ -183,3 +183,17 @@ test("Email has a unique index configured", () => {
     assert.ok(emailIndex);
     assert.equal(emailIndex[1].unique, true);
 });
+
+test("Character name counts Unicode code points", async () => {
+    const validUser = createValidUser({
+        characterName: "😀".repeat(40)
+    });
+
+    const invalidUser = createValidUser({
+        characterName: "😀".repeat(41)
+    });
+
+    await assert.doesNotReject(() => validUser.validate());
+
+    await expectValidationError(invalidUser, "characterName");
+});
