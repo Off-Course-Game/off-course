@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes.js";
 import { requireCsrfProtection } from "./middleware/csrfMiddleware.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 import userRoutes from "./routes/userRoutes.js";
+import levelCompletionRoutes from "./routes/levelCompletionRoutes.js";
 
 const app = express();
 
@@ -37,6 +38,9 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 
 app.use("/api/users", userRoutes);
+
+// C04: protected sequential level completion.
+app.use("/api/game", levelCompletionRoutes);
 
 // Health check.
 app.get("/api/health", (req, res) => {

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/gameProgress.test.js tests/progressValidators.test.js tests/user.test.js tests/authValidators.test.js tests/authSession.test.js tests/authMiddleware.test.js tests/csrfMiddleware.test.js tests/userProfile.test.js",
+    "test": "node --test tests/gameProgress.test.js tests/progressValidators.test.js tests/user.test.js tests/authValidators.test.js tests/authSession.test.js tests/authMiddleware.test.js tests/csrfMiddleware.test.js tests/userProfile.test.js tests/levelCompletion.test.js",
     "test:model": "node --test tests/gameProgress.test.js",
     "test:validators": "node --test tests/progressValidators.test.js",
     "test:auth": "node --test tests/user.test.js tests/authValidators.test.js tests/authSession.test.js tests/authMiddleware.test.js tests/csrfMiddleware.test.js tests/userProfile.test.js",
@@ -13,7 +13,9 @@
     "test:all": "npm test && npm run test:db",
     "test:all:dns": "npm test && npm run test:db:dns",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "test:c04": "node --test tests/levelCompletion.test.js",
+    "test:c04:db": "node --test tests/levelCompletion.database.test.js"
   },
   "keywords": [],
   "author": "",
