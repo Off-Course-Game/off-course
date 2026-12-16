@@ -66,3 +66,84 @@ Status: PENDING VERIFICATION.
 
 These assets must not be treated as CC0 or as approved
 third-party assets without supporting evidence.
+
+## E04 - Mission and result screen assets
+
+Added: 2026-12-15.
+Related issue: #28 (E04).
+
+Base directory: client/public/assets/ui/
+
+| Relative path | Purpose |
+|---|---|
+| bg-landing.webp | Shared screen background |
+| character-concept.png | Victory screen artwork |
+| off-course-logo.webp | Game logo |
+| mission/mission-briefing-frame.png | Mission instructions frame |
+| mission/mission-parchment-map.png | Mission illustration |
+| mission/mission-parchment-texture.webp | Instructions background |
+| results/icon-check-gold.svg | Success indicator |
+| results/icon-cross-gold.svg | Failure indicator |
+| results/icon-map-gold.svg | Return to map icon |
+| results/icon-next-teal.svg | Next action icon |
+| results/icon-retry-teal.svg | Retry action icon |
+| results/icon-wheel-gold.svg | Nautical result decoration |
+| results/nautical-divider.webp | Result divider |
+| results/result-compass.webp | Result compass |
+| victory/medal-levels.svg | Completion achievement |
+| victory/medal-map.svg | Map achievement |
+| victory/medal-puzzle.svg | Puzzle metric |
+| victory/medal-score.svg | Score metric |
+| victory/medal-ship.svg | Ship integrity metric |
+| victory/medal-treasure.svg | Treasure achievement |
+| victory/treasure-open.webp | Final treasure artwork |
+
+Total: 21 files.
+
+Status: SOURCE IDENTIFIED - RIGHTS REVIEW PENDING.
+
+Source: AI-generated artwork created using ChatGPT
+for the OFF COURSE project and stored in the
+team's shared Google Drive, as reported by the
+E04 developer.
+
+The inventory records files introduced during E04.
+
+No external asset downloads were reported for
+this artwork.
+
+These assets are not designated as CC0.
+
+Applicable usage and redistribution rights must
+be confirmed before public distribution.
+
+Potential shared asset overlap introduced by D04:
+
+- off-course-logo.webp and off-course-logo.png
+- bg-landing.webp and backgrounds/bg-landing.png
+- results/nautical-divider.webp and decorations/nautical-divider.png
+
+Compare the actual artwork and coordinate canonical
+asset usage before removing or replacing any files.
+
+No CC0 designation is assigned without supporting evidence.
+
+### Confirmed duplicate WebP assets
+
+Verified using SHA256 after syncing with dev f077ea0.
+
+| E04 asset | Existing Welcome asset |
+|---|---|
+| ui/bg-landing.webp | welcome/bg-landing.webp |
+| ui/off-course-logo.webp | welcome/logo-off-course.webp |
+| ui/results/nautical-divider.webp | welcome/nautical-divider.webp |
+
+All three pairs are byte-identical.
+
+Total redundant file size: 639264 bytes.
+
+Canonical shared asset paths require team coordination.
+No assets were removed or replaced during this review.
+
+The potential overlap with the D04 PNG assets
+has not yet been verified.

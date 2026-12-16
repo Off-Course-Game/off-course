@@ -1,0 +1,477 @@
+/* ========================================
+   Overlay
+======================================== */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+
+  box-sizing: border-box;
+  padding: 16px;
+  overflow: auto;
+
+  background: rgba(8, 22, 23, 0.55);
+  backdrop-filter: blur(7px);
+
+  container-type: size;
+}
+
+/* ========================================
+   Main graphical frame
+======================================== */
+
+.panel {
+  position: relative;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+
+  width: min(1120px, 100cqw, 145cqh);
+  aspect-ratio: 3 / 2;
+
+  min-width: 0;
+  flex-shrink: 0;
+
+  container-type: inline-size;
+
+  padding: 0;
+  gap: 0;
+
+  background-image:
+    url('/assets/ui/mission/mission-briefing-frame.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  color: #f3dfb2;
+  font-family: Cinzel, Georgia, serif;
+  text-align: center;
+}
+
+.panel>* {
+  flex-shrink: 0;
+  margin-inline: 10%;
+}
+
+/* ========================================
+   Header
+======================================== */
+
+.panel>.header {
+  margin-top: 11.5cqi;
+  margin-bottom: 1cqi;
+}
+
+.header {
+  padding: 0;
+  text-align: center;
+}
+
+/* Mission counter is no longer displayed */
+
+.levelNumber {
+  display: none;
+}
+
+.title {
+  margin: 0;
+
+  color: #edc477;
+  font-size: 3.5cqi;
+  font-weight: 700;
+  line-height: 1.15;
+
+  text-shadow: 0 2px 3px #081b1c;
+}
+
+.briefing {
+  margin: 0.5em 0 0;
+
+  font-size: 1.55cqi;
+  line-height: 1.35;
+}
+
+/* ========================================
+   Mission objective
+======================================== */
+
+.panel>.objective {
+  margin-bottom: 0.7cqi;
+}
+
+.objective {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 0.35em 0.75em;
+  padding: 0.45em 0.8em;
+
+  border: 1px solid #b99556;
+  border-radius: 6px;
+
+  background: rgba(6, 28, 29, 0.55);
+
+  font-size: 1.45cqi;
+  line-height: 1.3;
+}
+
+.objective h2 {
+  margin: 0;
+
+  color: #edc477;
+  font-size: 0.95em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.objective p {
+  margin: 0;
+}
+
+/* ========================================
+   Illustrated parchment
+======================================== */
+
+.panel>.instructions {
+  margin-inline: 8%;
+  margin-bottom: 0;
+}
+
+.instructions {
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  aspect-ratio: 3.5 / 1;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 1.2cqi 19cqi 1.2cqi 19cqi;
+
+  background-image:
+    url('/assets/ui/mission/mission-parchment-map.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  color: #30251d;
+}
+
+.instructions h2 {
+  margin: 0 0 0.35em;
+
+  color: #30251d;
+  font-size: 2.4cqi;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* ========================================
+   Numbered instructions
+======================================== */
+
+.instructionList {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.25em;
+
+  list-style: none;
+  padding: 0;
+  padding-left: 2.5cqi;
+  margin: 0;
+
+  font-size: 1.55cqi;
+  font-weight: 700;
+  line-height: 1.25;
+
+  text-align: left;
+}
+
+.instructionList li {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 0.6em;
+  min-width: 0;
+}
+
+.instructionList li>span:last-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.number {
+  display: inline-grid;
+  place-items: center;
+
+  box-sizing: border-box;
+
+  flex-shrink: 0;
+
+  width: 1.55em;
+  height: 1.55em;
+
+  border: 2px solid #c39a56;
+  border-radius: 50%;
+
+  background: #805c2d;
+  color: #fff0c9;
+
+  box-shadow:
+    inset 0 0 0 1px #e5c48a;
+
+  font-size: 0.95em;
+  font-weight: 700;
+}
+
+/* ========================================
+   Keyboard controls
+======================================== */
+
+.panel>.controls {
+  margin-bottom: 0.4cqi;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 0.5em 1em;
+  padding: 0.4em 0.7em;
+
+  border: 1px solid #b99556;
+  border-radius: 6px;
+
+  background: rgba(6, 28, 29, 0.55);
+
+  font-size: 1.4cqi;
+  line-height: 1.2;
+}
+
+.controls h2 {
+  margin: 0;
+
+  color: #edc477;
+  font-size: 1em;
+  font-weight: 700;
+
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.controls dl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 0.5em 1.2em;
+  margin: 0;
+}
+
+.controlRow {
+  display: flex;
+  align-items: center;
+
+  gap: 0.45em;
+}
+
+.controlRow dd {
+  margin: 0;
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 0.2em;
+}
+
+.keys kbd {
+  display: inline-grid;
+  place-items: center;
+
+  box-sizing: border-box;
+
+  min-width: 1.7em;
+  height: 1.7em;
+
+  padding-inline: 0.2em;
+
+  border: 1px solid #d2ad6b;
+  border-radius: 4px;
+
+  background: #173e40;
+  color: #f3dfb2;
+
+  font: inherit;
+  font-weight: 700;
+}
+
+/* ========================================
+   Action buttons
+======================================== */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 2cqi;
+  margin-top: 0;
+}
+
+.actions button {
+  width: min(320px, 30cqi);
+  max-width: 46%;
+}
+
+/* ========================================
+   Loading message
+======================================== */
+
+.loadingMessage {
+  margin-top: 0.3cqi;
+  margin-bottom: 0;
+
+  color: #edc477;
+
+  font-size: 1.15cqi;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* ========================================
+   Invalid mission
+======================================== */
+
+.panel>.title:first-child {
+  margin-top: 16cqi;
+}
+
+.panel>[role='alert'] {
+  margin-block: 2cqi;
+
+  font-size: 1.8cqi;
+}
+
+/* ========================================
+   Accessibility
+======================================== */
+
+.srOnly {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ========================================
+   Smaller desktop windows
+======================================== */
+
+@media (max-width: 900px),
+(max-height: 650px) {
+  .overlay {
+    padding: 10px;
+  }
+
+  .panel {
+    width: min(900px, 100cqw, 145cqh);
+  }
+
+  .panel>.header {
+    margin-top: 11.5cqi;
+    margin-bottom: 0.8cqi;
+  }
+
+  .title {
+    font-size: 3.7cqi;
+  }
+
+  .briefing {
+    font-size: 1.65cqi;
+  }
+
+  .panel>.instructions {
+    margin-inline: 6%;
+  }
+
+  .instructions {
+    padding-inline: 19cqi;
+  }
+
+  .instructions h2 {
+    font-size: 2.6cqi;
+  }
+
+  .instructionList {
+    font-size: 1.65cqi;
+    line-height: 1.2;
+    gap: 0.2em;
+  }
+
+  .objective {
+    font-size: 1.5cqi;
+  }
+
+  .controls {
+    font-size: 1.5cqi;
+  }
+
+  .actions {
+    gap: 2cqi;
+  }
+
+  .actions button {
+    width: 33cqi;
+    max-width: 47%;
+  }
+}
+
+/* ========================================
+   Very narrow windows
+   Keep graphical styling and readability
+======================================== */
+
+@media (max-width: 650px) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .panel {
+    width: min(100cqw, 145cqh);
+    aspect-ratio: 3 / 2;
+  }
+
+  .panel>.header {
+    margin-top: 11.5cqi;
+  }
+
+  .actions button {
+    width: 34cqi;
+  }
+}
