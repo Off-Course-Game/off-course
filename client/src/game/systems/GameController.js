@@ -1,6 +1,13 @@
 import Phaser from "phaser";
 
 import { createGameConfig } from "../config/gameConfig.js";
+import { AudioManager } from "./AudioManager.js";
+import {
+    normalizeGameSettings,
+    getGameSettings,
+    setGameSettings,
+    subscribeGameSettings
+} from "../config/gameSettings.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 import { GAME_STATES } from "../config/gameStates.js";
 import { eventBus } from "../utils/eventBus.js";
@@ -51,6 +58,9 @@ export class GameController {
         this.loadFailureReported = false;
         this.resumeInProgress = false;
         this.listenersRegistered = false;
+
+        this.audioManager = null;
+        this.audioSettingsUnsubscribe = null;
 
         this.handleLevelReady =
             this.handleLevelReady.bind(this);
@@ -380,6 +390,20 @@ export class GameController {
 
         await this.gameReadyPromise;
 
+        if (!this.audioManager) {
+            this.audioManager = new AudioManager(
+                this.game.sound,
+                getGameSettings()
+            );
+        }
+
+        if (!this.audioSettingsUnsubscribe) {
+            this.audioSettingsUnsubscribe =
+                subscribeGameSettings(settings => {
+                    this.audioManager?.applySettings(settings);
+                });
+        }
+
         if (!this.scenesRegistered) {
             Object.entries(this.scenes).forEach(
                 ([sceneKey, SceneClass]) => {
@@ -528,6 +552,12 @@ export class GameController {
 
             // Start the selected scene
             sceneStartRequested = true;
+
+            const scene = this.game.scene.getScene(sceneKey);
+
+            if (scene && typeof scene.setAudioManager === "function") {
+                scene.setAudioManager(this.audioManager);
+            }
 
             this.game.scene.start(sceneKey, {
                 levelId: this.levelId,
@@ -1002,6 +1032,12 @@ export class GameController {
                     );
                 });
 
+                this.audioSettingsUnsubscribe?.();
+                this.audioSettingsUnsubscribe = null;
+
+                this.audioManager?.destroy();
+                this.audioManager = null;
+
                 game.destroy(true);
 
                 await destroyPromise;
@@ -1030,6 +1066,21 @@ export class GameController {
                 return this.failureResult("DESTROY_FAILED");
             }
         });
+    }
+
+    /**
+     * Apply audio settings to the AudioManager and persist them.
+     */
+    applySettings(settings) {
+        const saved = setGameSettings(normalizeGameSettings(settings));
+
+        if (!this.audioManager) {
+            return { ok: false, code: "GAME_NOT_READY", settings: saved };
+        }
+
+        this.audioManager.applySettings(saved);
+
+        return { ok: true, settings: saved };
     }
 
     /**

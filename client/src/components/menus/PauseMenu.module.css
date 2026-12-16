@@ -1,0 +1,154 @@
+/* Main pause menu container */
+
+.container {
+  position: relative;
+
+  width: min(900px, 88vw, 110dvh);
+
+  box-sizing: border-box;
+  padding: 0;
+}
+
+/* Shared panel customization */
+
+.panel {
+  width: 100%;
+  max-width: none;
+}
+
+.panel .content {
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 25cqi 9cqi 8cqi;
+
+  gap: 2cqi;
+}
+
+/* Map and subtitle banner */
+
+.illustration {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+
+  padding-top: 3cqi;
+}
+
+.map {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  object-fit: contain;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+.banner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+
+  width: 90%;
+  height: auto;
+
+  transform: translate(-50%, -10%);
+
+  z-index: 1;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Action buttons */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  width: 100%;
+  gap: 1.5cqi;
+
+  align-items: center;
+  position: relative;
+  z-index: 3;
+}
+
+.actions > button {
+  --button-width: 100%;
+  --button-font-size: 22px;
+  --button-content-max: 10cqi;
+
+  width: 100%;
+  min-width: 0;
+
+  aspect-ratio: 3 / 1;
+
+  padding: 0;
+
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Resume */
+
+.actions > button.resumeButton[data-variant] {
+  --button-image: url("/assets/ui/buttons/pause-button-resume.png");
+}
+
+/* Restart */
+
+.actions > button.restartButton[data-variant] {
+  --button-image: url("/assets/ui/buttons/pause-button-restart.png");
+}
+
+/* Main Menu */
+
+.actions > button.exitButton[data-variant] {
+  --button-image: url("/assets/ui/buttons/pause-button-main-menu.png");
+}
+
+/* Button icons */
+
+.buttonIcon {
+  display: block;
+
+  width: 1.25em;
+  height: 1.25em;
+
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Decorative captain character */
+
+.captain {
+  position: absolute;
+
+  left: -19%;
+  bottom: 3%;
+
+  height: 130%;
+  width: auto;
+  max-width: 43%;
+  max-height: none;
+
+  object-fit: contain;
+  object-position: left bottom;
+
+  z-index: 2;
+
+  user-select: none;
+  pointer-events: none;
+}

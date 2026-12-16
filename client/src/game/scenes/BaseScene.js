@@ -19,6 +19,7 @@ export class BaseScene extends Phaser.Scene {
         this.isReadyEmitted = false;
         this.isLevelStarted = false;
         this.isOutcomeEmitted = false;
+        this.audioManager = null;
     }
 
     /**
@@ -46,6 +47,30 @@ export class BaseScene extends Phaser.Scene {
             this.cleanupAttempt,
             this
         );
+    }
+
+    setAudioManager(audioManager) {
+        this.audioManager = audioManager;
+    }
+
+    playMusic(key, config = {}) {
+        if (!this.audioManager) {
+            throw new Error("AudioManager is not available");
+        }
+
+        return this.audioManager.playMusic(key, config);
+    }
+
+    stopMusic() {
+        this.audioManager?.stopMusic();
+    }
+
+    playEffect(key, config = {}) {
+        if (!this.audioManager) {
+            throw new Error("AudioManager is not available");
+        }
+
+        return this.audioManager.playEffect(key, config);
     }
 
     /**
