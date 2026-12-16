@@ -400,11 +400,11 @@ npm --prefix client run dev
 
 Mission instructions:
 
-http://localhost:5173/e04-preview.html
+http://localhost:5173/previews/e04-preview.html
 
 Result screens:
 
-http://localhost:5173/e04-results-preview.html
+http://localhost:5173/previews/e04-results-preview.html
 
 These previews use illustrative development data.
 
