@@ -1,0 +1,482 @@
+/* OFF COURSE - HUD visual reference: approved demo V2.
+   The parent game layout owns positioning below the Phaser canvas. */
+.hud-wrap {
+    --hud-frame: url('/assets/ui/hud/hud-frame.png');
+    --hud-divider: url('/assets/ui/hud/hud-divider-vertical.png');
+    --hud-ribbon: url('/assets/ui/hud/hud-label-ribbon.png');
+    --hud-small: url('/assets/ui/hud/hud-label-small.png');
+    --hud-track: url('/assets/ui/hud/hud-progress-track.png');
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px 12px;
+    container: off-course-hud / inline-size;
+    font-family: Cinzel, Georgia, serif;
+    color: #f4e2b8;
+}
+
+.hud-wrap,
+.hud-wrap *,
+.hud-wrap *::before {
+    box-sizing: border-box;
+}
+
+.hud-wrap .game-hud {
+    position: relative;
+    display: grid;
+    grid-template-columns: 23fr 22fr 37fr 18fr;
+    align-items: center;
+    height: clamp(210px, 18cqw, 330px);
+    padding: clamp(38px, 3.8cqw, 72px) 3.5cqw clamp(48px, 4.8cqw, 90px);
+    background: var(--hud-frame) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 5px 8px #0008);
+    gap: 1.3cqw;
+}
+
+.hud-wrap .hud-group {
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.hud-wrap .hud-group:not(:first-child)::before {
+    content: '';
+    position: absolute;
+    left: -1.15cqw;
+    top: 15%;
+    bottom: 15%;
+    width: 1cqw;
+    background: var(--hud-divider) center / contain no-repeat;
+    pointer-events: none;
+}
+
+.hud-wrap .hud-controls {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .3cqw;
+    align-content: center;
+    padding-inline: 2%;
+    transform: translateY(clamp(9px, 1cqw, 16px));
+}
+
+.hud-wrap .hud-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: none;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    color: #271b10;
+    font: inherit;
+    cursor: pointer;
+}
+
+.hud-wrap .hud-control__icon {
+    display: block;
+    width: 92%;
+    max-width: 64px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    transition: filter .15s, transform .15s;
+}
+
+.hud-wrap .hud-control:not(:disabled):hover .hud-control__icon {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+}
+
+.hud-wrap .hud-control:focus-visible {
+    outline: 2px solid #fff0a3;
+    outline-offset: 3px;
+}
+
+.hud-wrap .hud-control:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.hud-wrap .hud-control__label {
+    background: var(--hud-small) center / 100% 100% no-repeat;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    width: 94%;
+    min-height: 20px;
+    font-size: clamp(9px, .78cqw, 14px);
+    white-space: nowrap;
+    padding: 1px 6px 5px;
+}
+
+.hud-wrap .hud-ribbon {
+    margin: 0;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    max-width: 100%;
+    min-height: clamp(23px, 2.05cqw, 38px);
+    width: 76%;
+    padding: 1px 12px 6px;
+    background: var(--hud-ribbon) center / 100% 100% no-repeat;
+    font-size: clamp(11px, 1.03cqw, 19px);
+    font-weight: 700;
+    color: #2b1b0e;
+    line-height: 1.1;
+    text-shadow: 0 1px #ffdf99;
+}
+
+.hud-wrap .hud-metrics-panel .hud-ribbon {
+    width: 69%;
+}
+
+.hud-wrap .hud-well {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+}
+
+.hud-wrap .hud-objective__text {
+    font-family: Georgia, serif;
+    font-size: clamp(12px, 1.19cqw, 20px);
+    line-height: 1.35;
+    text-align: center;
+    margin: 0;
+    padding: 0 3px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+.hud-wrap .hud-metrics {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+    width: 100%;
+    align-items: center;
+    gap: 5px 4px;
+}
+
+.hud-wrap .hud-metric {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: clamp(20px, 2.45cqw, 42px) minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    padding: 1px 4px;
+    text-align: left;
+}
+
+.hud-wrap .hud-metric:not(:nth-child(3n+1)) {
+    border-left: 1px solid #c9a66544;
+}
+
+.hud-wrap .hud-metric--no-icon {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hud-wrap .hud-metric__icon {
+    width: 100%;
+    height: auto;
+    max-height: 38px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px #0007);
+}
+
+.hud-wrap .hud-metric__info {
+    min-width: 0;
+}
+
+.hud-wrap .hud-metric__label {
+    display: block;
+    font-family: Georgia, serif;
+    color: #e7d1a0;
+    font-size: clamp(11px, .91cqw, 16px);
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.hud-wrap .hud-metric__value {
+    font-family: Georgia, serif;
+    font-weight: bold;
+    display: block;
+    font-size: clamp(15px, 1.6cqw, 28px);
+    line-height: 1.12;
+    color: #fff0ca;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.hud-wrap .hud-metric__value--text,
+.hud-wrap .hud-status {
+    font-size: clamp(13px, 1.25cqw, 22px);
+}
+
+.hud-wrap .hud-status {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+}
+
+.hud-wrap .hud-status__icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    object-fit: contain;
+}
+
+.hud-wrap .hud-progress__track {
+    height: clamp(7px, .68cqw, 12px);
+    position: relative;
+    margin-top: 3px;
+    padding: 2px;
+    background: var(--hud-track) center / 100% 100% no-repeat;
+}
+
+.hud-wrap .hud-progress__fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(#f6d37d, #b87b27);
+    max-width: 100%;
+}
+
+.hud-wrap .hud-metrics--dense {
+    row-gap: 1px;
+    transform: translateY(-5px);
+}
+
+.hud-wrap .hud-metrics--dense .hud-metric {
+    grid-template-columns: clamp(18px, 1.95cqw, 32px) minmax(0, 1fr);
+    gap: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.hud-wrap .hud-metrics--dense .hud-metric--no-icon {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hud-wrap .hud-metrics--dense .hud-metric__value {
+    font-size: clamp(13px, 1.2cqw, 21px);
+}
+
+.hud-wrap .hud-metrics--dense .hud-metric__label {
+    font-size: clamp(10px, .85cqw, 15px);
+}
+
+.hud-wrap .hud-metrics--dense .hud-metric:nth-child(3n+1) {
+    padding-left: clamp(4px, 1.6cqw, 28px);
+}
+
+.hud-wrap .hud-metrics--dense .hud-metric:nth-child(4) {
+    padding-left: clamp(9px, 2.8cqw, 48px);
+}
+
+.hud-wrap .hud-warnings {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    display: grid;
+    gap: 7px;
+    font: clamp(12px, 1.07cqw, 18px) / 1.2 Georgia, serif;
+}
+
+.hud-wrap .hud-warnings li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-wrap: anywhere;
+}
+
+.hud-wrap .hud-alert-icon {
+    display: inline-block;
+    flex: none;
+    width: clamp(13px, 1.2cqw, 20px);
+    aspect-ratio: 1;
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.hud-wrap .hud-alert-icon--bell {
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 3px;
+    background-image: url('/assets/ui/hud/hud-icon-alerts.png');
+}
+
+.hud-wrap .hud-alert-icon--warning {
+    background-image: url('/assets/ui/hud/hud-status-warning.png');
+}
+
+.hud-wrap .hud-alert-icon--ok {
+    background-image: url('/assets/ui/hud/hud-status-ok.png');
+}
+
+.hud-wrap .hud-alert-clear {
+    color: #d7e5cb;
+}
+
+.hud-wrap .hud-placeholder,
+.hud-wrap .hud-configuration-error,
+.hud-wrap .hud-interaction {
+    margin: 0;
+    font: clamp(12px, 1.07cqw, 18px) / 1.35 Georgia, serif;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.hud-wrap .hud-configuration-error {
+    color: #ffcf98;
+}
+
+.hud-wrap .hud-interaction {
+    width: fit-content;
+    max-width: 100%;
+    margin: 4px auto 0;
+    padding: 6px 14px;
+    background: #103b3d;
+    border: 1px solid #b58b4a;
+    border-radius: 6px;
+}
+
+/* The V2 viewport breakpoints converted to the HUD content width
+   (24px horizontal wrapper padding). */
+@container off-course-hud (max-width: 976px) {
+    .hud-wrap .game-hud {
+        padding: 38px 30px 48px;
+        gap: 9px;
+        grid-template-columns: 22fr 21fr 40fr 17fr;
+    }
+
+    .hud-wrap .hud-well {
+        padding: 4px;
+    }
+
+    .hud-wrap .hud-metric {
+        padding: 1px 2px;
+    }
+
+    .hud-wrap .hud-group:not(:first-child)::before {
+        left: -9px;
+        width: 8px;
+    }
+
+    .hud-wrap .hud-ribbon {
+        font-size: 11px;
+    }
+
+    .hud-wrap .hud-control__label {
+        font-size: 9px;
+        padding-inline: 3px;
+    }
+
+    .hud-wrap .hud-warnings {
+        font-size: 11px;
+    }
+}
+
+@container off-course-hud (max-width: 736px) {
+    .hud-wrap .game-hud {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        height: auto;
+        min-height: 250px;
+        padding: 36px 25px 48px;
+        gap: 9px;
+    }
+
+    .hud-wrap .hud-group:not(:first-child)::before {
+        display: none;
+    }
+
+    .hud-wrap .hud-controls {
+        transform: translateY(6px);
+    }
+
+    .hud-wrap .hud-control__icon {
+        max-width: 39px;
+    }
+
+    .hud-wrap .hud-metrics {
+        gap: 4px;
+    }
+
+    .hud-wrap .hud-ribbon {
+        min-height: 24px;
+    }
+
+    .hud-wrap .hud-metrics-panel .hud-ribbon {
+        width: 90%;
+    }
+
+    .hud-wrap .hud-metric__label {
+        font-size: 10px;
+    }
+
+    .hud-wrap .hud-metric__value {
+        font-size: 14px;
+    }
+
+    .hud-wrap .hud-objective__text {
+        font-size: 12px;
+    }
+}
+
+/* Fine-tune the two-column HUD layout only. */
+@container off-course-hud (520px < width <= 736px) {
+    .hud-wrap .hud-objective .hud-ribbon {
+        transform: translateY(8px);
+    }
+
+    .hud-wrap .hud-metric[data-metric="chaseDistance"] {
+        transform: translateX(-8px);
+    }
+}
+
+/* Narrow-container fallback, beyond V2's desktop target. */
+@container off-course-hud (max-width: 520px) {
+    .hud-wrap .game-hud {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hud-wrap .hud-controls {
+        transform: none;
+    }
+
+    .hud-wrap .hud-ribbon {
+        white-space: normal;
+        text-align: center;
+    }
+
+    .hud-wrap .hud-metrics--dense {
+        transform: none;
+    }
+
+    .hud-wrap .hud-metrics--dense .hud-metric:nth-child(n) {
+        padding-left: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hud-wrap .hud-control__icon {
+        transition: none;
+    }
+}
