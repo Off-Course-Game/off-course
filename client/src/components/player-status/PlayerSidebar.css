@@ -1,0 +1,404 @@
+/* =========================================
+   Sidebar character and logo
+   ========================================= */
+
+.game-screen .asset.logo,
+.game-screen .asset.pirate {
+    position: absolute;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    z-index: 6;
+}
+
+.logo {
+    left: 1.8%;
+    top: 1.5%;
+    width: 19.2%;
+    height: 13.2%;
+}
+
+.pirate {
+    left: 0.4%;
+    top: 14.4%;
+    width: 12.6%;
+    height: 42%;
+    object-position: center bottom;
+}
+
+
+/* =========================================
+   Player profile
+   ========================================= */
+
+.profile-panel {
+    position: absolute;
+    left: 13.4%;
+    top: 18.5%;
+    width: 6.7%;
+    height: 40%;
+    z-index: 6;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-evenly;
+    gap: 0;
+
+    color: #f1d18b;
+    text-align: left;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, .95);
+}
+
+.profile-panel,
+.profile-panel * {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.profile-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    gap: clamp(2px, .35vh, 4px);
+}
+
+.profile-panel .profile-field-label {
+    width: 100%;
+    color: #d2ad68;
+    font-size: clamp(7px, .55vw, 10px);
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.profile-panel .profile-character-name {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 3px;
+
+    color: #fff0c9;
+    font-size: clamp(16px, 1.45vw, 25px);
+    font-weight: 700;
+    line-height: 1.02;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.profile-panel .profile-name-input {
+    width: 100%;
+    min-width: 0;
+    padding: 4px;
+
+    color: #fff0c9;
+    background: rgba(35, 17, 7, .9);
+    border: 1px solid #d6a34a;
+    border-radius: 3px;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.profile-error {
+    color: #ffb5a5;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Edit profile button
+   ========================================= */
+
+.profile-panel .profile-edit-button {
+    width: 115%;
+    max-width: none;
+    aspect-ratio: 3 / 1;
+
+    align-self: flex-start;
+    margin: -4px 0 0 -9%;
+    padding: 0;
+    flex-shrink: 0;
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.profile-panel .profile-edit-button > span:last-child {
+    font-family: Cinzel, Georgia, serif;
+    font-size: clamp(8px, 8.3cqi, 12px);
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.profile-panel .profile-edit-button:not(:disabled):hover {
+    filter:
+        brightness(1.1)
+        drop-shadow(0 0 4px rgba(255, 191, 72, .45));
+}
+
+
+/* =========================================
+   Current world and progress information
+   ========================================= */
+
+.current-world-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 3px;
+}
+
+.profile-panel .current-world-label {
+    width: 100%;
+    margin: 0;
+
+    color: #e0c18a;
+    font-size: clamp(9px, .68vw, 12px);
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: left;
+}
+
+.profile-panel .current-world-name {
+    width: 100%;
+    margin: 0;
+
+    color: #f6e5c1;
+    font-size: clamp(11px, .82vw, 14px);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.profile-panel .journey-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+
+    width: 100%;
+    margin: 0;
+    transform: translateY(-18px);
+
+    color: #e8d2a7;
+    font-size: clamp(8px, .58vw, 10px);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    white-space: normal;
+}
+
+
+/* =========================================
+   Decorative divider
+   ========================================= */
+
+.sidebar-divider {
+    position: absolute;
+    left: 2.2%;
+    width: 18.4%;
+    height: 1px;
+    z-index: 5;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #9d682d 10%,
+        #e3bd70 50%,
+        #9d682d 90%,
+        transparent
+    );
+
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
+
+.sidebar-divider::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    width: clamp(5px, .48vw, 8px);
+    height: clamp(5px, .48vw, 8px);
+
+    transform: translate(-50%, -50%) rotate(45deg);
+
+    border: 1px solid #d8aa59;
+    background: #4b260f;
+}
+
+.profile-divider {
+    top: calc(67% - 10px);
+}
+
+
+/* =========================================
+   Five-stage journey
+   ========================================= */
+
+.journey-panel {
+    position: absolute;
+    left: 2.2%;
+    top: calc(56% - 20px);
+    width: 18.4%;
+    height: 17%;
+    z-index: 6;
+
+    color: #f1d18b;
+}
+
+.journey-icons {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2%;
+
+    width: 100%;
+    height: clamp(32px, 3.35vw, 49px);
+    margin: clamp(14px, 1.8vh, 18px) auto 2%;
+
+    transform: translateY(12px);
+}
+
+.journey-icons::before {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 50%;
+    height: 2px;
+
+    transform: translateY(-50%);
+
+    background: linear-gradient(
+        90deg,
+        #a97535,
+        #e5bd70,
+        #8b572b
+    );
+
+    box-shadow: 0 1px 2px #000;
+}
+
+.journey-node {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    z-index: 1;
+
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.journey-node img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    transition: filter .18s ease;
+    pointer-events: none;
+}
+
+.journey-node.is-current.is-available img {
+    filter:
+        drop-shadow(0 0 4px rgba(255, 210, 112, .98))
+        drop-shadow(0 0 8px rgba(255, 177, 62, .72));
+}
+
+.journey-node.is-locked img {
+    filter: grayscale(1) saturate(.08) brightness(.58);
+}
+
+.journey-node.is-completed img {
+    filter: none;
+}
+
+.journey-node:disabled {
+    cursor: default;
+}
+
+
+/* =========================================
+   Sidebar navigation buttons
+   ========================================= */
+
+.sidebar-actions {
+    position: absolute;
+    left: 2.2%;
+    top: 67.4%;
+    width: 18.4%;
+    height: 24%;
+    z-index: 6;
+
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: 0;
+
+    container-type: size;
+}
+
+.sidebar-actions .sidebar-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 96%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+
+    margin: 0;
+    padding: 0;
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 110% 142%;
+}
+
+.sidebar-actions .sidebar-action > span:last-child {
+    font-family: Cinzel, Georgia, serif;
+    font-size: clamp(10px, 4.5cqi, 16px);
+    font-weight: 700;
+    letter-spacing: .035em;
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.sidebar-actions .instructions > span:last-child {
+    font-size: clamp(9px, 4.1cqi, 14px);
+    letter-spacing: .015em;
+}
+
+.sidebar-actions .sidebar-action:not(:disabled):hover {
+    filter:
+        brightness(1.12)
+        drop-shadow(0 0 5px rgba(255, 196, 93, .4));
+
+    transform: translateY(-2px);
+}
+
+.sidebar-actions .sidebar-action:not(:disabled):active {
+    filter: brightness(.92);
+    transform: translateY(1px);
+}
