@@ -149,7 +149,7 @@ npm --prefix client run dev
 
 Open:
 
-http://localhost:5173/button-preview.html
+http://localhost:5173/previews/button-preview.html
 
 Use the port reported by Vite if different.
 
@@ -283,7 +283,7 @@ npm --prefix client run dev
 
 Open:
 
-http://localhost:5173/panel-preview.html
+http://localhost:5173/previews/panel-preview.html
 
 The preview contains illustrative content only.
 It is not a final screen implementation or game route.
