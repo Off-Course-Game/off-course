@@ -324,6 +324,80 @@ test("C04 real MongoDB + protected HTTP integration", { timeout: 120_000 }, asyn
         );
 
         await t.test(
+            "overlapping errors follow contract precedence without changing progress",
+            async () => {
+                const id = await createUser();
+                const before = await load(id);
+                const path = "/api/game/levels/1/complete";
+
+                assert.ok(before);
+                assert.equal(before.currentLevel, 1);
+
+                // CSRF takes precedence over malformed JSON.
+                verifyError(
+                    await request(app)
+                        .post(path)
+                        .set("Origin", process.env.CLIENT_URL)
+                        .set("Cookie", cookie(id))
+                        .set("Content-Type", "application/json")
+                        .send("{"),
+                    403,
+                    "CSRF_VALIDATION_FAILED"
+                );
+
+                assert.deepEqual(await load(id), before);
+
+                // Malformed JSON takes precedence over missing authentication.
+                verifyError(
+                    await request(app)
+                        .post(path)
+                        .set("Origin", process.env.CLIENT_URL)
+                        .set("X-CSRF-Protection", "1")
+                        .set("Content-Type", "application/json")
+                        .send("{"),
+                    400,
+                    "VALIDATION_ERROR"
+                );
+
+                assert.deepEqual(await load(id), before);
+
+                // Invalid payload takes precedence over a locked level.
+                verifyError(
+                    await post(id, 2, {
+                        ...level2,
+                        metrics: {
+                            ...level2.metrics,
+                            shipReady: false
+                        }
+                    }),
+                    400,
+                    "VALIDATION_ERROR"
+                );
+
+                assert.deepEqual(await load(id), before);
+
+                // A locked level takes precedence over a missing game rule.
+                const missingRuleService = createLevelCompletionService({
+                    repository: levelCompletionRepository,
+                    rules: {
+                        ...fixtureRules,
+                        level5RequiredPuzzles: null
+                    }
+                });
+
+                await assert.rejects(
+                    () => missingRuleService(id, "5", level5),
+                    {
+                        statusCode: 409,
+                        code: "LEVEL_LOCKED"
+                    }
+                );
+
+                assert.deepEqual(await load(id), before);
+            }
+        );
+
+        await t.test(
             "missing progress fails without auto-creating a document",
             async () => {
                 const id = await createUser({

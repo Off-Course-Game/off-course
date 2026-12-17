@@ -108,6 +108,142 @@ test("pending production rules fail closed; no write", async () => {
     await rejectCode(fixture.complete(USER_A,"5",INPUTS[5]),"SERVICE_UNAVAILABLE",503);
     assert.equal(fixture.count(),4);
 });
+
+const invalidRuleValues = [
+    undefined,
+    "100",
+    -1,
+    1.5,
+    Infinity,
+    NaN,
+    Number.MAX_SAFE_INTEGER + 1
+];
+
+test("stage 1 missing or invalid rules fail closed before any write", async () => {
+    const invalidConfigs = [
+        {},
+        ...invalidRuleValues.map(value => ({
+            level1MinimumScore: value
+        }))
+    ];
+
+    for (const config of invalidConfigs) {
+        const fixture = setup();
+        const before = structuredClone(fixture.rows);
+
+        const complete = createLevelCompletionService({
+            rules: {
+                level5RequiredPuzzles: RULES.level5RequiredPuzzles,
+                ...config
+            },
+            repository: {
+                ...fixture.repository,
+                async commitCompletion() {
+                    assert.fail("Invalid stage 1 rule must not attempt a write");
+                }
+            }
+        });
+
+        await rejectCode(
+            complete(USER_A, "1", INPUTS[1]),
+            "SERVICE_UNAVAILABLE",
+            503
+        );
+
+        assert.equal(fixture.count(), 0);
+        assert.deepEqual(fixture.rows, before);
+    }
+});
+
+test("stage 5 missing or invalid rules fail closed before any write", async () => {
+    const fixture = setup();
+
+    for (let id = 1; id < 5; id++) {
+        await fixture.complete(USER_A, String(id), INPUTS[id]);
+    }
+
+    assert.equal(fixture.rows.get(USER_A).currentLevel, 5);
+    assert.equal(fixture.rows.get(USER_A).gameCompleted, false);
+    assert.equal(fixture.count(), 4);
+
+    const before = structuredClone(fixture.rows);
+
+    const invalidConfigs = [
+        {},
+        ...invalidRuleValues.map(value => ({
+            level5RequiredPuzzles: value
+        }))
+    ];
+
+    for (const config of invalidConfigs) {
+        const complete = createLevelCompletionService({
+            rules: {
+                level1MinimumScore: RULES.level1MinimumScore,
+                ...config
+            },
+            repository: {
+                ...fixture.repository,
+                async commitCompletion() {
+                    assert.fail("Invalid stage 5 rule must not attempt a write");
+                }
+            }
+        });
+
+        await rejectCode(
+            complete(USER_A, "5", INPUTS[5]),
+            "SERVICE_UNAVAILABLE",
+            503
+        );
+
+        assert.equal(fixture.count(), 4);
+        assert.deepEqual(fixture.rows, before);
+    }
+});
+
+test("stage 5 rejects incorrect puzzle counts before any write", async () => {
+    const fixture = setup();
+
+    for (let id = 1; id < 5; id++) {
+        await fixture.complete(USER_A, String(id), INPUTS[id]);
+    }
+
+    assert.equal(fixture.rows.get(USER_A).currentLevel, 5);
+    assert.equal(fixture.rows.get(USER_A).gameCompleted, false);
+    assert.equal(fixture.count(), 4);
+
+    const before = structuredClone(fixture.rows);
+
+    const complete = createLevelCompletionService({
+        rules: RULES,
+        repository: {
+            ...fixture.repository,
+            async commitCompletion() {
+                assert.fail("Incorrect puzzle count must not attempt a write");
+            }
+        }
+    });
+
+    for (const puzzlesSolved of [
+        RULES.level5RequiredPuzzles - 1,
+        RULES.level5RequiredPuzzles + 1
+    ]) {
+        await rejectCode(
+            complete(USER_A, "5", {
+                ...INPUTS[5],
+                metrics: {
+                    ...INPUTS[5].metrics,
+                    puzzlesSolved
+                }
+            }),
+            "VALIDATION_ERROR",
+            400
+        );
+
+        assert.equal(fixture.count(), 4);
+        assert.deepEqual(fixture.rows, before);
+    }
+});
+
 test("sequential completions 1–5 preserve ship state, then finish with currentLevel 5", async () => {
     const { complete, rows, count } = setup();
     for (let id=1;id<=5;id++) {
