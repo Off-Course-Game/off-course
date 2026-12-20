@@ -1,0 +1,406 @@
+/* Main screen: size relative to the available parent width, not 100vw. */
+.game-screen:has(> .world-map) {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+    background: #160b06;
+}
+
+/* Keep horizontal overflow contained on the Player Status screen only. */
+html:has(.game-screen > .world-map),
+body:has(.game-screen > .world-map) {
+    overflow-x: clip;
+}
+
+.app-layout:has(.game-screen > .world-map),
+.app-layout:has(.game-screen > .world-map) > main {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Map */
+.world-map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.world-map .background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: -2;
+    pointer-events: none;
+}
+
+/* Decorations */
+.world-map .asset {
+    position: absolute;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+.compass {
+    right: 2.6%;
+    top: 6.8%;
+    width: 14%;
+    height: 22%;
+}
+
+/* World map title */
+.world-map-title {
+    position: absolute;
+    left: 60.5%;
+    top: calc(10% + 5px);
+    width: 28%;
+
+    margin: 0;
+    padding: 0;
+
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    z-index: 3;
+}
+
+.world-map-title img {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    filter:
+        drop-shadow(0 0 4px rgba(255, 222, 144, .65))
+        drop-shadow(0 1px 1px rgba(255, 235, 180, .5));
+}
+
+/* Stage layout */
+.stage-card,
+.stage-pair {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    container-type: size;
+    --art-ratio: 1;
+}
+
+.stage-card {
+    z-index: 2;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform .18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.stage-1 {
+    left: 25.5%;
+    top: 42.3%;
+    width: 24.6%;
+    height: 32.5%;
+    --badge-x: 88%;
+    --badge-y: 61%;
+}
+
+.stage-2 {
+    left: 37.3%;
+    top: 17%;
+    width: 22.5%;
+    height: 27%;
+    --badge-x: 85%;
+    --badge-y: 63%;
+}
+
+.stage-3 {
+    left: 51.4%;
+    top: 44.2%;
+    width: 21%;
+    height: 29%;
+    --badge-x: 77%;
+    --badge-y: 64%;
+}
+
+/* Artwork sizing */
+.art-frame {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(100cqw, calc(100cqh * var(--art-ratio)));
+    height: min(100cqh, calc(100cqw / var(--art-ratio)));
+    pointer-events: none;
+}
+
+.stage-art,
+.stage-pair-art,
+.pair-glow img,
+.pair-muted img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Locked islands: grayscale */
+.stage-card.is-locked .stage-art {
+    filter: grayscale(1) saturate(.08) brightness(.58);
+}
+
+/* Completed islands stay in original colors */
+.stage-card.is-completed .stage-art {
+    filter: none;
+}
+
+/* Only available islands glow on hover */
+.stage-card.is-available .stage-art {
+    transition: filter .18s ease;
+}
+
+.stage-card.is-available:hover .stage-art,
+.stage-card.is-available:focus-visible .stage-art {
+    filter:
+        drop-shadow(0 0 7px rgba(255, 207, 108, .95))
+        drop-shadow(0 0 4px rgba(255, 177, 62, .7));
+}
+
+.stage-card:disabled {
+    cursor: not-allowed;
+}
+
+.stage-card:focus-visible {
+    outline: 2px solid #f4d184;
+    outline-offset: 3px;
+}
+
+/* Dashed route */
+.journey-route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.journey-route path {
+    fill: none;
+    stroke: #fff8e8;
+    stroke-width: .18;
+    stroke-dasharray: .72 .62;
+    stroke-linecap: round;
+    opacity: .78;
+    filter: drop-shadow(0 .12px .12px rgba(0, 25, 28, .85));
+}
+
+/* Shared island - stages 4 and 5 */
+.stage-pair {
+    left: 63.4%;
+    top: 17%;
+    width: 33%;
+    height: 43%;
+    z-index: 2;
+    --art-ratio: 1.333333;
+    pointer-events: none;
+}
+
+.stage-pair-art {
+    z-index: 1;
+}
+
+/* Glow layers */
+.pair-glow {
+    position: absolute;
+    inset: -18px;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity .18s ease;
+    pointer-events: none;
+}
+
+.pair-glow img {
+    inset: 18px;
+    width: calc(100% - 36px);
+    height: calc(100% - 36px);
+    filter:
+        drop-shadow(0 0 7px rgba(255, 207, 108, .95))
+        drop-shadow(0 0 4px rgba(255, 207, 108, .65));
+}
+
+.glow-four {
+    mask-image: linear-gradient(
+        150deg, #000 0% 51%, transparent 65%
+    );
+    -webkit-mask-image: linear-gradient(
+        150deg, #000 0% 51%, transparent 65%
+    );
+}
+
+.glow-five {
+    mask-image: linear-gradient(
+        150deg, transparent 44%, #000 60% 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        150deg, transparent 44%, #000 60% 100%
+    );
+}
+
+/* Glow only when the hovered stage is available */
+.stage-pair:has(.four.is-available:hover, .four.is-available:focus-visible)
+.glow-four {
+    opacity: 1;
+}
+
+.stage-pair:has(.five.is-available:hover, .five.is-available:focus-visible)
+.glow-five {
+    opacity: 1;
+}
+
+/* Gray overlays for locked sections */
+.pair-muted {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.pair-muted img {
+    filter: grayscale(1) saturate(.08) brightness(.58);
+}
+
+.muted-four {
+    mask-image: linear-gradient(
+        150deg, #000 0% 51%, transparent 65%
+    );
+    -webkit-mask-image: linear-gradient(
+        150deg, #000 0% 51%, transparent 65%
+    );
+}
+
+.muted-five {
+    mask-image: linear-gradient(
+        150deg, transparent 44%, #000 60% 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        150deg, transparent 44%, #000 60% 100%
+    );
+}
+
+/* Independent clickable areas */
+.stage-hotspot {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.stage-hotspot:disabled {
+    cursor: not-allowed;
+}
+
+.stage-hotspot.four {
+    clip-path: polygon(
+        3% 36%, 9% 15%, 42% 5%, 53% 0%,
+        72% 7%, 85% 42%, 67% 54%,
+        44% 62%, 18% 54%, 2% 45%
+    );
+}
+
+.stage-hotspot.five {
+    clip-path: polygon(
+        44% 62%, 67% 54%, 85% 42%,
+        100% 62%, 100% 91%, 85% 100%,
+        40% 100%, 35% 85%, 44% 72%
+    );
+}
+
+/* Status badges */
+.status-badge {
+    position: absolute;
+    z-index: 4;
+    left: var(--badge-x);
+    top: var(--badge-y);
+    transform: translate(-50%, -50%);
+    width: clamp(20px, 2.65vw, 43px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .8));
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Highlight the currently available stage */
+.status-badge[data-status="available"] {
+    transform: translate(-50%, -50%) scale(1.1);
+
+    filter:
+        drop-shadow(0 2px 3px rgba(0, 0, 0, .8))
+        drop-shadow(0 0 4px rgba(255, 225, 135, .95))
+        drop-shadow(0 0 9px rgba(255, 190, 65, .85))
+        drop-shadow(0 0 15px rgba(255, 160, 30, .55));
+}
+
+.badge-4 {
+    --badge-x: 65%;
+    --badge-y: 35%;
+}
+
+.badge-5 {
+    --badge-x: 88%;
+    --badge-y: 74%;
+}
+
+/* Bottom decorations */
+.scroll {
+    left: calc(26% - clamp(100px, 8vw, 160px));
+    bottom: -.5%;
+    width: 30%;
+    height: 21%;
+    z-index: 5;
+}
+
+.books {
+    right: -4%;
+    bottom: -1.8%;
+    width: 21.5%;
+    height: 21%;
+    z-index: 5;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+    .game-screen:has(> .world-map) {
+        width: 100%;
+        height: 66.5vw;
+        min-height: 500px;
+    }
+}
+
+/* Respect reduced motion preferences within the game screen */
+@media (prefers-reduced-motion: reduce) {
+    .game-screen,
+    .game-screen *,
+    .game-screen *::before,
+    .game-screen *::after {
+        transition: none !important;
+    }
+}
