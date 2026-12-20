@@ -1,12 +1,27 @@
-
-/* Main screen */
-.game-screen {
+/* Main screen: size relative to the available parent width, not 100vw. */
+.game-screen:has(> .world-map) {
     position: relative;
-    width: 100vw;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: 100vh;
     overflow: hidden;
     isolation: isolate;
     background: #160b06;
+}
+
+/* Keep horizontal overflow contained on the Player Status screen only. */
+html:has(.game-screen > .world-map),
+body:has(.game-screen > .world-map) {
+    overflow-x: clip;
+}
+
+.app-layout:has(.game-screen > .world-map),
+.app-layout:has(.game-screen > .world-map) > main {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 /* Map */
@@ -373,8 +388,8 @@
 
 /* Responsive */
 @media (max-width: 760px) {
-    .game-screen {
-        width: 100vw;
+    .game-screen:has(> .world-map) {
+        width: 100%;
         height: 66.5vw;
         min-height: 500px;
     }

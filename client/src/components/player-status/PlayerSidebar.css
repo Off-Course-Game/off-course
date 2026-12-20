@@ -1,4 +1,18 @@
 /* =========================================
+   Player Status decorations
+   ========================================= */
+
+/* Public assets are resolved by their URL, not imported as React modules.
+   Keep these paths together so asset names can be updated in one place. */
+.game-screen:has(> .world-map) {
+    --profile-ornament-left: url("/assets/ui/decorations/ornament-left-gold.png");
+    --profile-ornament-right: url("/assets/ui/decorations/ornament-right-gold.png");
+    --profile-nautical-divider:
+        url("/assets/ui/decorations/nautical-divider.png");
+}
+
+
+/* =========================================
    Sidebar character and logo
    ========================================= */
 
@@ -12,18 +26,18 @@
     z-index: 6;
 }
 
-.logo {
+.game-screen .asset.logo {
     left: 1.8%;
     top: 1.5%;
     width: 19.2%;
     height: 13.2%;
 }
 
-.pirate {
-    left: 0.4%;
-    top: 14.4%;
-    width: 12.6%;
-    height: 42%;
+.game-screen .asset.pirate {
+    left: 1.4%;
+    top: 25.2%;
+    width: 10.7%;
+    height: 24.5%;
     object-position: center bottom;
 }
 
@@ -34,78 +48,130 @@
 
 .profile-panel {
     position: absolute;
-    left: 13.4%;
-    top: 18.5%;
-    width: 6.7%;
-    height: 40%;
+    left: 2.2%;
+    top: 17.6%;
+    width: 18.4%;
+    height: 33%;
     z-index: 6;
 
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-evenly;
-    gap: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+    grid-template-rows: 46% 29% 25%;
+    align-items: center;
 
     color: #f1d18b;
     text-align: left;
-    text-shadow: 0 2px 3px rgba(0, 0, 0, .95);
+    text-shadow: 0 2px 3px rgba(0, 0, 0, .8);
 }
 
 .profile-panel,
 .profile-panel * {
+    box-sizing: border-box;
     font-family: Georgia, "Times New Roman", serif;
 }
 
+/* The title and name span both columns; the edit button sits at the right. */
 .profile-identity {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+    grid-template-rows: 23% 32% 45%;
+    align-items: center;
     width: 100%;
-    gap: clamp(2px, .35vh, 4px);
+    height: 100%;
+    min-width: 0;
 }
 
 .profile-panel .profile-field-label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2px, .35vw, 7px);
     width: 100%;
-    color: #d2ad68;
-    font-size: clamp(7px, .55vw, 10px);
-    font-weight: 700;
+    min-width: 0;
+
+    color: #f1d18b;
+    font-family: var(--font-ui, Cinzel, Georgia, serif);
+    font-size: clamp(8px, .9vw, 16px);
+    font-weight: 600;
     letter-spacing: .045em;
     text-transform: uppercase;
-    text-align: left;
+    white-space: nowrap;
+}
+
+/* Existing transparent gold ornaments flank PLAYER NAME. */
+.profile-panel .profile-field-label::before,
+.profile-panel .profile-field-label::after {
+    content: "";
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 24%;
+    height: clamp(7px, 1.25vw, 22px);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+}
+
+.profile-panel .profile-field-label::before {
+    background-image: var(--profile-ornament-left);
+}
+
+.profile-panel .profile-field-label::after {
+    background-image: var(--profile-ornament-right);
 }
 
 .profile-panel .profile-character-name {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
+    min-width: 0;
     max-width: 100%;
-    margin: 0 0 3px;
+    margin: 0;
 
     color: #fff0c9;
-    font-size: clamp(16px, 1.45vw, 25px);
+    font-size: clamp(12px, 1.9vw, 34px);
     font-weight: 700;
-    line-height: 1.02;
-    text-align: left;
-    overflow-wrap: anywhere;
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .profile-panel .profile-name-input {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
     min-width: 0;
-    padding: 4px;
+    padding: 4px 6px;
 
     color: #fff0c9;
-    background: rgba(35, 17, 7, .9);
+    background: rgba(8, 42, 43, .92);
     border: 1px solid #d6a34a;
     border-radius: 3px;
 
-    font-size: 13px;
+    font-size: clamp(12px, 1.35vw, 24px);
     font-weight: 700;
-    text-align: left;
+    text-align: center;
 }
 
-.profile-error {
+/* An error has its own reserved area before the journey icons. */
+.profile-panel .profile-error {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 7;
+    margin: 2px 0 0;
+    padding: 2px 4px;
     color: #ffb5a5;
-    font-size: 10px;
+    font-size: clamp(9px, .7vw, 13px);
+    text-align: center;
     overflow-wrap: anywhere;
 }
 
@@ -115,14 +181,18 @@
    ========================================= */
 
 .profile-panel .profile-edit-button {
-    width: 115%;
-    max-width: none;
-    aspect-ratio: 3 / 1;
-
-    align-self: flex-start;
-    margin: -4px 0 0 -9%;
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: end;
+    align-self: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 82%;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
     padding: 0;
-    flex-shrink: 0;
 
     background-position: center;
     background-repeat: no-repeat;
@@ -130,13 +200,14 @@
 }
 
 .profile-panel .profile-edit-button > span:last-child {
-    font-family: Cinzel, Georgia, serif;
-    font-size: clamp(8px, 8.3cqi, 12px);
+    font-family: var(--font-ui, Cinzel, Georgia, serif);
+    font-size: clamp(7px, .85vw, 15px);
     font-weight: 700;
     letter-spacing: .02em;
     line-height: 1.1;
     white-space: nowrap;
     text-align: center;
+    transform: translateY(2px);
 }
 
 .profile-panel .profile-edit-button:not(:disabled):hover {
@@ -151,11 +222,15 @@
    ========================================= */
 
 .current-world-group {
+    grid-column: 2;
+    grid-row: 2;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     width: 100%;
-    gap: 3px;
+    min-width: 0;
+    gap: clamp(2px, .4vh, 5px);
 }
 
 .profile-panel .current-world-label {
@@ -163,9 +238,9 @@
     margin: 0;
 
     color: #e0c18a;
-    font-size: clamp(9px, .68vw, 12px);
+    font-size: clamp(8px, .9vw, 16px);
     font-weight: 400;
-    line-height: 1.1;
+    line-height: 1.15;
     text-align: left;
 }
 
@@ -174,29 +249,42 @@
     margin: 0;
 
     color: #f6e5c1;
-    font-size: clamp(11px, .82vw, 14px);
+    font-size: clamp(10px, 1.15vw, 21px);
     font-weight: 700;
     font-style: italic;
     line-height: 1.15;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .profile-panel .journey-meta {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: stretch;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    justify-content: center;
+    gap: clamp(2px, .4vh, 5px);
 
     width: 100%;
+    min-width: 0;
     margin: 0;
-    transform: translateY(-18px);
+    padding-top: clamp(2px, .6vh, 7px);
+    border-top: 1px solid rgba(210, 173, 104, .55);
 
     color: #e8d2a7;
-    font-size: clamp(8px, .58vw, 10px);
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: clamp(8px, .86vw, 16px);
+    font-weight: 400;
+    line-height: 1.15;
     text-align: left;
-    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.profile-panel .journey-meta > span:last-child {
+    color: #fff0c9;
+    font-size: clamp(12px, 1.4vw, 25px);
+    font-weight: 700;
 }
 
 
@@ -208,38 +296,20 @@
     position: absolute;
     left: 2.2%;
     width: 18.4%;
-    height: 1px;
+    height: clamp(18px, 3vh, 34px);
     z-index: 5;
 
-    background: linear-gradient(
-        90deg,
-        transparent,
-        #9d682d 10%,
-        #e3bd70 50%,
-        #9d682d 90%,
-        transparent
-    );
+    transform: translateY(-50%);
+    pointer-events: none;
 
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .9);
-}
-
-.sidebar-divider::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-
-    width: clamp(5px, .48vw, 8px);
-    height: clamp(5px, .48vw, 8px);
-
-    transform: translate(-50%, -50%) rotate(45deg);
-
-    border: 1px solid #d8aa59;
-    background: #4b260f;
+    background-image: var(--profile-nautical-divider);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
 }
 
 .profile-divider {
-    top: calc(67% - 10px);
+    top: 61.8%;
 }
 
 
@@ -250,9 +320,9 @@
 .journey-panel {
     position: absolute;
     left: 2.2%;
-    top: calc(56% - 20px);
+    top: 52.6%;
     width: 18.4%;
-    height: 17%;
+    height: 7%;
     z-index: 6;
 
     color: #f1d18b;
@@ -266,10 +336,8 @@
     gap: 1.2%;
 
     width: 100%;
-    height: clamp(32px, 3.35vw, 49px);
-    margin: clamp(14px, 1.8vh, 18px) auto 2%;
-
-    transform: translateY(12px);
+    height: 100%;
+    margin: 0;
 }
 
 .journey-icons::before {
@@ -341,64 +409,24 @@
 
 .sidebar-actions {
     position: absolute;
-    left: 2.2%;
-    top: 67.4%;
+    left: 2.1%;
+    top: 65%;
     width: 18.4%;
-    height: 24%;
+    height: 22%;
     z-index: 6;
 
     display: grid;
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
     justify-items: center;
     align-items: center;
-    gap: 0;
+    gap: 2%;
 
     container-type: size;
 }
 
 .sidebar-actions .sidebar-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     width: 96%;
-    max-width: none;
-    height: 100%;
-    min-height: 0;
-    aspect-ratio: auto;
-
+    max-width: 100%;
+    min-width: 0;
     margin: 0;
-    padding: 0;
-
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 110% 142%;
-}
-
-.sidebar-actions .sidebar-action > span:last-child {
-    font-family: Cinzel, Georgia, serif;
-    font-size: clamp(10px, 4.5cqi, 16px);
-    font-weight: 700;
-    letter-spacing: .035em;
-    line-height: 1.1;
-    text-align: center;
-    white-space: nowrap;
-}
-
-.sidebar-actions .instructions > span:last-child {
-    font-size: clamp(9px, 4.1cqi, 14px);
-    letter-spacing: .015em;
-}
-
-.sidebar-actions .sidebar-action:not(:disabled):hover {
-    filter:
-        brightness(1.12)
-        drop-shadow(0 0 5px rgba(255, 196, 93, .4));
-
-    transform: translateY(-2px);
-}
-
-.sidebar-actions .sidebar-action:not(:disabled):active {
-    filter: brightness(.92);
-    transform: translateY(1px);
 }

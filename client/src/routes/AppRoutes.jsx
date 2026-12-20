@@ -70,7 +70,7 @@ function AppRoutes() {
 
             <Route
               path="gameplay"
-              element={<PlaceholderPage title="Gameplay" />}
+              element={<Navigate to="/status" replace />}
             />
 
             <Route path="gameplay/:levelId" element={<GameplayPage />} />

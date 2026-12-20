@@ -18,7 +18,6 @@ function PlayerSidebar({
   const [nameDraft, setNameDraft] = useState(characterName);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
-  // Calculate progress using the defined game stages.
 
   const completedCount = STAGES.filter(
     (stage) => levelStatuses[stage.id] === "completed",
@@ -70,7 +69,6 @@ function PlayerSidebar({
 
   return (
     <>
-      {/* Logo and character */}
       <img
         className="asset logo"
         src="/assets/ui/off-course-logo.png"
@@ -82,8 +80,6 @@ function PlayerSidebar({
         src="/assets/ui/player-status/pirat.png"
         alt={`Player character ${characterName}`}
       />
-
-      {/* Player profile */}
 
       <section className="profile-panel" aria-label="Player profile">
         <div className="profile-identity">
@@ -119,13 +115,10 @@ function PlayerSidebar({
           )}
 
           <Button
-            variant="gold"
+            variant="parchment"
             size="medium"
             className="profile-edit-button"
             loading={isSaving}
-            style={{
-              "--button-image": "url('/assets/ui/buttons/button1-gold.png')",
-            }}
             onClick={() => {
               if (isEditing) {
                 handleSaveName();
@@ -160,7 +153,6 @@ function PlayerSidebar({
         </div>
       </section>
 
-      {/* Five-stage progress */}
       <section className="journey-panel" aria-label="Journey progress">
         <div className="journey-icons">
           {STAGES.map(({ id: stageId, name }) => {
@@ -191,15 +183,11 @@ function PlayerSidebar({
 
       <div className="sidebar-divider profile-divider" aria-hidden="true" />
 
-      {/* Navigation actions */}
       <nav className="sidebar-actions" aria-label="Player actions">
         <Button
-          variant="gold"
+          variant="parchment"
           size="medium"
           className="sidebar-action instructions"
-          style={{
-            "--button-image": "url('/assets/ui/buttons/button1-gold.png')",
-          }}
           onClick={onOpenInstructions}
         >
           GAME INSTRUCTIONS
@@ -209,9 +197,6 @@ function PlayerSidebar({
           variant="teal"
           size="medium"
           className="sidebar-action settings"
-          style={{
-            "--button-image": "url('/assets/ui/buttons/button1-teal.png')",
-          }}
           onClick={onOpenSettings}
         >
           SETTINGS
@@ -221,9 +206,6 @@ function PlayerSidebar({
           variant="burgundy"
           size="medium"
           className="sidebar-action logout"
-          style={{
-            "--button-image": "url('/assets/ui/buttons/button1-burgundy.png')",
-          }}
           onClick={onLogout}
         >
           LOG OUT

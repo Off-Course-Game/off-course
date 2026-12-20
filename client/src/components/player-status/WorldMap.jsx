@@ -1,6 +1,5 @@
 import "./WorldMap.css";
-import { STAGES } from "./stageData.js";
-
+import { STAGES, SHARED_ISLAND_IMAGE } from "./stageData.js";
 const ASSETS = "/assets/ui/player-status";
 
 const STATUS_IMAGES = {
@@ -67,10 +66,8 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
 
   return (
     <section className="world-map" aria-label="World map">
-      {/* Background */}
       <img className="background" src={`${ASSETS}/background.png`} alt="" />
 
-      {/* Dashed journey route */}
       <svg
         className="journey-route"
         viewBox="0 0 100 100"
@@ -88,7 +85,6 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
         />
       </svg>
 
-      {/* World map title */}
       <h1 className="world-map-title">
         <img
           src={`${ASSETS}/world-map-title.png`}
@@ -103,28 +99,25 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
         alt="Compass rose"
       />
 
-      {/* Stages 1-3 */}
       {STAGES.slice(0, 3).map(renderStage)}
 
-      {/* Stages 4 and 5 - shared island */}
       <div className="stage-pair">
         <div className="art-frame">
           <div className="pair-glow glow-four" aria-hidden="true">
-            <img src={`${ASSETS}/stage 4 and 5.png`} alt="" />
+            <img src={SHARED_ISLAND_IMAGE} alt="" />
           </div>
 
           <div className="pair-glow glow-five" aria-hidden="true">
-            <img src={`${ASSETS}/stage 4 and 5.png`} alt="" />
+            <img src={SHARED_ISLAND_IMAGE} alt="" />
           </div>
 
           <img
             className="stage-pair-art"
-            src={`${ASSETS}/stage 4 and 5.png`}
+            src={SHARED_ISLAND_IMAGE}
             alt="Stages 4 and 5"
             onLoad={handleArtworkLoad}
           />
 
-          {/* Gray overlay for each locked area */}
           {[4, 5]
             .filter((id) => getStatus(id) === "locked")
             .map((id) => (
@@ -133,11 +126,10 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
                 className={`pair-muted muted-${id === 4 ? "four" : "five"}`}
                 aria-hidden="true"
               >
-                <img src={`${ASSETS}/stage 4 and 5.png`} alt="" />
+                <img src={SHARED_ISLAND_IMAGE} alt="" />
               </div>
             ))}
 
-          {/* Independent clickable areas */}
           {[4, 5].map((id) => {
             const status = getStatus(id);
             const isAvailable = status === "available";
@@ -148,7 +140,7 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
                 className={`stage-hotspot ${id === 4 ? "four" : "five"} is-${status}`}
                 type="button"
                 data-stage={id}
-                aria-label={`${STAGES[id - 1].name}, ${status}`}
+                aria-label={`${STAGES.find((stage) => stage.id === id)?.name}, ${status}`}
                 aria-pressed={isAvailable && selectedStage === id}
                 disabled={!isAvailable}
                 onClick={() => {
@@ -158,7 +150,6 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
             );
           })}
 
-          {/* Status badges */}
           {[4, 5].map((id) => (
             <img
               key={id}
@@ -172,7 +163,6 @@ function WorldMap({ levelStatuses = {}, selectedStage = 1, onStageSelect }) {
         </div>
       </div>
 
-      {/* Bottom decorations */}
       <img
         className="asset scroll"
         src={`${ASSETS}/scroll_compass_coins.png`}
