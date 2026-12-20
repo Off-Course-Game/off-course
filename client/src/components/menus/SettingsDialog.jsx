@@ -29,14 +29,10 @@ function getAudioState(settings) {
         : DEFAULT_GAME_SETTINGS.effectsVolume,
 
     muteMusic:
-      settings.muteAll ||
-      settings.muteMusic ||
-      settings.musicVolume === 0,
+      settings.muteAll || settings.muteMusic || settings.musicVolume === 0,
 
     muteEffects:
-      settings.muteAll ||
-      settings.muteEffects ||
-      settings.effectsVolume === 0,
+      settings.muteAll || settings.muteEffects || settings.effectsVolume === 0,
   };
 }
 
@@ -87,7 +83,11 @@ function VolumeControl({
         className={styles.audioToggle}
         aria-label={`Mute ${label.toLowerCase()}`}
         aria-pressed={muted}
-        title={muted ? `Unmute ${label.toLowerCase()}` : `Mute ${label.toLowerCase()}`}
+        title={
+          muted
+            ? `Unmute ${label.toLowerCase()}`
+            : `Mute ${label.toLowerCase()}`
+        }
         disabled={disabled}
         onClick={onMuteToggle}
       >
@@ -110,31 +110,25 @@ export default function SettingsDialog({
   const { user, requestProtected, checkAuth } = useAuth();
   const id = useId();
 
-  const [characterName, setCharacterName] = useState(
-    user?.characterName ?? ""
-  );
+  const [characterName, setCharacterName] = useState(user?.characterName ?? "");
 
   const [initialAudioSettings] = useState(getGameSettings);
 
-  const [audioSettings, setAudioSettings] = useState(
-    () => ({ ...initialAudioSettings })
+  const [audioSettings, setAudioSettings] = useState(() => ({
+    ...initialAudioSettings,
+  }));
+
+  const [initialFullscreen] = useState(() =>
+    Boolean(document.fullscreenElement),
   );
 
-  const [initialFullscreen] = useState(
-    () => Boolean(document.fullscreenElement)
-  );
-
-  const [isFullscreen, setIsFullscreen] = useState(
-    () => Boolean(document.fullscreenElement)
+  const [isFullscreen, setIsFullscreen] = useState(() =>
+    Boolean(document.fullscreenElement),
   );
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
-  useEffect(() => {
-    setCharacterName(user?.characterName ?? "");
-  }, [user?.characterName]);
 
   // Native fullscreenchange also fires when the user exits via Escape.
   useEffect(() => {
@@ -161,10 +155,7 @@ export default function SettingsDialog({
     setAudioSettings((previous) => {
       const current = getAudioState(previous);
 
-      const patch =
-        typeof update === "function"
-          ? update(current)
-          : update;
+      const patch = typeof update === "function" ? update(current) : update;
 
       const next = {
         ...current,
@@ -194,9 +185,7 @@ export default function SettingsDialog({
 
   function toggleMuteAll() {
     updateAudioSettings((current) => {
-      const nextMute = !(
-        current.muteMusic && current.muteEffects
-      );
+      const nextMute = !(current.muteMusic && current.muteEffects);
 
       return {
         muteMusic: nextMute,
@@ -218,8 +207,7 @@ export default function SettingsDialog({
 
     const normalizedName = characterName.trim();
 
-    const nameChanged =
-      normalizedName !== (user?.characterName ?? "");
+    const nameChanged = normalizedName !== (user?.characterName ?? "");
 
     const originalAudio = getAudioState(initialAudioSettings);
     const nextAudio = getAudioState(audioSettings);
@@ -273,7 +261,7 @@ export default function SettingsDialog({
       setError(
         err.code === "VALIDATION_ERROR"
           ? "Invalid character name."
-          : "Could not save settings. Please try again."
+          : "Could not save settings. Please try again.",
       );
 
       return;
@@ -319,7 +307,10 @@ export default function SettingsDialog({
 
         <div className={styles.columns}>
           <div className={styles.leftColumn}>
-            <section className={styles.displaySection} aria-labelledby={`${id}-display`}>
+            <section
+              className={styles.displaySection}
+              aria-labelledby={`${id}-display`}
+            >
               <SectionHeading id={`${id}-display`} icon="display-gold">
                 Display
               </SectionHeading>
@@ -339,7 +330,10 @@ export default function SettingsDialog({
               </Button>
             </section>
 
-            <section className={styles.audioSection} aria-labelledby={`${id}-audio`}>
+            <section
+              className={styles.audioSection}
+              aria-labelledby={`${id}-audio`}
+            >
               <SectionHeading id={`${id}-audio`} icon="audio-header-gold">
                 Audio
               </SectionHeading>
@@ -382,7 +376,10 @@ export default function SettingsDialog({
 
           <div className={styles.columnDivider} aria-hidden="true" />
 
-          <section className={styles.profileSection} aria-labelledby={`${id}-profile`}>
+          <section
+            className={styles.profileSection}
+            aria-labelledby={`${id}-profile`}
+          >
             <SectionHeading id={`${id}-profile`} icon="profile-captain-gold">
               Player Profile
             </SectionHeading>
