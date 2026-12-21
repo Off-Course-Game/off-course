@@ -370,11 +370,9 @@ test("GET /api/game/progress returns 500 when the progress query fails", async (
         const findOneMock = t.mock.method(
             GameProgress,
             "findOne",
-            () => ({
-                lean: async () => {
-                    throw new Error("Simulated database failure");
-                }
-            })
+            async () => {
+                throw new Error("Simulated database failure");
+            }
         );
 
         try {
