@@ -172,13 +172,15 @@
 
 .welcome-dialog .welcome-about-panel {
   --panel-width: 100%;
+  --panel-padding-x: 13cqi;
+  --panel-padding-y: 12cqi;
 }
 
 .welcome-dialog .welcome-about-content {
   align-items: center;
   justify-content: center;
 
-  gap: 0.8rem;
+  gap: 2cqi;
   text-align: center;
 }
 
@@ -186,7 +188,8 @@
   margin: 0;
 
   font-family: var(--font-ui);
-  font-size: clamp(1rem, 1.7vw, 1.5rem);
+  font-size: clamp(0.85rem, 3.5cqi, 1.5rem);
+  line-height: 1.2;
 }
 
 .welcome-about-content p {
@@ -194,6 +197,6 @@
   margin: 0;
 
   font-family: var(--font-ui);
-  font-size: clamp(0.8rem, 1.15vw, 0.95rem);
-  line-height: 1.55;
+  font-size: clamp(0.7rem, 2.5cqi, 0.95rem);
+  line-height: 1.4;
 }
