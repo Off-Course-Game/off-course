@@ -145,6 +145,7 @@ function WelcomePage() {
                 aria-labelledby="about-game-title"
                 aria-describedby="about-game-description"
                 onClose={() => setIsAboutOpen(false)}
+                onCancel={(event) => event.preventDefault()}
                 onClick={(event) => {
                     if (event.target === event.currentTarget) {
                         closeAbout();
