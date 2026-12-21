@@ -15,7 +15,7 @@
       rgba(25, 15, 7, 0.025),
       rgba(25, 15, 7, 0.025)
     ),
-    url('/assets/welcome/bg-landing.webp')
+    url('/assets/ui/welcome/bg-landing.webp')
       center center / cover no-repeat;
 
   color: #f4dfad;
