@@ -389,7 +389,7 @@ test("GET /api/game/progress returns 500 when the progress query fails", async (
             );
             assert.equal(
                 response.body.error.message,
-                "An unexpected error occurred"
+                "An unexpected server error occurred"
             );
 
             assert.equal(findOneMock.mock.callCount(), 1);

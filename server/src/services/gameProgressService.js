@@ -1,9 +1,11 @@
-
 import GameProgress from "../models/GameProgress.js";
+
 import {
     FIRST_LEVEL,
     TOTAL_LEVELS
 } from "../config/gameConstants.js";
+
+import { toGameProgressDTO } from "../utils/gameProgressDto.js";
 
 export class ProgressServiceError extends Error {
     constructor(code, message, statusCode) {
@@ -14,13 +16,6 @@ export class ProgressServiceError extends Error {
     }
 }
 
-function isValidDate(value) {
-    return (
-        value instanceof Date &&
-        Number.isFinite(value.getTime())
-    );
-}
-
 function invalidProgress(message) {
     return new ProgressServiceError(
         "PROGRESS_STATE_INVALID",
@@ -29,18 +24,24 @@ function invalidProgress(message) {
     );
 }
 
+function isValidDate(value) {
+    return (
+        value instanceof Date &&
+        Number.isFinite(value.getTime())
+    );
+}
+
 export async function getUserProgress(userId) {
-    const progress = await GameProgress.findOne({ userId }).lean();
+    // Retrieve the actual Mongoose document.
+    const progress = await GameProgress.findOne({ userId });
 
     if (!progress) {
         throw invalidProgress("Progress record was not found");
     }
 
-    // Reuse the model's validation rules, including consistency checks.
-    const progressDocument = GameProgress.hydrate(progress);
-
+    // Reuse the model's existing validation rules.
     try {
-        await progressDocument.validate();
+        await progress.validate();
     } catch (error) {
         if (error.name === "ValidationError") {
             throw invalidProgress("Progress record is invalid");
@@ -49,7 +50,7 @@ export async function getUserProgress(userId) {
         throw error;
     }
 
-    // Validate dates before converting them to ISO strings.
+    // Validate dates before DTO serialization.
     if (
         !isValidDate(progress.updatedAt) ||
         !Array.isArray(progress.levelResults) ||
@@ -57,25 +58,21 @@ export async function getUserProgress(userId) {
             result => !isValidDate(result.completedAt)
         )
     ) {
-        throw invalidProgress("Progress record contains invalid dates or results");
+        throw invalidProgress(
+            "Progress record contains invalid dates or results"
+        );
     }
 
-    return {
-        currentLevel: progress.currentLevel,
-        completedLevels: progress.completedLevels,
-        shipState: progress.shipState
-            ? {
-                shipIntegrity: progress.shipState.shipIntegrity
-            }
-            : null,
-        levelResults: progress.levelResults.map(result => ({
-            levelId: result.levelId,
-            completedAt: result.completedAt.toISOString(),
-            metrics: result.metrics
-        })),
-        gameCompleted: progress.gameCompleted,
-        updatedAt: progress.updatedAt.toISOString()
-    };
+    // Use the shared C03/C04 DTO.
+    try {
+        return toGameProgressDTO(progress);
+    } catch (error) {
+        if (error instanceof TypeError) {
+            throw invalidProgress("Progress record is invalid");
+        }
+
+        throw error;
+    }
 }
 
 const LEVEL_IDS = Array.from(

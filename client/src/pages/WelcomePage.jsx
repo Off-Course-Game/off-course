@@ -6,7 +6,7 @@ import Panel from '../components/ui/Panel';
 
 import './WelcomePage.css';
 
-const ASSET_PATH = '/assets/welcome';
+const ASSET_PATH = '/assets/ui/welcome';
 const UI_ICON_PATH = '/assets/ui/icons';
 
 function WelcomePage() {
@@ -145,6 +145,7 @@ function WelcomePage() {
                 aria-labelledby="about-game-title"
                 aria-describedby="about-game-description"
                 onClose={() => setIsAboutOpen(false)}
+                onCancel={(event) => event.preventDefault()}
                 onClick={(event) => {
                     if (event.target === event.currentTarget) {
                         closeAbout();

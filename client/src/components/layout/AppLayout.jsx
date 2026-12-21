@@ -6,7 +6,6 @@ const routes = [
     { path: '/login', label: 'Login' },
     { path: '/onboarding', label: 'Onboarding' },
     { path: '/status', label: 'Status' },
-    { path: '/gameplay', label: 'Gameplay' },
     { path: '/results', label: 'Results' },
 ]
 

@@ -23,16 +23,16 @@ function createInitialProgress() {
     };
 }
 
+function createProgressDocument(progress = createInitialProgress()) {
+    return GameProgress.hydrate(progress);
+}
+
 async function mockProgressQuery(t, implementation) {
     t.mock.method(GameProgress, "findOne", implementation);
 }
 
 test("returns initial progress for a new user", async t => {
-    const progress = createInitialProgress();
-
-    await mockProgressQuery(t, () => ({
-        lean: async () => progress
-    }));
+    await mockProgressQuery(t, () => createProgressDocument());
 
     const result = await getUserProgress(userId);
 
@@ -66,9 +66,7 @@ test("returns saved progress for a returning user", async t => {
         }
     ];
 
-    await mockProgressQuery(t, () => ({
-        lean: async () => progress
-    }));
+    await mockProgressQuery(t, () => createProgressDocument(progress));
 
     const result = await getUserProgress(userId);
 
@@ -79,9 +77,7 @@ test("returns saved progress for a returning user", async t => {
 });
 
 test("throws PROGRESS_STATE_INVALID when progress is missing", async t => {
-    await mockProgressQuery(t, () => ({
-        lean: async () => null
-    }));
+    await mockProgressQuery(t, () => null);
 
     await assert.rejects(
         getUserProgress(userId),
@@ -93,11 +89,7 @@ test("throws PROGRESS_STATE_INVALID when progress is missing", async t => {
 });
 
 test("does not return internal database identifiers", async t => {
-    const progress = createInitialProgress();
-
-    await mockProgressQuery(t, () => ({
-        lean: async () => progress
-    }));
+    await mockProgressQuery(t, () => createProgressDocument());
 
     const result = await getUserProgress(userId);
 
@@ -108,11 +100,9 @@ test("does not return internal database identifiers", async t => {
 test("propagates database errors", async t => {
     const databaseError = new Error("Database connection failed");
 
-    await mockProgressQuery(t, () => ({
-        lean: async () => {
-            throw databaseError;
-        }
-    }));
+    await mockProgressQuery(t, async () => {
+        throw databaseError;
+    });
 
     await assert.rejects(
         getUserProgress(userId),
