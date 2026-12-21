@@ -290,11 +290,11 @@ export default function SettingsDialog({
   return (
     <ModalOverlay ariaLabel="Game settings">
       <Panel
-        variant="settings"
+        variant="about"
         className={styles.settingsPanel}
         contentClassName={styles.settingsContent}
       >
-        {/* The desktop panel image already contains the SETTINGS title. */}
+        {/* The title is rendered separately from the shared panel artwork. */}
         <h2 className={styles.dialogTitle}>Settings</h2>
 
         <button
@@ -316,6 +316,7 @@ export default function SettingsDialog({
               </SectionHeading>
               <Button
                 variant="teal"
+                size="small"
                 className={styles.fullscreenButton}
                 icon={
                   <img
@@ -364,6 +365,7 @@ export default function SettingsDialog({
 
               <Button
                 variant="teal"
+                size="small"
                 className={styles.muteAllButton}
                 onClick={toggleMuteAll}
                 aria-pressed={allMuted}
@@ -438,7 +440,8 @@ export default function SettingsDialog({
           <Button
             type="submit"
             form={`${id}-profile-form`}
-            variant="gold"
+            variant="parchment"
+            size="medium"
             className={styles.saveButton}
             icon={
               <span className={styles.saveIconGroup}>

@@ -20,7 +20,7 @@
   justify-content: space-between;
   align-items: center;
 
-  padding: 25cqi 9cqi 8cqi;
+  padding: 25cqi 9cqi 10cqi;
 
   gap: 2cqi;
 }
@@ -92,7 +92,7 @@
   width: 100%;
   min-width: 0;
 
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 4.3 / 1;
 
   padding: 0;
 
@@ -104,19 +104,16 @@
 /* Resume */
 
 .actions > button.resumeButton[data-variant] {
-  --button-image: url("/assets/ui/buttons/pause-button-resume.png");
 }
 
 /* Restart */
 
 .actions > button.restartButton[data-variant] {
-  --button-image: url("/assets/ui/buttons/pause-button-restart.png");
 }
 
 /* Main Menu */
 
 .actions > button.exitButton[data-variant] {
-  --button-image: url("/assets/ui/buttons/pause-button-main-menu.png");
 }
 
 /* Button icons */

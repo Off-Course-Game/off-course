@@ -1,19 +1,30 @@
 /* Local variant: does not modify the shared Panel or Button CSS. */
-.settingsPanel[data-variant="settings"] {
-  --panel-image: url("/assets/ui/panels/settings-panel.png");
-  --panel-ratio: 1659 / 948;
-  --panel-width: min(1240px, 95vw, calc((100dvh - 24px) * 1.75));
+.settingsPanel.settingsPanel[data-variant="about"] {
+  --panel-image: url("/assets/ui/panels/settings-about-panel.png");
+  --panel-ratio: 1536 / 1024;
+  --panel-width: min(1166px, 77vw, calc((100dvh - 16px) * 1.215));
+  width: var(--panel-width);
+  max-width: none;
+  aspect-ratio: var(--panel-ratio);
+  background-image: var(--panel-image);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
   --panel-color: #f3dfb2;
   color: #f3dfb2;
   font-family: var(--font-ui, Cinzel, Georgia, serif);
 }
 
 .settingsPanel .settingsContent {
-  inset: 23% 7% 10%;
+  position: absolute;
+  inset: 19% 7% 19%;
   padding: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0.45cqi;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.65cqi;
   justify-content: stretch;
   align-items: stretch;
   min-width: 0;
@@ -22,14 +33,13 @@
 }
 
 .dialogTitle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0;
+  font-family: var(--font-ui, Cinzel, Georgia, serif);
+  font-size: 3.2cqi;
+  line-height: 1.1;
+  font-weight: 700;
+  text-align: center;
+  color: #ffd88a;
 }
 
 .columns {
@@ -62,11 +72,11 @@
 }
 
 .profileSection {
-  gap: 1.15cqi;
+  gap: 0.75cqi;
 }
 
 .profileForm {
-  gap: 1.25cqi;
+  gap: 0.75cqi;
 }
 
 .columnDivider {
@@ -79,19 +89,18 @@
   display: flex;
   align-items: center;
   gap: 0.8cqi;
-  margin: 0;
-  font-size: 2.35cqi;
+  margin: 0 0 0.6cqi;
+  font-size: 1.9cqi;
   line-height: 1.18;
   font-weight: 700;
-  text-transform: uppercase;
   color: #ffd88a;
   text-shadow: 0 1px 2px #1c190e;
   white-space: nowrap;
 }
 
 .sectionIcon {
-  width: 2.9cqi;
-  height: 2.9cqi;
+  width: 2.3cqi;
+  height: 2.3cqi;
   flex: 0 0 auto;
   object-fit: contain;
 }
@@ -106,7 +115,7 @@
 
 .audioControl {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.2cqi;
+  grid-template-columns: minmax(0, 1fr) 3.4cqi;
   gap: 1cqi;
   align-items: end;
   min-width: 0;
@@ -126,8 +135,8 @@
 
 .sliderLabel,
 .field > label {
-  font-family: Georgia, serif;
-  font-size: 1.72cqi;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.4cqi;
   font-weight: 600;
   line-height: 1.18;
   color: #f6e9c6;
@@ -139,10 +148,10 @@
 }
 
 .volumeSlider {
-  --slider-track-height: 1.4cqi;
-  --slider-thumb-size: 2.8cqi;
+  --slider-track-height: 1.1cqi;
+  --slider-thumb-size: 1.9cqi;
   width: 100%;
-  height: 3.1cqi;
+  height: 2.1cqi;
   margin: 0;
   display: block;
   appearance: none;
@@ -221,24 +230,25 @@
 }
 
 .audioToggle {
-  width: 4.2cqi;
-  height: 4.2cqi;
-  background-image: url("/assets/ui/buttons/settings-button-audio-toggle.png");
+  width: 3.4cqi;
+  height: 3.4cqi;
+  background-image: none;
 }
 
 .audioToggle img {
-  width: 65%;
-  height: 65%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  margin-top: 1.1cqi;
 }
 
 .closeButton {
   position: absolute;
 
   top: -6.5cqi;
-  right: -7cqi;
+  right: -10cqi;
 
-  width: max(44px, 7.4cqi);
+  width: 44px;
   aspect-ratio: 1;
 
   padding: 0;
@@ -307,22 +317,18 @@
 .settingsPanel .fullscreenButton[data-variant="teal"],
 .settingsPanel .muteAllButton[data-variant="teal"] {
   --button-width: 59%;
-  --button-font-size: clamp(10px, 1.5vw, 20px);
-  --button-content-max: 7.3cqi;
-  aspect-ratio: 1188 / 260;
+  --button-font-size: 1.9cqi;
+  --button-content-max: 6cqi;
   align-self: center;
-  text-transform: uppercase;
   gap: 0.35em;
 }
 
 .settingsPanel .fullscreenButton[data-variant="teal"] {
-  --button-image: url("/assets/ui/buttons/settings-button-fullscreen.png");
 }
 
 .settingsPanel .muteAllButton[data-variant="teal"] {
-  --button-image: url("/assets/ui/buttons/settings-button-mute-all.png");
   --button-width: 56%;
-  margin-top: 0.1cqi;
+  margin-top: 0.8cqi;
 }
 
 .field {
@@ -353,7 +359,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 4.7cqi;
+  height: 3.65cqi;
   padding: 0 1.2cqi;
   border: 0;
   outline-offset: 1px;
@@ -362,8 +368,8 @@
   background-repeat: no-repeat;
   background-size: 100% 100%;
   color: #30200f;
-  font-family: Georgia, serif;
-  font-size: 1.86cqi;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.5cqi;
   line-height: 1.15;
 }
 
@@ -376,7 +382,7 @@
 }
 
 .emailInput {
-  background-image: url("/assets/ui/inputs/settings-input-email-address.png");
+  background-image: url("/assets/ui/inputs/settings-input-username-readonly.png");
 }
 
 .lockedField input:disabled {
@@ -409,14 +415,11 @@
   min-width: 0;
 }
 
-.settingsPanel .saveButton[data-variant="gold"] {
-  --button-image: url("/assets/ui/buttons/settings-button-save-changes.png");
+.settingsPanel .saveButton[data-variant="parchment"] {
   --button-width: 33%;
-  --button-font-size: clamp(12px, 2vw, 27px);
-  --button-content-max: 6.8cqi;
+  --button-font-size: 2.4cqi;
+  --button-content-max: 7.5cqi;
   --button-color: #162e2d;
-  aspect-ratio: 1189 / 259;
-  text-transform: uppercase;
   gap: 0.6em;
 }
 
@@ -442,14 +445,14 @@
 
 /* Reserve a line below the save button so feedback does not shift the layout. */
 .feedback {
-  min-height: 2.2cqi;
+  min-height: 1.6cqi;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
 
   text-align: center;
-  font: 600 1.25cqi / 1.3 Georgia, serif;
+  font: 600 1.25cqi / 1.3 Cinzel, Georgia, serif;
 }
 
 .feedback p {
@@ -478,7 +481,7 @@
 /* Small or unusually short viewports: readable stacked layout, with scrolling
    confined to the dialog. The branded PNG stays undistorted on desktops. */
 @media (max-width: 700px), (max-height: 460px) {
-  .settingsPanel[data-variant="settings"] {
+  .settingsPanel.settingsPanel[data-variant="about"] {
     --panel-width: min(94vw, 560px);
     aspect-ratio: auto;
     max-height: 94dvh;
@@ -510,8 +513,7 @@
     font-size: 24px;
     text-align: center;
     color: #ffd88a;
-    text-transform: uppercase;
-  }
+    }
 
   .columns {
     display: flex;
@@ -569,8 +571,8 @@
   .closeButton {
     top: 8px;
     right: 8px;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
 
   .field {
@@ -604,4 +606,80 @@
     min-height: 20px;
     font-size: 13px;
   }
+}
+
+/* Settings — shared button sizing */
+
+.settingsPanel .fullscreenButton[data-variant="teal"],
+.settingsPanel .muteAllButton[data-variant="teal"],
+.settingsPanel .saveButton[data-variant="parchment"] {
+  --button-font-size: clamp(16px, 2cqi, 28px);
+
+  font-family: "Cinzel", Georgia, serif;
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  text-transform: none;
+}
+
+/* Full Screen icon */
+
+.settingsPanel .fullscreenButton img {
+  width: 1.35em;
+  height: 1.35em;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Save Changes icon */
+
+.settingsPanel .saveIconGroup img {
+  width: 1.4em;
+  height: 1.4em;
+  object-fit: contain;
+}
+
+/* Section icons */
+
+.settingsPanel .sectionIcon {
+  width: 2.8cqi;
+  height: 2.8cqi;
+}
+
+/* Audio icons */
+
+.settingsPanel .audioToggle img {
+  width: 78%;
+  height: 78%;
+}
+
+/* Mobile */
+
+@media (max-width: 700px), (max-height: 460px) {
+  .settingsPanel .fullscreenButton[data-variant="teal"],
+  .settingsPanel .muteAllButton[data-variant="teal"],
+  .settingsPanel .saveButton[data-variant="gold"] {
+    --button-font-size: 18px;
+  }
+
+  .settingsPanel .sectionIcon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.settingsPanel button[data-variant] {
+  --button-font-size: clamp(18px, 2.4cqi, 30px);
+
+  font-family: "Cinzel", Georgia, serif;
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  --button-content-max: 7.5cqi;
+}
+
+.settingsPanel button[data-variant] img,
+.settingsPanel button[data-variant] svg {
+  width: 1.4em;
+  height: 1.4em;
+  flex-shrink: 0;
+  object-fit: contain;
 }

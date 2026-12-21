@@ -9,6 +9,7 @@ import GameMenuLayer from "./components/menus/GameMenuLayer.jsx";
 import { createHUDStore, useHUD } from "./hooks/useHUD.js";
 import { getHudConfig, METRIC_TYPES } from "./game/config/hudConfig.js";
 import { MetricSystem } from "./game/systems/MetricSystem.js";
+import "./index.css";
 
 // Development fixtures only. Not gameplay defaults or approved thresholds.
 // These are the original V2 visual preview values.

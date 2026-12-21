@@ -1,143 +1,82 @@
+
 /* Main dialog container */
 
 .container {
   position: relative;
 
-  width: min(1090px, 68vw, 116dvh);
-
-  container-type: inline-size;
-}
-
-/* Reserve space for the upper decorations */
-
-.panelSlot {
-  padding-top: 14cqi;
-}
-
-/* Shared panel customization */
-
-.container .panel[data-variant] {
-  --panel-image: url("/assets/ui/panels/exit-panel.png");
-  --panel-ratio: 1607 / 889;
-
-  width: 100%;
-  max-width: none;
-
-  background-size: 100% 100%;
-
-  overflow: visible;
-}
-
-.panel .content {
-  position: absolute;
-  inset: 0;
-
-  display: block;
-
-  padding: 0;
-  gap: 0;
-
-  overflow: visible;
-}
-
-/* Upper anchor decoration */
-
-.anchor {
-  position: absolute;
-
-  top: -14cqi;
-  left: 50%;
-
-  width: 30cqi;
-  height: auto;
-
-  transform: translateX(-50%);
-
-  z-index: 1;
-
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Title plaque */
-
-.titlePlaque {
-  position: absolute;
-
-  top: -5.6cqi;
-  left: 50%;
-
-  width: 76cqi;
-  aspect-ratio: 2101 / 308;
-
-  transform: translateX(-50%);
-
-  display: grid;
-  place-items: center;
-
-  padding: 0 6cqi;
-
-  background-image:
-    url("/assets/ui/panels/exit-title-plaque.png");
-
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-
-  z-index: 2;
-}
-
-.title {
-  margin: 0;
+  width: min(760px, 88vw, 118dvh);
 
   font-family: var(--font-ui);
-  font-size: 4.4cqi;
-  font-weight: 700;
-  line-height: 1.15;
-
-  color: var(--color-gold);
-
-  text-align: center;
-  text-transform: uppercase;
-
-  text-shadow:
-    0 2px 2px #160d04,
-    0 3px 5px #0008;
 }
 
-/* Warning icon and golden ornaments */
+/* Shared panel layout */
 
-.warningRow {
-  position: absolute;
+.container .panel[data-variant] {
+  --panel-width: 100%;
+}
 
-  top: 5.3cqi;
-  left: 50%;
+/* Dialog content */
 
-  transform: translateX(-50%);
-
+.panel .content {
   display: flex;
+  flex-direction: column;
+
   align-items: center;
   justify-content: center;
 
-  gap: 2cqi;
+  padding: 10cqi 11cqi 11cqi;
 
-  width: 72cqi;
+  gap: clamp(6px, 1.8cqi, 14px);
+
+  text-align: center;
+}
+
+/* Dialog title */
+
+.title {
+  width: 100%;
+  max-width: calc(100% - 88px);
+
+  margin: 0;
+
+  font-family: var(--font-ui);
+  font-size: clamp(18px, 3.8cqi, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+
+  color: var(--color-gold-light);
+
+  text-align: center;
+}
+
+/* Warning icon and ornaments */
+
+.warningRow {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 85%;
+  gap: 2cqi;
 
   pointer-events: none;
   user-select: none;
 }
 
 .warningIcon {
-  width: 11cqi;
+  display: block;
+
+  width: 7cqi;
   height: auto;
 
   flex-shrink: 0;
-
-  filter: drop-shadow(0 3px 4px #0008);
 }
 
 .divider {
-  width: 25cqi;
+  display: block;
+
+  width: 27%;
   height: auto;
 
   object-fit: contain;
@@ -146,105 +85,35 @@
 /* Confirmation message */
 
 .message {
-  position: absolute;
-
-  top: 16.3cqi;
-  left: 50%;
-
-  transform: translateX(-50%);
-
-  width: 82cqi;
-  height: 13.5cqi;
-
-  display: grid;
-  align-content: center;
+  width: 100%;
+  max-width: 48ch;
 
   margin: 0;
 
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 3.5cqi;
-  font-weight: 500;
-  line-height: 1.2;
+  font-family: var(--font-ui);
+  font-size: clamp(14px, 2.35cqi, 18px);
+  font-weight: 400;
+  line-height: 1.55;
 
-  color: #f7e7c5;
+  color: var(--color-parchment);
 
   text-align: center;
-
-  text-shadow: 0 2px 3px #000;
 }
 
-/* Action button layout */
+/* Shared action buttons layout */
 
 .actions {
-  position: absolute;
-
-  top: 33cqi;
-  left: 50%;
-
-  transform: translateX(-50%);
-
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
   align-items: center;
-
-  width: 82cqi;
-  gap: 5cqi;
-
-  z-index: 3;
-}
-
-/* Shared button customization */
-
-.actions > button[data-variant] {
-  --button-width: 100%;
-  --button-font-size: 40px;
-  --button-content-max: 9cqi;
-  --button-color: #f7e7c5;
+  justify-items: center;
 
   width: 100%;
-  min-width: 0;
 
-  aspect-ratio: 4.2 / 1;
+  gap: clamp(8px, 3cqi, 20px);
 
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-
-  text-transform: uppercase;
-
-  filter: drop-shadow(0 4px 3px #0008);
-}
-
-/* Cancel button */
-
-.actions > .cancelButton[data-variant] {
-  --button-image:
-    url("/assets/ui/buttons/exit-button-teal.png");
-}
-
-/* Confirm button */
-
-.actions > .confirmButton[data-variant] {
-  --button-image:
-    url("/assets/ui/buttons/exit-button-burgundy.png");
-}
-
-/* Bottom ocean waves */
-
-.waves {
-  position: absolute;
-
-  bottom: 3.8cqi;
-  left: 50%;
-
-  width: 89cqi;
-  height: auto;
-
-  transform: translateX(-50%);
-
-  pointer-events: none;
-  user-select: none;
+  margin-top: 1.5cqi;
 }
 
 /* Close button */
@@ -252,10 +121,10 @@
 .closeButton {
   position: absolute;
 
-  top: -1.5cqi;
-  right: -0.7cqi;
+  top: 8cqi;
+  right: -4cqi;
 
-  width: max(44px, 7.4cqi);
+  width: 44px;
   aspect-ratio: 1;
 
   padding: 0;
@@ -271,18 +140,17 @@
 
   cursor: pointer;
 
-  z-index: 5;
-
-  filter: drop-shadow(0 3px 4px #0009);
+  z-index: 2;
 
   transition:
     filter 150ms ease,
     transform 150ms ease;
 }
 
+/* Close button interaction states */
+
 .closeButton:not(:disabled):hover {
-  filter: brightness(1.2)
-    drop-shadow(0 0 5px #ffd88a66);
+  filter: brightness(1.15);
 
   transform: scale(1.06);
 }
@@ -302,76 +170,15 @@
   cursor: not-allowed;
 }
 
-/* Responsive layout for narrow portrait screens */
-
-@media (max-width: 700px) and (orientation: portrait) {
-  .container {
-    width: min(92vw, 82dvh);
-  }
-
-  .container .panel[data-variant] {
-    --panel-ratio: 1 / 1.05;
-  }
-
-  .titlePlaque {
-    width: 86cqi;
-    top: -6.5cqi;
-  }
-
-  .title {
-    font-size: 5cqi;
-  }
-
-  .warningRow {
-    top: 9cqi;
-    width: 80cqi;
-  }
-
-  .warningIcon {
-    width: 14cqi;
-  }
-
-  .divider {
-    width: 27cqi;
-  }
-
-  .message {
-    top: 26cqi;
-
-    width: 82cqi;
-    height: 38cqi;
-
-    font-size: 5cqi;
-    line-height: 1.25;
-  }
-
-  .actions {
-    top: 72cqi;
-
-    width: 84cqi;
-    gap: 4cqi;
-  }
-
-  .actions > button[data-variant] {
-    --button-content-max: 12cqi;
-
-    min-height: 44px;
-  }
-
-  .waves {
-    bottom: 6cqi;
-  }
-
-  .closeButton {
-    top: 7cqi;
-    right: -1.5cqi;
-  }
-}
-
 /* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   .closeButton {
     transition: none;
+  }
+
+  .closeButton:not(:disabled):hover,
+  .closeButton:not(:disabled):active {
+    transform: none;
   }
 }
