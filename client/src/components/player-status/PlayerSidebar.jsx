@@ -211,6 +211,8 @@ function PlayerSidebar({
           LOG OUT
         </Button>
       </nav>
+
+      <div className="sidebar-divider actions-divider" aria-hidden="true" />
     </>
   );
 }

@@ -34,10 +34,10 @@
 }
 
 .game-screen .asset.pirate {
-    left: 1.4%;
+    left: -0.4%;
     top: 25.2%;
-    width: 10.7%;
-    height: 24.5%;
+    width: 12.5%;
+    height: 26.5%;
     object-position: center bottom;
 }
 
@@ -95,7 +95,7 @@
 
     color: #f1d18b;
     font-family: var(--font-ui, Cinzel, Georgia, serif);
-    font-size: clamp(8px, .9vw, 16px);
+    font-size: clamp(7px, .82vw, 14px);
     font-weight: 600;
     letter-spacing: .045em;
     text-transform: uppercase;
@@ -110,7 +110,7 @@
     flex: 1 1 0;
     min-width: 0;
     max-width: 24%;
-    height: clamp(7px, 1.25vw, 22px);
+    height: clamp(6px, 1.05vw, 18px);
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
@@ -183,12 +183,12 @@
 .profile-panel .profile-edit-button {
     grid-column: 2;
     grid-row: 3;
-    justify-self: end;
+    justify-self: start;
     align-self: center;
-    width: 100%;
+    width: 96%;
     max-width: 100%;
     min-width: 0;
-    height: 82%;
+    height: 72%;
     min-height: 0;
     aspect-ratio: auto;
     margin: 0;
@@ -201,7 +201,7 @@
 
 .profile-panel .profile-edit-button > span:last-child {
     font-family: var(--font-ui, Cinzel, Georgia, serif);
-    font-size: clamp(7px, .85vw, 15px);
+    font-size: clamp(6px, .78vw, 13px);
     font-weight: 700;
     letter-spacing: .02em;
     line-height: 1.1;
@@ -238,7 +238,7 @@
     margin: 0;
 
     color: #e0c18a;
-    font-size: clamp(8px, .9vw, 16px);
+    font-size: clamp(7px, .82vw, 14px);
     font-weight: 400;
     line-height: 1.15;
     text-align: left;
@@ -249,12 +249,13 @@
     margin: 0;
 
     color: #f6e5c1;
-    font-size: clamp(10px, 1.15vw, 21px);
+    font-size: clamp(9px, 1.05vw, 19px);
     font-weight: 700;
     font-style: italic;
     line-height: 1.15;
     text-align: left;
     overflow-wrap: anywhere;
+    overflow: hidden;
 }
 
 .profile-panel .journey-meta {
@@ -265,16 +266,17 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: clamp(2px, .4vh, 5px);
+    gap: clamp(1px, .3vh, 4px);
 
     width: 100%;
     min-width: 0;
+    overflow: hidden;
     margin: 0;
     padding-top: clamp(2px, .6vh, 7px);
     border-top: 1px solid rgba(210, 173, 104, .55);
 
     color: #e8d2a7;
-    font-size: clamp(8px, .86vw, 16px);
+    font-size: clamp(7px, .8vw, 14px);
     font-weight: 400;
     line-height: 1.15;
     text-align: left;
@@ -283,7 +285,7 @@
 
 .profile-panel .journey-meta > span:last-child {
     color: #fff0c9;
-    font-size: clamp(12px, 1.4vw, 25px);
+    font-size: clamp(10px, 1.25vw, 22px);
     font-weight: 700;
 }
 
@@ -294,7 +296,7 @@
 
 .sidebar-divider {
     position: absolute;
-    left: 2.2%;
+    left: 1.8%;
     width: 18.4%;
     height: clamp(18px, 3vh, 34px);
     z-index: 5;
@@ -309,7 +311,11 @@
 }
 
 .profile-divider {
-    top: 61.8%;
+    top: 62.8%;
+}
+
+.actions-divider {
+    top: 89%;
 }
 
 
@@ -409,7 +415,7 @@
 
 .sidebar-actions {
     position: absolute;
-    left: 2.1%;
+    left: 1.8%;
     top: 65%;
     width: 18.4%;
     height: 22%;
@@ -422,6 +428,12 @@
     gap: 2%;
 
     container-type: size;
+}
+
+.sidebar-actions .sidebar-action .label,
+.profile-panel .profile-edit-button .label {
+    text-transform: lowercase;
+    font-variant: small-caps;
 }
 
 .sidebar-actions .sidebar-action {
