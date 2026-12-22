@@ -1,6 +1,6 @@
 import { StrictMode, useCallback, useState } from "react";
 import { createRoot } from "react-dom/client";
-
+import { TownScene } from "./scenes/TownScene.js";
 import { GameHost } from "./components/GameHost.jsx";
 
 import { PlayerRuntimeDemoScene } from "./scenes/PlayerRuntimeDemoScene.js";
@@ -10,9 +10,10 @@ class SandboxShipRepairScene extends PlayerRuntimeDemoScene {
         super("ShipRepairScene");
     }
 }
+
 const scenes = {
-  TownScene: PlayerRuntimeDemoScene,
-  ShipRepairScene: SandboxShipRepairScene,
+    TownScene,
+    ShipRepairScene: SandboxShipRepairScene,
 };
 
 export function SandboxTestApp() {
