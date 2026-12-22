@@ -44,15 +44,6 @@ function uniqueUsername() {
     return `progress${randomBytes(5).toString("hex")}`;
 }
 
-function registrationData(username) {
-    return {
-        username,
-        email: `${username}@example.com`,
-        password,
-        characterName: "Captain Maya"
-    };
-}
-
 async function cleanupUser(username) {
     const user = await User.findOne({ username });
 
@@ -124,6 +115,44 @@ test("GET /api/game/progress returns the authenticated user's progress", async (
         assert.ok(progress.updatedAt);
         assert.equal("_id" in progress, false);
         assert.equal("userId" in progress, false);
+
+
+        // Verify that persisted type casting cannot produce an invalid DTO.
+        await GameProgress.collection.updateOne(
+            { userId: user._id },
+            { $set: { currentLevel: "1" } }
+        );
+
+        const castProgressResponse = await agent.get("/api/game/progress");
+
+        assert.equal(castProgressResponse.status, 200);
+        assert.equal(castProgressResponse.body.success, true);
+        assert.equal(
+            castProgressResponse.body.data.progress.currentLevel,
+            1
+        );
+
+        const castLevelsResponse = await agent.get("/api/game/levels");
+
+        assert.equal(castLevelsResponse.status, 200);
+        assert.deepEqual(
+            castLevelsResponse.body.data.levels,
+            [
+                { levelId: 1, status: "AVAILABLE" },
+                { levelId: 2, status: "LOCKED" },
+                { levelId: 3, status: "LOCKED" },
+                { levelId: 4, status: "LOCKED" },
+                { levelId: 5, status: "LOCKED" }
+            ]
+        );
+
+        // Reading progress must not repair or rewrite the stored record.
+        const storedProgress = await GameProgress.collection.findOne({
+            userId: user._id
+        });
+
+        assert.equal(storedProgress.currentLevel, "1");
+
 
     } finally {
         await cleanupUser(username);
@@ -219,11 +248,57 @@ test("GET /api/game/progress returns only the authenticated user's progress", as
         const responseA = await agentA.get("/api/game/progress");
         const responseB = await agentB.get("/api/game/progress");
 
+        const spoofedProgress = await agentA
+            .get(`/api/game/progress?userId=${userB._id}`);
+
+        const spoofedLevels = await agentA
+            .get(`/api/game/levels?userId=${userB._id}`);
+
+        const spoofedSummary = await agentA
+            .get(`/api/game/summary?userId=${userB._id}`);
+
         assert.equal(responseA.status, 200);
         assert.equal(responseB.status, 200);
 
         const progressA = responseA.body.data.progress;
         const progressB = responseB.body.data.progress;
+
+        // Query parameters must never override the authenticated identity.
+        assert.equal(spoofedProgress.status, 200);
+        assert.equal(
+            spoofedProgress.body.data.progress.currentLevel,
+            1
+        );
+        assert.deepEqual(
+            spoofedProgress.body.data.progress.completedLevels,
+            []
+        );
+
+        assert.equal(spoofedLevels.status, 200);
+        assert.deepEqual(
+            spoofedLevels.body.data.levels,
+            [
+                { levelId: 1, status: "AVAILABLE" },
+                { levelId: 2, status: "LOCKED" },
+                { levelId: 3, status: "LOCKED" },
+                { levelId: 4, status: "LOCKED" },
+                { levelId: 5, status: "LOCKED" }
+            ]
+        );
+
+        assert.equal(spoofedSummary.status, 200);
+        assert.equal(
+            spoofedSummary.body.data.gameCompleted,
+            false
+        );
+        assert.deepEqual(
+            spoofedSummary.body.data.completedLevels,
+            []
+        );
+        assert.deepEqual(
+            spoofedSummary.body.data.levelResults,
+            []
+        );
 
         // User A must receive only their initial progress.
         assert.equal(progressA.currentLevel, 1);
@@ -496,6 +571,252 @@ test("GET /api/game/levels and summary return the authenticated user's saved dat
             summaryResponse.body.data.levelResults.length,
             2
         );
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+
+test("completed game returns a complete DTO and GET endpoints do not modify progress", async () => {
+    const username = uniqueUsername();
+    const agent = request.agent(app);
+
+    try {
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        const user = await User.create({
+            username,
+            email: `${username}@example.com`,
+            passwordHash,
+            characterName: "Captain Maya"
+        });
+
+        const completedAt = new Date("2026-12-20T10:00:00.000Z");
+
+        await GameProgress.create({
+            userId: user._id,
+            currentLevel: 5,
+            completedLevels: [1, 2, 3, 4, 5],
+            shipState: {
+                shipIntegrity: 85
+            },
+            levelResults: [
+                {
+                    levelId: 1,
+                    completedAt,
+                    metrics: { score: 150, stones: 3 }
+                },
+                {
+                    levelId: 2,
+                    completedAt,
+                    metrics: {
+                        shipIntegrity: 85,
+                        waterLevel: 10,
+                        shipReady: true
+                    }
+                },
+                {
+                    levelId: 3,
+                    completedAt,
+                    metrics: { shipIntegrity: 85 }
+                },
+                {
+                    levelId: 4,
+                    completedAt,
+                    metrics: { mapCollected: true }
+                },
+                {
+                    levelId: 5,
+                    completedAt,
+                    metrics: {
+                        puzzlesSolved: 3,
+                        puzzleProgress: 100,
+                        treasureReady: true
+                    }
+                }
+            ],
+            gameCompleted: true
+        });
+
+        const progressBefore = await GameProgress.findOne({
+            userId: user._id
+        }).lean();
+
+        const login = await agent
+            .post("/api/auth/login")
+            .set("Origin", clientOrigin)
+            .set("X-CSRF-Protection", "1")
+            .send({
+                identifier: username,
+                password
+            });
+
+        assert.equal(login.status, 200);
+
+        // Read all three endpoints.
+        const progressResponse = await agent.get("/api/game/progress");
+        const levelsResponse = await agent.get("/api/game/levels");
+        const summaryResponse = await agent.get("/api/game/summary");
+
+        assert.equal(progressResponse.status, 200);
+        assert.equal(levelsResponse.status, 200);
+        assert.equal(summaryResponse.status, 200);
+
+        // A completed game must not expose another available level.
+        assert.deepEqual(
+            levelsResponse.body.data.levels,
+            [1, 2, 3, 4, 5].map(levelId => ({
+                levelId,
+                status: "COMPLETED"
+            }))
+        );
+
+        const expectedResults = [
+            {
+                levelId: 1,
+                completedAt: completedAt.toISOString(),
+                metrics: { score: 150, stones: 3 }
+            },
+            {
+                levelId: 2,
+                completedAt: completedAt.toISOString(),
+                metrics: {
+                    shipIntegrity: 85,
+                    waterLevel: 10,
+                    shipReady: true
+                }
+            },
+            {
+                levelId: 3,
+                completedAt: completedAt.toISOString(),
+                metrics: { shipIntegrity: 85 }
+            },
+            {
+                levelId: 4,
+                completedAt: completedAt.toISOString(),
+                metrics: { mapCollected: true }
+            },
+            {
+                levelId: 5,
+                completedAt: completedAt.toISOString(),
+                metrics: {
+                    puzzlesSolved: 3,
+                    puzzleProgress: 100,
+                    treasureReady: true
+                }
+            }
+        ];
+
+        // Verify the complete public DTO.
+        const progress = progressResponse.body.data.progress;
+
+        assert.deepEqual(progress, {
+            currentLevel: 5,
+            completedLevels: [1, 2, 3, 4, 5],
+            shipState: { shipIntegrity: 85 },
+            levelResults: expectedResults,
+            gameCompleted: true,
+            updatedAt: progressBefore.updatedAt.toISOString()
+        });
+
+        assert.ok(
+            Number.isFinite(Date.parse(progress.updatedAt))
+        );
+
+        assert.equal("_id" in progress, false);
+        assert.equal("userId" in progress, false);
+
+        // Verify the complete summary.
+        assert.deepEqual(summaryResponse.body.data, {
+            gameCompleted: true,
+            completedLevels: [1, 2, 3, 4, 5],
+            levelResults: expectedResults
+        });
+
+        // GET requests must not change the database record.
+        const progressAfter = await GameProgress.findOne({
+            userId: user._id
+        }).lean();
+
+        assert.deepEqual(progressAfter, progressBefore);
+
+    } finally {
+        await cleanupUser(username);
+    }
+});
+
+
+test("Game read endpoints reject inconsistent or missing stored progress", async () => {
+    const username = uniqueUsername();
+    const agent = request.agent(app);
+
+    try {
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        const user = await User.create({
+            username,
+            email: `${username}@example.com`,
+            passwordHash,
+            characterName: "Captain Maya"
+        });
+
+        // Insert deliberately inconsistent data, bypassing Mongoose validation.
+        await GameProgress.collection.insertOne({
+            userId: user._id,
+            currentLevel: 3,
+            completedLevels: [2],
+            shipState: null,
+            levelResults: [],
+            gameCompleted: false,
+            updatedAt: new Date()
+        });
+
+        const login = await agent
+            .post("/api/auth/login")
+            .set("Origin", clientOrigin)
+            .set("X-CSRF-Protection", "1")
+            .send({
+                identifier: username,
+                password
+            });
+
+        assert.equal(login.status, 200);
+
+        const response = await agent.get("/api/game/progress");
+
+        assert.equal(response.status, 409);
+        assert.equal(response.body.success, false);
+        assert.equal(
+            response.body.error.code,
+            "PROGRESS_STATE_INVALID"
+        );
+
+        // Remove progress to simulate a missing persisted record.
+        await GameProgress.deleteOne({ userId: user._id });
+
+        // All read endpoints must reject missing progress.
+        for (const path of [
+            "/api/game/progress",
+            "/api/game/levels",
+            "/api/game/summary"
+        ]) {
+            const missingResponse = await agent.get(path);
+
+            assert.equal(missingResponse.status, 409);
+            assert.equal(missingResponse.body.success, false);
+            assert.equal(
+                missingResponse.body.error.code,
+                "PROGRESS_STATE_INVALID"
+            );
+        }
+
+        // Read endpoints must not recreate missing progress.
+        const storedProgress = await GameProgress.findOne({
+            userId: user._id
+        });
+
+        assert.equal(storedProgress, null);
 
     } finally {
         await cleanupUser(username);

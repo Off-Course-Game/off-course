@@ -109,3 +109,37 @@ test("propagates database errors", async t => {
         error => error === databaseError
     );
 });
+
+test("rejects progress with invalid dates", async t => {
+    const invalidProgressRecords = [
+        {
+            ...createInitialProgress(),
+            updatedAt: new Date("invalid")
+        },
+        {
+            ...createInitialProgress(),
+            levelResults: [
+                {
+                    levelId: 1,
+                    completedAt: new Date("invalid"),
+                    metrics: { score: 150, stones: 3 }
+                }
+            ]
+        }
+    ];
+
+    for (const progress of invalidProgressRecords) {
+        await mockProgressQuery(t, async () => ({
+            ...progress,
+            validate: async () => {}
+        }));
+
+        await assert.rejects(
+            getUserProgress(userId),
+            error =>
+                error instanceof ProgressServiceError &&
+                error.code === "PROGRESS_STATE_INVALID" &&
+                error.statusCode === 409
+        );
+    }
+});
