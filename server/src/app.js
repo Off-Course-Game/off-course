@@ -8,6 +8,8 @@ import { errorHandler } from "./middleware/errorMiddleware.js";
 import userRoutes from "./routes/userRoutes.js";
 import levelCompletionRoutes from "./routes/levelCompletionRoutes.js";
 
+import gameProgressRoutes from "./routes/gameProgressRoutes.js";
+
 const app = express();
 
 app.use(cors({
@@ -41,6 +43,9 @@ app.use("/api/users", userRoutes);
 
 // C04: protected sequential level completion.
 app.use("/api/game", levelCompletionRoutes);
+
+// C03: authenticated progress read APIs.
+app.use("/api/game", gameProgressRoutes);
 
 // Health check.
 app.get("/api/health", (req, res) => {
