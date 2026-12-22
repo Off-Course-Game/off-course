@@ -1,0 +1,184 @@
+
+/* Main dialog container */
+
+.container {
+  position: relative;
+
+  width: min(760px, 88vw, 118dvh);
+
+  font-family: var(--font-ui);
+}
+
+/* Shared panel layout */
+
+.container .panel[data-variant] {
+  --panel-width: 100%;
+}
+
+/* Dialog content */
+
+.panel .content {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 10cqi 11cqi 11cqi;
+
+  gap: clamp(6px, 1.8cqi, 14px);
+
+  text-align: center;
+}
+
+/* Dialog title */
+
+.title {
+  width: 100%;
+  max-width: calc(100% - 88px);
+
+  margin: 0;
+
+  font-family: var(--font-ui);
+  font-size: clamp(18px, 3.8cqi, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+
+  color: var(--color-gold-light);
+
+  text-align: center;
+}
+
+/* Warning icon and ornaments */
+
+.warningRow {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 85%;
+  gap: 2cqi;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+.warningIcon {
+  display: block;
+
+  width: 7cqi;
+  height: auto;
+
+  flex-shrink: 0;
+}
+
+.divider {
+  display: block;
+
+  width: 27%;
+  height: auto;
+
+  object-fit: contain;
+}
+
+/* Confirmation message */
+
+.message {
+  width: 100%;
+  max-width: 48ch;
+
+  margin: 0;
+
+  font-family: var(--font-ui);
+  font-size: clamp(14px, 2.35cqi, 18px);
+  font-weight: 400;
+  line-height: 1.55;
+
+  color: var(--color-parchment);
+
+  text-align: center;
+}
+
+/* Shared action buttons layout */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  align-items: center;
+  justify-items: center;
+
+  width: 100%;
+
+  gap: clamp(8px, 3cqi, 20px);
+
+  margin-top: 1.5cqi;
+}
+
+/* Close button */
+
+.closeButton {
+  position: absolute;
+
+  top: 8cqi;
+  right: -4cqi;
+
+  width: 44px;
+  aspect-ratio: 1;
+
+  padding: 0;
+  border: none;
+
+  background-color: transparent;
+  background-image:
+    url("/assets/ui/buttons/exit-close-button.png");
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  cursor: pointer;
+
+  z-index: 2;
+
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
+}
+
+/* Close button interaction states */
+
+.closeButton:not(:disabled):hover {
+  filter: brightness(1.15);
+
+  transform: scale(1.06);
+}
+
+.closeButton:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.closeButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .closeButton {
+    transition: none;
+  }
+
+  .closeButton:not(:disabled):hover,
+  .closeButton:not(:disabled):active {
+    transform: none;
+  }
+}

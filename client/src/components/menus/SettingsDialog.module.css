@@ -1,0 +1,685 @@
+/* Local variant: does not modify the shared Panel or Button CSS. */
+.settingsPanel.settingsPanel[data-variant="about"] {
+  --panel-image: url("/assets/ui/panels/settings-about-panel.png");
+  --panel-ratio: 1536 / 1024;
+  --panel-width: min(1166px, 77vw, calc((100dvh - 16px) * 1.215));
+  width: var(--panel-width);
+  max-width: none;
+  aspect-ratio: var(--panel-ratio);
+  background-image: var(--panel-image);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  --panel-color: #f3dfb2;
+  color: #f3dfb2;
+  font-family: var(--font-ui, Cinzel, Georgia, serif);
+}
+
+.settingsPanel .settingsContent {
+  position: absolute;
+  inset: 19% 7% 19%;
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.65cqi;
+  justify-content: stretch;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow-wrap: normal;
+}
+
+.dialogTitle {
+  margin: 0;
+  font-family: var(--font-ui, Cinzel, Georgia, serif);
+  font-size: 3.2cqi;
+  line-height: 1.1;
+  font-weight: 700;
+  text-align: center;
+  color: #ffd88a;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0.9cqi minmax(0, 1fr);
+  gap: 2.2cqi;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.leftColumn,
+.displaySection,
+.audioSection,
+.profileSection,
+.profileForm {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.leftColumn {
+  gap: 0.4cqi;
+}
+
+.displaySection,
+.audioSection {
+  gap: 0.35cqi;
+}
+
+.profileSection {
+  gap: 0.75cqi;
+}
+
+.profileForm {
+  gap: 0.75cqi;
+}
+
+.columnDivider {
+  background: url("/assets/ui/decorations/settings-divider-vertical.png")
+    center / 100% 100% no-repeat;
+  margin: 0.15cqi 0 0.35cqi;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqi;
+  margin: 0 0 0.6cqi;
+  font-size: 1.9cqi;
+  line-height: 1.18;
+  font-weight: 700;
+  color: #ffd88a;
+  text-shadow: 0 1px 2px #1c190e;
+  white-space: nowrap;
+}
+
+.sectionIcon {
+  width: 2.3cqi;
+  height: 2.3cqi;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.headingRule {
+  flex: 1;
+  min-width: 1.5cqi;
+  height: 0.65cqi;
+  background: url("/assets/ui/decorations/settings-divider-horizontal.png")
+    center / 100% 100% no-repeat;
+}
+
+.audioControl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.4cqi;
+  gap: 1cqi;
+  align-items: end;
+  min-width: 0;
+}
+
+.sliderMain {
+  min-width: 0;
+}
+
+.sliderLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5cqi;
+  margin-bottom: 0.1cqi;
+}
+
+.sliderLabel,
+.field > label {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.4cqi;
+  font-weight: 600;
+  line-height: 1.18;
+  color: #f6e9c6;
+}
+
+.volumeValue {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.volumeSlider {
+  --slider-track-height: 1.1cqi;
+  --slider-thumb-size: 1.9cqi;
+  width: 100%;
+  height: 2.1cqi;
+  margin: 0;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  background: transparent;
+  cursor: pointer;
+}
+
+.volumeSlider::-webkit-slider-runnable-track {
+  height: var(--slider-track-height);
+
+  border: 1px solid #bd9552;
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffe1a0,
+      #e9b44d 50%,
+      #b47a20
+    ) left center / var(--volume-percent) 100% no-repeat,
+    #102f30;
+
+  box-shadow: inset 0 1px 3px #0006;
+}
+
+.volumeSlider::-moz-range-track {
+  height: var(--slider-track-height);
+
+  border: 1px solid #bd9552;
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffe1a0,
+      #e9b44d 50%,
+      #b47a20
+    ) left center / var(--volume-percent) 100% no-repeat,
+    #102f30;
+
+  box-shadow: inset 0 1px 3px #0006;
+}
+
+.volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: transparent url("/assets/ui/sliders/settings-slider-thumb.png") center / contain no-repeat;
+}
+
+.volumeSlider::-moz-range-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: transparent url("/assets/ui/sliders/settings-slider-thumb.png") center / contain no-repeat;
+}
+
+.audioToggle,
+.closeButton {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+.audioToggle {
+  width: 3.4cqi;
+  height: 3.4cqi;
+  background-image: none;
+}
+
+.audioToggle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  margin-top: 1.1cqi;
+}
+
+.closeButton {
+  position: absolute;
+
+  top: -6.5cqi;
+  right: -10cqi;
+
+  width: 44px;
+  aspect-ratio: 1;
+
+  padding: 0;
+  border: none;
+
+  background-color: transparent;
+  background-image:
+    url("/assets/ui/buttons/exit-close-button.png");
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  cursor: pointer;
+
+  z-index: 1;
+
+  filter: drop-shadow(0 3px 4px #0009);
+
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
+}
+
+.closeButton img {
+  display: none;
+}
+
+.closeButton:not(:disabled):hover {
+  filter: brightness(1.2)
+    drop-shadow(0 0 5px #ffd88a66);
+
+  transform: scale(1.06);
+}
+
+.closeButton:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.closeButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.audioToggle:disabled,
+.closeButton:disabled,
+.volumeSlider:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.audioToggle:focus-visible,
+.closeButton:focus-visible,
+.volumeSlider:focus-visible {
+  outline: 2px solid #fff1b6;
+  outline-offset: 2px;
+}
+
+.field input:focus {
+  outline: none;
+  filter: drop-shadow(
+    0 0 4px rgba(255, 216, 138, 0.65)
+  );
+}
+
+.settingsPanel .fullscreenButton[data-variant="teal"],
+.settingsPanel .muteAllButton[data-variant="teal"] {
+  --button-width: 59%;
+  --button-font-size: 1.9cqi;
+  --button-content-max: 6cqi;
+  align-self: center;
+  gap: 0.35em;
+}
+
+.settingsPanel .fullscreenButton[data-variant="teal"] {
+}
+
+.settingsPanel .muteAllButton[data-variant="teal"] {
+  --button-width: 56%;
+  margin-top: 0.8cqi;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25cqi;
+  min-width: 0;
+}
+
+.lockedField {
+  position: relative;
+  min-width: 0;
+}
+
+.lockedField img {
+  position: absolute;
+  width: 1.8cqi;
+  height: 1.8cqi;
+  right: 1.1cqi;
+  top: 50%;
+  transform: translateY(-50%);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 3.65cqi;
+  padding: 0 1.2cqi;
+  border: 0;
+  outline-offset: 1px;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: #30200f;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.5cqi;
+  line-height: 1.15;
+}
+
+.characterInput {
+  background-image: url("/assets/ui/inputs/settings-input-character-name.png");
+}
+
+.usernameInput {
+  background-image: url("/assets/ui/inputs/settings-input-username-readonly.png");
+}
+
+.emailInput {
+  background-image: url("/assets/ui/inputs/settings-input-username-readonly.png");
+}
+
+.lockedField input:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+
+  color: #49351e;
+  -webkit-text-fill-color: #49351e;
+
+  filter: saturate(0.75) brightness(0.96);
+}
+
+.lockedField input {
+  padding-right: 3.3cqi;
+}
+
+.field input:read-only {
+  cursor: default;
+}
+
+.field input:disabled {
+  opacity: 0.7;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25cqi;
+  min-width: 0;
+}
+
+.settingsPanel .saveButton[data-variant="parchment"] {
+  --button-width: 33%;
+  --button-font-size: 2.4cqi;
+  --button-content-max: 7.5cqi;
+  --button-color: #162e2d;
+  gap: 0.6em;
+}
+
+.saveIconGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.settingsPanel .saveIconGroup img {
+  width: 1.9em;
+  height: 1.9em;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.saveIconDivider {
+  width: 0.12em;
+  height: 1.4em;
+  background: url("/assets/ui/decorations/settings-divider-save-icon.png")
+    center / 100% 100% no-repeat;
+}
+
+/* Reserve a line below the save button so feedback does not shift the layout. */
+.feedback {
+  min-height: 1.6cqi;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  font: 600 1.25cqi / 1.3 Cinzel, Georgia, serif;
+}
+
+.feedback p {
+  margin: 0;
+}
+
+.error {
+  color: #ffb9a8;
+}
+
+.notice {
+  color: #f7d99a;
+}
+
+.successMessage {
+  color: #a7d5ac;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audioToggle,
+  .closeButton {
+    transition: none;
+  }
+}
+
+/* Small or unusually short viewports: readable stacked layout, with scrolling
+   confined to the dialog. The branded PNG stays undistorted on desktops. */
+@media (max-width: 700px), (max-height: 460px) {
+  .settingsPanel.settingsPanel[data-variant="about"] {
+    --panel-width: min(94vw, 560px);
+    aspect-ratio: auto;
+    max-height: 94dvh;
+    height: auto;
+    overflow: auto;
+    padding: 4px;
+    background-image: none;
+    background-color: #103e40;
+    border: 3px solid #cba05c;
+    border-radius: 12px;
+  }
+
+  .settingsPanel .settingsContent {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .dialogTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    font-size: 24px;
+    text-align: center;
+    color: #ffd88a;
+    }
+
+  .columns {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .columnDivider {
+    display: none;
+  }
+
+  .leftColumn,
+  .displaySection,
+  .audioSection,
+  .profileSection,
+  .profileForm {
+    gap: 10px;
+  }
+
+  .sectionHeading {
+    font-size: clamp(16px, 5cqi, 24px);
+    gap: 8px;
+  }
+
+  .sectionIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .headingRule {
+    height: 5px;
+  }
+
+  .sliderLabel,
+  .field > label {
+    font-size: 15px;
+  }
+
+  .audioControl {
+    grid-template-columns: minmax(0, 1fr) 42px;
+    gap: 10px;
+  }
+
+  .audioToggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .volumeSlider {
+    --slider-track-height: 12px;
+    --slider-thumb-size: 26px;
+    height: 30px;
+  }
+
+  .closeButton {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .field {
+    gap: 4px;
+  }
+
+  .field input {
+    height: 46px;
+    font-size: 16px;
+    padding: 0 12px;
+  }
+
+  .lockedField input {
+    padding-right: 38px;
+  }
+
+  .lockedField img {
+    width: 19px;
+    height: 19px;
+    right: 13px;
+  }
+
+  .settingsPanel .fullscreenButton[data-variant="teal"],
+  .settingsPanel .muteAllButton[data-variant="teal"],
+  .settingsPanel .saveButton[data-variant="gold"] {
+    --button-width: min(100%, 270px);
+    --button-font-size: 16px;
+  }
+
+  .feedback {
+    min-height: 20px;
+    font-size: 13px;
+  }
+}
+
+/* Settings — shared button sizing */
+
+.settingsPanel .fullscreenButton[data-variant="teal"],
+.settingsPanel .muteAllButton[data-variant="teal"],
+.settingsPanel .saveButton[data-variant="parchment"] {
+  --button-font-size: clamp(16px, 2cqi, 28px);
+
+  font-family: "Cinzel", Georgia, serif;
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  text-transform: none;
+}
+
+/* Full Screen icon */
+
+.settingsPanel .fullscreenButton img {
+  width: 1.35em;
+  height: 1.35em;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Save Changes icon */
+
+.settingsPanel .saveIconGroup img {
+  width: 1.4em;
+  height: 1.4em;
+  object-fit: contain;
+}
+
+/* Section icons */
+
+.settingsPanel .sectionIcon {
+  width: 2.8cqi;
+  height: 2.8cqi;
+}
+
+/* Audio icons */
+
+.settingsPanel .audioToggle img {
+  width: 78%;
+  height: 78%;
+}
+
+/* Mobile */
+
+@media (max-width: 700px), (max-height: 460px) {
+  .settingsPanel .fullscreenButton[data-variant="teal"],
+  .settingsPanel .muteAllButton[data-variant="teal"],
+  .settingsPanel .saveButton[data-variant="gold"] {
+    --button-font-size: 18px;
+  }
+
+  .settingsPanel .sectionIcon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.settingsPanel button[data-variant] {
+  --button-font-size: clamp(18px, 2.4cqi, 30px);
+
+  font-family: "Cinzel", Georgia, serif;
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  --button-content-max: 7.5cqi;
+}
+
+.settingsPanel button[data-variant] img,
+.settingsPanel button[data-variant] svg {
+  width: 1.4em;
+  height: 1.4em;
+  flex-shrink: 0;
+  object-fit: contain;
+}
