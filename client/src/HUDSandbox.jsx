@@ -1,10 +1,15 @@
 import { GAME_STATES } from "./game/config/gameStates.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { HUD } from "./components/hud/HUD.jsx";
+import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "./context/AuthProvider.jsx";
+import { createApiClient } from "./services/apiClient.js";
+import { createAuthService } from "./services/authService.js";
+import GameMenuLayer from "./components/menus/GameMenuLayer.jsx";
 import { createHUDStore, useHUD } from "./hooks/useHUD.js";
 import { getHudConfig, METRIC_TYPES } from "./game/config/hudConfig.js";
 import { MetricSystem } from "./game/systems/MetricSystem.js";
+import "./index.css";
 
 // Development fixtures only. Not gameplay defaults or approved thresholds.
 // These are the original V2 visual preview values.
@@ -79,7 +84,39 @@ function createPreviewHarness() {
     const getPreviewConfig = levelId => getHudConfig(levelId, levelId === 1
         ? { chaseDistanceRange: { min: 0, max: 100 } }
         : {});
-    const controller = { getState: () => ({ ...current }) };
+    const controller = {
+        getState: () => ({ ...current }),
+
+        async pauseLevel() {
+            if (current.state !== GAME_STATES.RUNNING) {
+                return { ok: false, code: "INVALID_STATE" };
+            }
+            transition(GAME_STATES.PAUSED, "GAME_PAUSED");
+            return { ok: true };
+        },
+
+        async resumeLevel() {
+            if (current.state !== GAME_STATES.PAUSED) {
+                return { ok: false, code: "INVALID_STATE" };
+            }
+            transition(GAME_STATES.RUNNING, "GAME_RESUMED");
+            return { ok: true };
+        },
+
+        async restartLevel() {
+            if (current.levelId === null) {
+                return { ok: false, code: "NO_ACTIVE_LEVEL" };
+            }
+            const levelId = current.levelId;
+            load(levelId, false, false);
+            return { ok: true, levelId, attemptId: current.attemptId };
+        },
+
+        async destroyLevel() {
+            destroy();
+            return { ok: true };
+        }
+    };
     const store = createHUDStore({
         eventBus,
         gameEvents: MOCK_EVENTS,
@@ -125,7 +162,17 @@ function createPreviewHarness() {
         emit("FAULT_CREATED", { faultId: `preview-fault-${++faultSequence}`, faultType, message });
     }
 
-    function load(levelId, missing = false) {
+    function startPreview() {
+        if (current.state !== GAME_STATES.READY) return false;
+        transition(GAME_STATES.RUNNING, "LEVEL_STARTED", { status: GAME_STATES.RUNNING });
+        const preview = PREVIEWS.find(item => item.id === current.levelId);
+        if (preview) {
+            for (const [message, faultType] of preview.faults) addFault(message, faultType);
+        }
+        return true;
+    }
+
+    function load(levelId, missing = false, startImmediately = true) {
         const preview = PREVIEWS.find(item => item.id === levelId);
         if (!preview) return;
         destroy();
@@ -147,22 +194,14 @@ function createPreviewHarness() {
             }
         }
         transition(GAME_STATES.READY, "LEVEL_READY", { status: GAME_STATES.READY });
-        transition(GAME_STATES.RUNNING, "LEVEL_STARTED", { status: GAME_STATES.RUNNING });
-        if (!missing) {
-            for (const [message, faultType] of preview.faults) addFault(message, faultType);
-        }
+        if (startImmediately) startPreview();
+        return { ...current };
     }
 
     return {
-        store, load, destroy,
-        pause() {
-            if (current.state === GAME_STATES.RUNNING) transition(GAME_STATES.PAUSED, "GAME_PAUSED");
-        },
-        resume() {
-            if (current.state === GAME_STATES.PAUSED) transition(GAME_STATES.RUNNING, "GAME_RESUMED");
-        },
+        store, controller, start: startPreview, load, destroy,
         update(definition, value) {
-            if (current.state === GAME_STATES.RUNNING) metricSystem.setMetric(definition.metricId, value);
+            if (current.state === GAME_STATES.RUNNING) metricSystem?.setMetric(definition.metricId, value);
         },
         addFault(message) {
             if (current.state === GAME_STATES.RUNNING) addFault(message);
@@ -297,10 +336,6 @@ export function HUDSandbox() {
     const state = useHUD(harness.store);
     const [width, setWidth] = useState("100%");
     const [notice, setNotice] = useState("");
-    const [dialogType, setDialogType] = useState(null);
-    const [volume, setVolume] = useState(70);
-    const dialogRef = useRef(null);
-    const resumeAfterDialog = useRef(false);
 
     useEffect(() => {
         const disconnect = harness.store.connect();
@@ -308,30 +343,7 @@ export function HUDSandbox() {
         return () => { harness.destroy(); disconnect(); };
     }, [harness]);
 
-    function openDialog(type) {
-        resumeAfterDialog.current = harness.store.getSnapshot().phase === GAME_STATES.RUNNING;
-        harness.pause();
-        setDialogType(type);
-        dialogRef.current.showModal();
-    }
-
-    function closeDialog() {
-        setDialogType(null);
-        if (resumeAfterDialog.current) harness.resume();
-        resumeAfterDialog.current = false;
-    }
-
-    function confirmExit() {
-        resumeAfterDialog.current = false;
-        harness.destroy();
-        dialogRef.current.close();
-    }
-
     const running = state.phase === GAME_STATES.RUNNING;
-    const actions = {
-        info: () => openDialog("info"), settings: () => openDialog("settings"),
-        pause: harness.pause, resume: harness.resume, exit: () => openDialog("exit")
-    };
 
     return <main className="hud-sandbox">
         <section className="hud-sandbox__tools" aria-label="Development test controls">
@@ -353,6 +365,7 @@ export function HUDSandbox() {
                 <span>Phase: {state.phase}</span>
                 <button type="button" disabled={!state.levelId} onClick={() => { harness.load(state.levelId); setNotice(""); }}>Reset preview</button>
                 <button type="button" disabled={!state.levelId} onClick={() => { harness.load(state.levelId, true); setNotice(""); }}>Missing values</button>
+                <button type="button" disabled={state.phase !== GAME_STATES.READY} onClick={() => harness.start()}>Start preview</button>
             </div>
             <details>
                 <summary>Edit metrics / test events</summary>
@@ -380,18 +393,36 @@ export function HUDSandbox() {
         </section>
         <div className="hud-sandbox__space" aria-hidden="true" />
         <div className="hud-sandbox__viewport" style={{ width }}>
-            <HUD store={harness.store} actions={actions} />
+            <GameMenuLayer
+                store={harness.store}
+                controller={harness.controller}
+                onNavigateHome={() => setNotice("Returned to Status (Sandbox preview).")}
+                onRestartReady={() => setNotice("Level restarted. Press Start preview to begin.")}
+                openInfo={() => setNotice("Information screen (Sandbox preview).")}
+            />
         </div>
-        <dialog ref={dialogRef} className="hud-sandbox__dialog" onClose={closeDialog}>
-            {dialogType === "info" && <><h2>Objective</h2><p>{state.objective}</p><p>Development preview only.</p></>}
-            {dialogType === "settings" && <><h2>Settings (preview)</h2><label>Volume <input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label><p>No audio engine connected.</p></>}
-            {dialogType === "exit" && <><h2>Exit preview?</h2><p>No game progress is saved.</p><button type="button" onClick={confirmExit}>Confirm exit</button></>}
-            <button type="button" onClick={() => dialogRef.current.close()}>Close</button>
-        </dialog>
     </main>;
 }
 
+const apiClient = createApiClient({
+    baseUrl: "/api",
+    csrfHeaders: () => ({
+        "X-CSRF-Protection": "1"
+    })
+});
+
+const authService = createAuthService(apiClient);
+
 if (import.meta.env.DEV) {
     const root = document.getElementById("hud-sandbox-root");
-    if (root) createRoot(root).render(<HUDSandbox />);
+
+    if (root) {
+        createRoot(root).render(
+            <AuthProvider service={authService}>
+                <BrowserRouter>
+                    <HUDSandbox />
+                </BrowserRouter>
+            </AuthProvider>
+        );
+    }
 }

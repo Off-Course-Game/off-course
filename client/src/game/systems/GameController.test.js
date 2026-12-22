@@ -75,6 +75,7 @@ vi.mock("phaser", () => {
 
         constructor(config) {
             this.config = config;
+            this.sound = { add: vi.fn() };
             this.events = new MockEventEmitter();
 
             this.registeredScenes = new Map();

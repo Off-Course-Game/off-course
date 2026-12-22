@@ -6,6 +6,10 @@ import { before, after, test } from "node:test";
 
 import GameProgress from "../src/models/GameProgress.js";
 
+import {
+    getUserProgress
+} from "../src/services/gameProgressService.js";
+
 // Make sure tests never connect to DEV or another database.
 const uri = process.env.MONGODB_TEST_URI;
 
@@ -93,6 +97,34 @@ test("GameProgress rejects inconsistent progress and does not save it", async ()
 
         assert.equal(await GameProgress.countDocuments({ userId }), 0);
     } finally {
+        await GameProgress.deleteOne({ userId });
+    }
+});
+
+
+test("getUserProgress retrieves real progress from MongoDB", async () => {
+    const userId = new mongoose.Types.ObjectId();
+
+    try {
+        // Create a real progress document in the test database.
+        await GameProgress.create({ userId });
+
+        // Call the actual service, without mocking findOne.
+        const progress = await getUserProgress(userId);
+
+        // Verify the returned progress.
+        assert.equal(progress.currentLevel, 1);
+        assert.deepEqual(progress.completedLevels, []);
+        assert.equal(progress.shipState, null);
+        assert.deepEqual(progress.levelResults, []);
+        assert.equal(progress.gameCompleted, false);
+
+        // Internal database IDs must not be exposed.
+        assert.equal("_id" in progress, false);
+        assert.equal("userId" in progress, false);
+
+    } finally {
+        // Remove only the document created by this test.
         await GameProgress.deleteOne({ userId });
     }
 });
