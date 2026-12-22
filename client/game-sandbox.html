@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    />
+
+    <title>OFF COURSE - Game Sandbox</title>
+
+    <style>
+        body {
+            margin: 24px;
+            background: #101b29;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 16px;
+            margin: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="sandbox-root"></div>
+
+    <script type="module">
+        if (import.meta.env.DEV) {
+            import("./src/game/sandboxSmokeTest.jsx");
+        } else {
+            document.getElementById(
+                "sandbox-root"
+            ).textContent = "Development only.";
+        }
+    </script>
+</body>
+</html>
