@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 import request from "supertest";
 import assert from "node:assert/strict";
@@ -116,49 +115,46 @@ test("GET /api/game/progress returns the authenticated user's progress", async (
         assert.equal("_id" in progress, false);
         assert.equal("userId" in progress, false);
 
+        // Reject malformed stored values without casting or repairing them.
+        for (const update of [
+            { $set: { currentLevel: "1" } },
+            { $unset: { currentLevel: "" } }
+        ]) {
+            await GameProgress.collection.updateOne(
+                { userId: user._id },
+                update
+            );
 
-        // Verify that persisted type casting cannot produce an invalid DTO.
-        await GameProgress.collection.updateOne(
-            { userId: user._id },
-            { $set: { currentLevel: "1" } }
-        );
+            const before = await GameProgress.collection.findOne({
+                userId: user._id
+            });
 
-        const castProgressResponse = await agent.get("/api/game/progress");
+            for (const path of [
+                "/api/game/progress",
+                "/api/game/levels",
+                "/api/game/summary"
+            ]) {
+                const response = await agent.get(path);
 
-        assert.equal(castProgressResponse.status, 200);
-        assert.equal(castProgressResponse.body.success, true);
-        assert.equal(
-            castProgressResponse.body.data.progress.currentLevel,
-            1
-        );
+                assert.equal(response.status, 409);
+                assert.equal(response.body.success, false);
+                assert.equal(
+                    response.body.error.code,
+                    "PROGRESS_STATE_INVALID"
+                );
+            }
 
-        const castLevelsResponse = await agent.get("/api/game/levels");
+            const after = await GameProgress.collection.findOne({
+                userId: user._id
+            });
 
-        assert.equal(castLevelsResponse.status, 200);
-        assert.deepEqual(
-            castLevelsResponse.body.data.levels,
-            [
-                { levelId: 1, status: "AVAILABLE" },
-                { levelId: 2, status: "LOCKED" },
-                { levelId: 3, status: "LOCKED" },
-                { levelId: 4, status: "LOCKED" },
-                { levelId: 5, status: "LOCKED" }
-            ]
-        );
-
-        // Reading progress must not repair or rewrite the stored record.
-        const storedProgress = await GameProgress.collection.findOne({
-            userId: user._id
-        });
-
-        assert.equal(storedProgress.currentLevel, "1");
-
+            assert.deepEqual(after, before);
+        }
 
     } finally {
         await cleanupUser(username);
     }
 });
-
 
 test("GET /api/game/progress returns only the authenticated user's progress", async () => {
     const usernameA = uniqueUsername();
@@ -445,9 +441,11 @@ test("GET /api/game/progress returns 500 when the progress query fails", async (
         const findOneMock = t.mock.method(
             GameProgress,
             "findOne",
-            async () => {
-                throw new Error("Simulated database failure");
-            }
+            () => ({
+                lean: async () => {
+                    throw new Error("Simulated database failure");
+                }
+            })
         );
 
         try {
@@ -577,7 +575,6 @@ test("GET /api/game/levels and summary return the authenticated user's saved dat
     }
 });
 
-
 test("completed game returns a complete DTO and GET endpoints do not modify progress", async () => {
     const username = uniqueUsername();
     const agent = request.agent(app);
@@ -605,7 +602,10 @@ test("completed game returns a complete DTO and GET endpoints do not modify prog
                 {
                     levelId: 1,
                     completedAt,
-                    metrics: { score: 150, stones: 3 }
+                    metrics: {
+                        score: 150,
+                        stones: 3
+                    }
                 },
                 {
                     levelId: 2,
@@ -619,12 +619,16 @@ test("completed game returns a complete DTO and GET endpoints do not modify prog
                 {
                     levelId: 3,
                     completedAt,
-                    metrics: { shipIntegrity: 85 }
+                    metrics: {
+                        shipIntegrity: 85
+                    }
                 },
                 {
                     levelId: 4,
                     completedAt,
-                    metrics: { mapCollected: true }
+                    metrics: {
+                        mapCollected: true
+                    }
                 },
                 {
                     levelId: 5,
@@ -676,7 +680,10 @@ test("completed game returns a complete DTO and GET endpoints do not modify prog
             {
                 levelId: 1,
                 completedAt: completedAt.toISOString(),
-                metrics: { score: 150, stones: 3 }
+                metrics: {
+                    score: 150,
+                    stones: 3
+                }
             },
             {
                 levelId: 2,
@@ -690,12 +697,16 @@ test("completed game returns a complete DTO and GET endpoints do not modify prog
             {
                 levelId: 3,
                 completedAt: completedAt.toISOString(),
-                metrics: { shipIntegrity: 85 }
+                metrics: {
+                    shipIntegrity: 85
+                }
             },
             {
                 levelId: 4,
                 completedAt: completedAt.toISOString(),
-                metrics: { mapCollected: true }
+                metrics: {
+                    mapCollected: true
+                }
             },
             {
                 levelId: 5,
@@ -714,7 +725,9 @@ test("completed game returns a complete DTO and GET endpoints do not modify prog
         assert.deepEqual(progress, {
             currentLevel: 5,
             completedLevels: [1, 2, 3, 4, 5],
-            shipState: { shipIntegrity: 85 },
+            shipState: {
+                shipIntegrity: 85
+            },
             levelResults: expectedResults,
             gameCompleted: true,
             updatedAt: progressBefore.updatedAt.toISOString()
@@ -745,7 +758,6 @@ test("completed game returns a complete DTO and GET endpoints do not modify prog
         await cleanupUser(username);
     }
 });
-
 
 test("Game read endpoints reject inconsistent or missing stored progress", async () => {
     const username = uniqueUsername();
@@ -793,7 +805,9 @@ test("Game read endpoints reject inconsistent or missing stored progress", async
         );
 
         // Remove progress to simulate a missing persisted record.
-        await GameProgress.deleteOne({ userId: user._id });
+        await GameProgress.deleteOne({
+            userId: user._id
+        });
 
         // All read endpoints must reject missing progress.
         for (const path of [

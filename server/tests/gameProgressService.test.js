@@ -1,4 +1,3 @@
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -23,16 +22,14 @@ function createInitialProgress() {
     };
 }
 
-function createProgressDocument(progress = createInitialProgress()) {
-    return GameProgress.hydrate(progress);
-}
-
 async function mockProgressQuery(t, implementation) {
-    t.mock.method(GameProgress, "findOne", implementation);
+    t.mock.method(GameProgress, "findOne", () => ({
+        lean: implementation
+    }));
 }
 
 test("returns initial progress for a new user", async t => {
-    await mockProgressQuery(t, () => createProgressDocument());
+    await mockProgressQuery(t, () => createInitialProgress());
 
     const result = await getUserProgress(userId);
 
@@ -66,7 +63,7 @@ test("returns saved progress for a returning user", async t => {
         }
     ];
 
-    await mockProgressQuery(t, () => createProgressDocument(progress));
+    await mockProgressQuery(t, () => progress);
 
     const result = await getUserProgress(userId);
 
@@ -89,7 +86,7 @@ test("throws PROGRESS_STATE_INVALID when progress is missing", async t => {
 });
 
 test("does not return internal database identifiers", async t => {
-    await mockProgressQuery(t, () => createProgressDocument());
+    await mockProgressQuery(t, () => createInitialProgress());
 
     const result = await getUserProgress(userId);
 
@@ -110,29 +107,28 @@ test("propagates database errors", async t => {
     );
 });
 
-test("rejects progress with invalid dates", async t => {
-    const invalidProgressRecords = [
-        {
-            ...createInitialProgress(),
-            updatedAt: new Date("invalid")
-        },
-        {
-            ...createInitialProgress(),
-            levelResults: [
-                {
-                    levelId: 1,
-                    completedAt: new Date("invalid"),
-                    metrics: { score: 150, stones: 3 }
-                }
-            ]
-        }
-    ];
+const missingCurrentLevel = createInitialProgress();
+delete missingCurrentLevel.currentLevel;
 
-    for (const progress of invalidProgressRecords) {
-        await mockProgressQuery(t, async () => ({
-            ...progress,
-            validate: async () => {}
-        }));
+const invalidRecords = [
+    ["string currentLevel", { ...createInitialProgress(), currentLevel: "1" }],
+    ["missing currentLevel", missingCurrentLevel],
+    ["invalid updatedAt", { ...createInitialProgress(), updatedAt: new Date("invalid") }],
+    ["invalid completedAt", {
+        ...createInitialProgress(),
+        currentLevel: 2,
+        completedLevels: [1],
+        levelResults: [{
+            levelId: 1,
+            completedAt: new Date("invalid"),
+            metrics: { score: 150, stones: 3 }
+        }]
+    }]
+];
+
+for (const [name, progress] of invalidRecords) {
+    test(`rejects stored progress with ${name}`, async t => {
+        await mockProgressQuery(t, async () => progress);
 
         await assert.rejects(
             getUserProgress(userId),
@@ -141,5 +137,5 @@ test("rejects progress with invalid dates", async t => {
                 error.code === "PROGRESS_STATE_INVALID" &&
                 error.statusCode === 409
         );
-    }
-});
+    });
+}

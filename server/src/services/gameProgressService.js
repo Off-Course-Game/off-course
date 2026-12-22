@@ -6,6 +6,7 @@ import {
 } from "../config/gameConstants.js";
 
 import { toGameProgressDTO } from "../utils/gameProgressDto.js";
+import { validateStoredProgress } from "../utils/progressValidators.js";
 
 export class ProgressServiceError extends Error {
     constructor(code, message, statusCode) {
@@ -24,55 +25,20 @@ function invalidProgress(message) {
     );
 }
 
-function isValidDate(value) {
-    return (
-        value instanceof Date &&
-        Number.isFinite(value.getTime())
-    );
-}
-
 export async function getUserProgress(userId) {
-    // Retrieve the actual Mongoose document.
-    const progress = await GameProgress.findOne({ userId });
+    // Read stored data without Mongoose casting or defaults.
+    const progress = await GameProgress.findOne({ userId }).lean();
 
     if (!progress) {
         throw invalidProgress("Progress record was not found");
     }
 
-    // Reuse the model's existing validation rules.
-    try {
-        await progress.validate();
-    } catch (error) {
-        if (error.name === "ValidationError") {
-            throw invalidProgress("Progress record is invalid");
-        }
-
-        throw error;
+    // Apply the same stored progress validation as C04.
+    if (!validateStoredProgress(progress)) {
+        throw invalidProgress("Progress record is invalid");
     }
 
-    // Validate dates before DTO serialization.
-    if (
-        !isValidDate(progress.updatedAt) ||
-        !Array.isArray(progress.levelResults) ||
-        progress.levelResults.some(
-            result => !isValidDate(result.completedAt)
-        )
-    ) {
-        throw invalidProgress(
-            "Progress record contains invalid dates or results"
-        );
-    }
-
-    // Use the shared C03/C04 DTO.
-    try {
-        return toGameProgressDTO(progress);
-    } catch (error) {
-        if (error instanceof TypeError) {
-            throw invalidProgress("Progress record is invalid");
-        }
-
-        throw error;
-    }
+    return toGameProgressDTO(progress);
 }
 
 const LEVEL_IDS = Array.from(
