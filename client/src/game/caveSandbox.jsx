@@ -4,14 +4,10 @@ import { createRoot } from "react-dom/client";
 import { GameHost } from "./components/GameHost.jsx";
 import { CaveScene } from "./scenes/CaveScene.js";
 
-import { CaveInventory } from "./components/CaveInventory.jsx";
-
-import { CAVE_ACTIONS } from "./config/caveEvents.js";
-
 import { eventBus } from "./utils/eventBus.js";
 import { GAME_EVENTS } from "./config/gameEvents.js";
 
-import { Compass } from "./components/Compass.jsx";
+import { CaveLevelUI } from "./components/CaveLevelUI.jsx";
 
 const scenes = { CaveScene };
 
@@ -124,18 +120,8 @@ export function CaveSandbox() {
           className="sandbox-game"
         />
 
-        <CaveInventory
-          onSelectItem={async (item) => {
-            const result = await controller?.performLevelAction(
-              CAVE_ACTIONS.SELECT_ITEM,
-              { item },
-            );
+        <CaveLevelUI controller={controller} />
 
-            console.log("Selection result:", item, result);
-          }}
-        />
-
-        <Compass levelId={5} mode="marine" initialHeading={180} />
         {victory && (
           <div
             style={{

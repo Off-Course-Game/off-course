@@ -2,7 +2,8 @@ import map from "../config/forestMap.json";
 
 export const CAVE_MAP = map;
 
-const ASSET_ROOT = "public/assets/maps/cave/mountain";
+const ASSET_ROOT =
+    `${import.meta.env.BASE_URL}assets/maps/cave/mountain`;
 
 function textureKey(asset) {
     return `cave-v8-${asset}`;

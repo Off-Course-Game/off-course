@@ -73,7 +73,8 @@ export function createForestInteractions(
     scene,
     map,
     playerRuntime,
-    decorSprites
+    decorSprites,
+    onGateOpened
 ) {
     const collectedItems = new Set();
     let selectedItem = null;
@@ -169,20 +170,7 @@ export function createForestInteractions(
             duration: 450,
             ease: "Sine.easeInOut",
 
-            onComplete: () => {
-                scene.emitGameEvent(
-                    GAME_EVENTS.LEVEL_COMPLETED,
-                    {
-                        result: {
-                            metrics: {
-                                puzzlesSolved: 4,
-                                puzzleProgress: 100,
-                                treasureReady: true
-                            }
-                        }
-                    }
-                );
-            }
+            onComplete: onGateOpened
         });
     }
 

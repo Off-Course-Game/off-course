@@ -1,5 +1,6 @@
 import { BaseScene } from "../scenes/BaseScene.js";
 import { LEVEL_REGISTRY } from "./levelRegistry.js";
+import { CaveScene } from "../scenes/CaveScene.js";
 
 function createPlaceholderScene(sceneKey) {
     return class extends BaseScene {
@@ -23,4 +24,5 @@ const PLACEHOLDER_SCENES = Object.fromEntries(
 // Register implemented level scenes here.
 export const GAME_SCENES = {
     ...PLACEHOLDER_SCENES,
+    CaveScene,
 };

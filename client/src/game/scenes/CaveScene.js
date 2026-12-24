@@ -5,6 +5,7 @@ import { createForestObstacles } from "./forestCollision.js";
 import { createForestDebug } from "./forestDebug.js";
 import { createForestInteractions } from "./forestInteractions.js";
 import { CAVE_ACTIONS } from "../config/caveEvents.js";
+import { GAME_EVENTS } from "../config/gameEvents.js";
 
 import {
     createCompassPublisher,
@@ -72,9 +73,9 @@ export class CaveScene extends BaseScene {
             this,
             CAVE_MAP,
             this.playerRuntime,
-            decorSprites
+            decorSprites,
+            () => this.handleGateOpened()
         );
-
         this.registerCleanup(() => {
             this.forestOcclusion?.destroy();
             this.forestOcclusion = null;
@@ -111,6 +112,19 @@ export class CaveScene extends BaseScene {
         }
 
         this.markReady();
+    }
+
+    handleGateOpened() {
+        this.emitGameEvent(
+            GAME_EVENTS.LEVEL_COMPLETED,
+            {
+                result: {
+                    metrics: {
+                        objectiveCompleted: true
+                    }
+                }
+            }
+        );
     }
 
     handleLevelAction(action, data) {

@@ -10,7 +10,6 @@ import {
 import { EventEmitter } from "node:events";
 
 import { createForestInteractions } from "../forestInteractions.js";
-import { GAME_EVENTS } from "../../config/gameEvents.js";
 import { CAVE_EVENTS } from "../../config/caveEvents.js";
 import { eventBus } from "../../utils/eventBus.js";
 import map from "../../config/forestMap.json";
@@ -85,6 +84,7 @@ function createSprite(
 function createTestEnvironment(attemptId = "attempt-1") {
     const cleanupCallbacks = [];
     const animations = [];
+    const onGateOpened = vi.fn();
 
     const notice = createSprite();
 
@@ -187,7 +187,8 @@ function createTestEnvironment(attemptId = "attempt-1") {
         scene,
         map,
         playerRuntime,
-        decorSprites
+        decorSprites,
+        onGateOpened
     );
 
     game.start();
@@ -222,9 +223,7 @@ function createTestEnvironment(attemptId = "attempt-1") {
     }
 
     function completions() {
-        return scene.emitGameEvent.mock.calls.filter(
-            ([event]) => event === GAME_EVENTS.LEVEL_COMPLETED
-        );
+        return onGateOpened.mock.calls;
     }
 
     function finishGateAnimation() {
@@ -454,13 +453,6 @@ describe("Level 5 - Forest Interactions", () => {
         env.finishGateAnimation();
 
         expect(env.completions()).toHaveLength(1);
-
-        expect(
-            env.completions()[0][1].result.metrics
-        ).toMatchObject({
-            puzzlesSolved: 4,
-            puzzleProgress: 100
-        });
 
         env.pressAt("pillar-seed");
         env.pressAt("pillar-tree");

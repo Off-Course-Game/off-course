@@ -4,5 +4,4 @@
 
 export const LEVEL_COMPLETION_RULES = Object.freeze({
     level1MinimumScore: 100,
-    level5RequiredPuzzles: 1
 });
