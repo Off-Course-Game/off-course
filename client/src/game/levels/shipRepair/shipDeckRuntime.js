@@ -8,7 +8,7 @@ const root = "/assets/sprites/props/ship-repair/deck/";
 const files = {sea:"water_v01", helm:"helm-v2", gun:"cannon-v2",
   "bow-cannon":"bow-cannon", "mast-pole":"mast-pole", "mast-band":"mast-band", "mast-wrap":"mast-wrap",
   "mast-foot":"mast-foot", "crows-nest":"crows-nest", "capstan":"capstan", "capstan-cap":"capstan-cap",
-  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", "wind-oil":"wind-oil", 
+  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", 
   "sail-furled":"sail-furled", "sail-frames":"sail-frames", "ladder-tile":"ladder-tile",
   "mast-flag":"mast-flag", "mast-finial":"mast-finial", "zip-rope":"zip-rope",
   "zip-pulley":"zip-pulley", "zip-handle":"zip-handle", "zip-post":"zip-post"};
@@ -663,9 +663,16 @@ export function createDeck(scene,assets,hull){
      c.save();c.translate(wind.x,b);
      c.translate(Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46),-37-125*(1-f));
      c.scale(.65,.65);
-     // 24 oil-painted frames of one turn; same shape, size and spin as before.
-     const frame=Math.floor((time*5%(Math.PI*2))/(Math.PI*2)*24)%24;
-     c.drawImage(art("wind-oil"),frame%6*192,Math.floor(frame/6)*192,192,192,-24,-24,48,48);
+     const halo=c.createRadialGradient(0,0,1,0,0,23);
+     halo.addColorStop(0,"#86eaffce");halo.addColorStop(1,"#5289ff00");ellipse(0,0,23,23,halo);
+     c.lineCap="round";
+     for(let i=0;i<4;i++){
+       const a=time*5+i*1.57;
+       c.beginPath();c.ellipse(0,i*3-5,14-i*2,5,-.22,a,a+4.65);
+       c.strokeStyle="#245685";c.lineWidth=3.4;c.stroke();
+       c.strokeStyle=i%2?"#a6efff":"#fffcf0";c.lineWidth=1.8;c.stroke();
+       ellipse(15*Math.cos(a),10*Math.sin(a),1.4,1.4,"#ecffff");
+     }
      c.restore();
    }
    c.restore();
