@@ -104,8 +104,15 @@
 }
 
 .button:focus-visible {
-	outline: 3px solid #fff1b6;
-	outline-offset: 3px;
+    outline: 3px solid transparent;
+    filter: brightness(1.15)
+            drop-shadow(0 0 5px #edc477);
+}
+
+@media (forced-colors: active) {
+    .button:focus-visible {
+        outline-color: Highlight;
+    }
 }
 
 .button:disabled {
