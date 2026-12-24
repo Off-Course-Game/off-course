@@ -1,0 +1,205 @@
+Off Course – Level 5
+Private map prototype. Original sprite sheets cropped, resized and converted.
+Cave Tileset by Clint Bellanger, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+https://opengameart.org/content/cave-tileset
+Include these credits in the game before publishing.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Updated Grassland Tileset (Stylized)
+Creator: rubberduck
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/updated-grassland-tileset-stylized
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+grassland_tileset_updated.zip; extracted PNG tilesheets
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: No additional requirements identified on the source page.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Isometric Trees
+Creator: rubberduck
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/isometric-trees-1
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+trees_01.png
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: No additional requirements identified on the source page.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Cave Tileset
+Creator: Clint Bellanger
+License: CC BY 3.0 Unported
+License URL: https://creativecommons.org/licenses/by/3.0/
+Source: https://opengameart.org/content/cave-tileset
+Source checked: 2026-12-02
+Status: ATTRIBUTION REQUIRED
+
+Scope / matching original files:
+tiled_cave_1.png; tileset_cave_1.png; cave_tileset_blender.zip (if retained)
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Required: identify creator and work, link source and license, preserve supplied notices, and indicate modifications. Include in repository and accessible game credits.
+
+Notes: Source also verified at https://lpc.opengameart.org/content/cave-tileset. Record actual cropping, resizing or other modifications if used; prior cave prototypes must not be published as-is.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Treasure chest
+Creator: KillGorack
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/treasure-chest-6
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+treasure_chest_02.zip; multiformat_spritesheet.png
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: bonus_wallpaper.png is also listed on the source page but is not needed for gameplay.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Stylized Low Poly Tools
+Creator: zisongbr
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/stylized-low-poly-tools
+Source checked: 2026-12-07
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+low_poly_tools.zip; Icons/axe.png; Icons/hammer.png; Icons/hoe.png; Icons/Pickaxe.png; Icons/shovel.png; render/render_hammer.png
+
+Permissions: Use, modification and redistribution, including commercial use, public GitHub repositories and browser-game deployment.
+
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Only selected PNG tool images are included in the Off Course asset library. Original Blender, FBX and texture source files are not required for gameplay.
+
+This is project documentation of the original license, not a new license or a grant of rights. Preserve original notices and verify that local files match the documented source before distribution.
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Isometric Props and Tents
+Creator: rubberduck
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/isometric-props-and-tents
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+props_tilesets.zip; extracted files
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Creator identifies CC0 components from https://opengameart.org/content/lowpoly-medieval-village-pack and https://opengameart.org/content/low-poly-rpg-pack.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Compass PBR (Unity)
+Creator: Lucian Pavel
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/compass-pbrunity-cc0
+Source checked: 2026-12-07
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+Compass.zip; Compass_Icon.png
+
+Permissions: Use, modification and redistribution, including commercial use, public GitHub repositories and browser-game deployment.
+
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Only the original 256px compass icon is included in the Off Course asset library. The original 3D models and textures are not required for gameplay.
+
+This is project documentation of the original license, not a new license or a grant of rights. Preserve original notices and verify that local files match the documented source before distribution.
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Ship Steering Helm (Vector+Sprite)
+Creator: hc
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/ship-steering-helm-vectorsprite
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+steerwheel.svg; steerwheel.png; steerwheel32.png; steerwheel64.png
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Optional credit: hackcraft.de and OpenGameArt.org.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Isometric Medieval Buildings #2
+Creator: rubberduck
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/isometric-medieval-buildings-2
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+building_pack_03_sheets.zip; building_pack_03_single.zip; corresponding extracted folders
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Includes CC0 assets by Daniel Andersson: https://opengameart.org/content/medieval-containers and https://opengameart.org/content/medieval-props-pack-1.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Pirate Ships - 3 Types with Multiple Angle Renders
+Creator: City Building Game Art
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/pirate-ships-3-types-with-multiple-angle-renders
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+Pirates!_Ships_sprites and sources.zip; extracted files
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Optional credit: CityBuildingKit.com. Preserve README.txt.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.

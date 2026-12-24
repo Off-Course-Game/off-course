@@ -1,0 +1,115 @@
+import { BaseScene } from "./BaseScene.js";
+import { loadPlayerAssets } from "../utils/playerAssets.js";
+import { createPlayerRuntime } from "../systems/playerRuntime.js";
+import { createForestObstacles } from "./forestCollision.js";
+import { createForestDebug } from "./forestDebug.js";
+import { createForestInteractions } from "./forestInteractions.js";
+import { CAVE_ACTIONS } from "../config/caveEvents.js";
+
+import {
+    CAVE_MAP,
+    loadForestAssets,
+    createForestArt
+} from "./forestEnvironment.js";
+
+export class CaveScene extends BaseScene {
+    constructor() {
+        super("CaveScene");
+        this.playerRuntime = null;
+        this.forestInteractions = null;
+    }
+
+    preload() {
+        loadPlayerAssets(this);
+        loadForestAssets(this);
+    }
+    create() {
+        this.physics.world.setBounds(
+            0, 0, CAVE_MAP.width, CAVE_MAP.height
+        );
+
+        const decorSprites = createForestArt(this);
+        const obstacles = createForestObstacles(this);
+
+        this.registerCleanup(() => {
+            if (obstacles.scene) {
+                obstacles.destroy(true, true);
+            }
+        });
+
+        const { x, y } = CAVE_MAP.anchors.start;
+
+        this.playerRuntime = createPlayerRuntime({
+            scene: this,
+            x,
+            y,
+            scale: 0.5,
+            movementConfig: {
+                walkSpeed: 180,
+                runSpeed: 300,
+                allowRunning: true
+            }
+        });
+
+        this.playerRuntime.registerObstacle(obstacles);
+
+        this.forestInteractions = createForestInteractions(
+            this,
+            CAVE_MAP,
+            this.playerRuntime,
+            decorSprites
+        );
+
+        this.registerCleanup(() => {
+            this.playerRuntime?.destroy();
+            this.playerRuntime = null;
+            this.forestInteractions = null;
+        });
+
+        this.cameras.main.setBounds(
+            0, 0, CAVE_MAP.width, CAVE_MAP.height
+        );
+
+        //control the camera zoom level here if desired
+        //this.cameras.main.setZoom(0.8);
+
+        this.cameras.main.startFollow(
+            this.playerRuntime.player,
+            true,
+            0.15,
+            0.15
+        );
+
+        if (
+            import.meta.env.DEV &&
+            window.location.pathname.endsWith("/cave-sandbox.html")
+        ) {
+            createForestDebug(
+                this,
+                CAVE_MAP,
+                this.playerRuntime.player,
+                obstacles
+            );
+        }
+
+        this.markReady();
+    }
+
+    handleLevelAction(action, data) {
+        if (action === CAVE_ACTIONS.SELECT_ITEM) {
+            return this.forestInteractions?.selectItem(data.item) ?? false;
+        }
+
+        return false;
+    }
+
+    onLevelStart() {
+        this.playerRuntime.start();
+        this.forestInteractions.start();
+    }
+
+    update(time, delta) {
+        this.playerRuntime?.update(delta);
+        this.forestInteractions?.update(delta);
+    }
+}

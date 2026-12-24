@@ -1068,6 +1068,46 @@ export class GameController {
         });
     }
 
+    performLevelAction(action, data = {}) {
+        const attemptId = this.attemptId;
+
+        return this.enqueueCommand(async () => {
+            if (
+                this.state !== GAME_STATES.RUNNING ||
+                this.attemptId !== attemptId
+            ) {
+                return this.failureResult("INVALID_STATE");
+            }
+
+            if (!this.game || !this.activeSceneKey) {
+                return this.failureResult("GAME_NOT_AVAILABLE");
+            }
+
+            const scene = this.game.scene.getScene(
+                this.activeSceneKey
+            );
+
+            if (
+                !scene ||
+                !this.game.scene.isActive(this.activeSceneKey) ||
+                typeof scene.handleLevelAction !== "function"
+            ) {
+                return this.failureResult("SCENE_NOT_AVAILABLE");
+            }
+
+            try {
+                const accepted = scene.handleLevelAction(action, data);
+
+                return accepted === true
+                    ? this.successResult()
+                    : this.failureResult("LEVEL_ACTION_REJECTED");
+            } catch (error) {
+                console.error(error);
+                return this.failureResult("LEVEL_ACTION_FAILED");
+            }
+        });
+    }
+
     /**
      * Apply audio settings to the AudioManager and persist them.
      */
