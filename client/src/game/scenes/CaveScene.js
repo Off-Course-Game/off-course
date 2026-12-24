@@ -7,6 +7,11 @@ import { createForestInteractions } from "./forestInteractions.js";
 import { CAVE_ACTIONS } from "../config/caveEvents.js";
 
 import {
+    createCompassPublisher,
+    DIRECTION_HEADINGS
+} from "../systems/compassSystem.js";
+
+import {
     CAVE_MAP,
     loadForestAssets,
     createForestArt
@@ -24,6 +29,8 @@ export class CaveScene extends BaseScene {
         loadForestAssets(this);
     }
     create() {
+        this.publishCompassHeading = createCompassPublisher(this);
+
         this.physics.world.setBounds(
             0, 0, CAVE_MAP.width, CAVE_MAP.height
         );
@@ -111,5 +118,13 @@ export class CaveScene extends BaseScene {
     update(time, delta) {
         this.playerRuntime?.update(delta);
         this.forestInteractions?.update(delta);
+        const animationKey =
+            this.playerRuntime?.player?.anims?.currentAnim?.key;
+
+        const direction = animationKey?.split("-").at(-1);
+
+        this.publishCompassHeading?.(
+            DIRECTION_HEADINGS[direction]
+        );
     }
 }

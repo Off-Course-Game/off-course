@@ -11,6 +11,8 @@ import { CAVE_ACTIONS } from "./config/caveEvents.js";
 import { eventBus } from "./utils/eventBus.js";
 import { GAME_EVENTS } from "./config/gameEvents.js";
 
+import { Compass } from "./components/Compass.jsx";
+
 const scenes = { CaveScene };
 
 export function CaveSandbox() {
@@ -133,6 +135,7 @@ export function CaveSandbox() {
           }}
         />
 
+        <Compass levelId={5} mode="marine" initialHeading={180} />
         {victory && (
           <div
             style={{

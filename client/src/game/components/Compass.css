@@ -1,0 +1,105 @@
+.game-compass {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 10;
+}
+
+.game-compass-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    background: #34271b;
+    color: #e8cb91;
+
+    border: 1px solid #bd995b;
+    border-radius: 7px;
+
+    font-family: Georgia, serif;
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+.game-compass-toggle:hover {
+    border-color: #ffdb91;
+    background: #493722;
+}
+
+.game-compass-toggle img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.game-compass-face {
+    position: relative;
+
+    width: 180px;
+    aspect-ratio: 1;
+
+    margin-top: 10px;
+
+    pointer-events: none;
+}
+
+.game-compass-face img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    filter: drop-shadow(0 3px 5px #0009);
+}
+
+.game-compass-needle {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 12px;
+    height: 58%;
+
+    background: linear-gradient(
+        to bottom,
+        #b7352a 0%,
+        #b7352a 50%,
+        #f0dca8 50%,
+        #f0dca8 100%
+    );
+
+    clip-path: polygon(
+        50% 0%,
+        100% 50%,
+        50% 100%,
+        0% 50%
+    );
+
+    transform-origin: center;
+}
+
+.game-compass-marine-marker {
+    position: absolute;
+
+    top: 0;
+    left: 50%;
+
+    width: 16px;
+    height: 20px;
+
+    background: #b7352a;
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        50% 100%
+    );
+
+    transform: translateX(-50%);
+}
