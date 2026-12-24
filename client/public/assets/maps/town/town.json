@@ -8,8 +8,8 @@
   "height": 34,
   "tilewidth": 128,
   "tileheight": 64,
-  "nextlayerid": 9,
-  "nextobjectid": 123,
+  "nextlayerid": 10,
+  "nextobjectid": 143,
   "layers": [
     {
       "id": 1,
@@ -4850,7 +4850,7 @@
           "type": "",
           "point": true,
           "x": 224,
-          "y": 2048,
+          "y": 1760,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -4860,7 +4860,7 @@
     },
     {
       "id": 6,
-      "name": "Collectibles",
+      "name": "EscapeRoute",
       "type": "objectgroup",
       "draworder": "topdown",
       "opacity": 1,
@@ -4868,7 +4868,197 @@
       "objects": [
         {
           "id": 60,
+          "name": "Waypoint 1",
+          "type": "",
+          "point": true,
+          "x": 224,
+          "y": 1504,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 61,
+          "name": "Waypoint 2",
+          "type": "",
+          "point": true,
+          "x": 800,
+          "y": 1504,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 62,
+          "name": "Waypoint 3",
+          "type": "",
+          "point": true,
+          "x": 1440,
+          "y": 1504,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 63,
+          "name": "Waypoint 4",
+          "type": "",
+          "point": true,
+          "x": 1952,
+          "y": 1504,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 64,
+          "name": "Waypoint 5",
+          "type": "",
+          "point": true,
+          "x": 1952,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 65,
+          "name": "Waypoint 6",
+          "type": "",
+          "point": true,
+          "x": 1440,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 66,
+          "name": "Waypoint 7",
+          "type": "",
+          "point": true,
+          "x": 800,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 67,
+          "name": "Waypoint 8",
+          "type": "",
+          "point": true,
+          "x": 800,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 68,
+          "name": "Waypoint 9",
+          "type": "",
+          "point": true,
+          "x": 1440,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 69,
+          "name": "Waypoint 10",
+          "type": "",
+          "point": true,
+          "x": 2144,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 70,
+          "name": "Waypoint 11",
+          "type": "",
+          "point": true,
+          "x": 2272,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 71,
+          "name": "Waypoint 12",
+          "type": "",
+          "point": true,
+          "x": 2272,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 72,
+          "name": "Waypoint 13",
+          "type": "",
+          "point": true,
+          "x": 2464,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Collectibles",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": false,
+      "objects": [
+        {
+          "id": 73,
           "name": "Stone 1",
+          "type": "",
+          "point": true,
+          "x": 224,
+          "y": 1824,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 74,
+          "name": "Stone 2",
+          "type": "",
+          "point": true,
+          "x": 224,
+          "y": 1568,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 75,
+          "name": "Stone 3",
           "type": "",
           "point": true,
           "x": 544,
@@ -4879,23 +5069,11 @@
           "visible": true
         },
         {
-          "id": 61,
-          "name": "Stone 2",
+          "id": 76,
+          "name": "Stone 4",
           "type": "",
           "point": true,
-          "x": 800,
-          "y": 736,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true
-        },
-        {
-          "id": 62,
-          "name": "Stone 3",
-          "type": "",
-          "point": true,
-          "x": 1248,
+          "x": 992,
           "y": 1504,
           "width": 0,
           "height": 0,
@@ -4903,8 +5081,32 @@
           "visible": true
         },
         {
-          "id": 63,
-          "name": "Stone 4",
+          "id": 77,
+          "name": "Stone 5",
+          "type": "",
+          "point": true,
+          "x": 1440,
+          "y": 1504,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 78,
+          "name": "Stone 6",
+          "type": "",
+          "point": true,
+          "x": 1952,
+          "y": 1312,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 79,
+          "name": "Stone 7",
           "type": "",
           "point": true,
           "x": 1760,
@@ -4915,8 +5117,56 @@
           "visible": true
         },
         {
-          "id": 64,
-          "name": "Stone 5",
+          "id": 80,
+          "name": "Stone 8",
+          "type": "",
+          "point": true,
+          "x": 1248,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 81,
+          "name": "Stone 9",
+          "type": "",
+          "point": true,
+          "x": 800,
+          "y": 928,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 82,
+          "name": "Stone 10",
+          "type": "",
+          "point": true,
+          "x": 800,
+          "y": 608,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 83,
+          "name": "Stone 11",
+          "type": "",
+          "point": true,
+          "x": 1440,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 84,
+          "name": "Stone 12",
           "type": "",
           "point": true,
           "x": 1952,
@@ -4929,7 +5179,7 @@
       ]
     },
     {
-      "id": 7,
+      "id": 8,
       "name": "Goal",
       "type": "objectgroup",
       "draworder": "topdown",
@@ -4937,7 +5187,7 @@
       "visible": false,
       "objects": [
         {
-          "id": 65,
+          "id": 85,
           "name": "Goal",
           "type": "",
           "point": true,
@@ -4951,7 +5201,7 @@
       ]
     },
     {
-      "id": 8,
+      "id": 9,
       "name": "Collisions",
       "type": "objectgroup",
       "draworder": "topdown",
@@ -4959,7 +5209,7 @@
       "visible": false,
       "objects": [
         {
-          "id": 66,
+          "id": 86,
           "name": "Collision-1",
           "type": "",
           "point": true,
@@ -4988,7 +5238,7 @@
           ]
         },
         {
-          "id": 67,
+          "id": 87,
           "name": "Collision-2",
           "type": "",
           "point": true,
@@ -5017,7 +5267,7 @@
           ]
         },
         {
-          "id": 68,
+          "id": 88,
           "name": "Collision-3",
           "type": "",
           "point": true,
@@ -5046,7 +5296,7 @@
           ]
         },
         {
-          "id": 69,
+          "id": 89,
           "name": "Collision-4",
           "type": "",
           "point": true,
@@ -5075,7 +5325,7 @@
           ]
         },
         {
-          "id": 70,
+          "id": 90,
           "name": "Collision-5",
           "type": "",
           "point": true,
@@ -5104,7 +5354,7 @@
           ]
         },
         {
-          "id": 71,
+          "id": 91,
           "name": "Collision-6",
           "type": "",
           "point": true,
@@ -5133,7 +5383,7 @@
           ]
         },
         {
-          "id": 72,
+          "id": 92,
           "name": "Collision-7",
           "type": "",
           "point": true,
@@ -5162,7 +5412,7 @@
           ]
         },
         {
-          "id": 73,
+          "id": 93,
           "name": "Collision-8",
           "type": "",
           "point": true,
@@ -5191,7 +5441,7 @@
           ]
         },
         {
-          "id": 74,
+          "id": 94,
           "name": "Collision-9",
           "type": "",
           "point": true,
@@ -5220,7 +5470,7 @@
           ]
         },
         {
-          "id": 75,
+          "id": 95,
           "name": "Collision-10",
           "type": "",
           "point": true,
@@ -5249,7 +5499,7 @@
           ]
         },
         {
-          "id": 76,
+          "id": 96,
           "name": "Collision-11",
           "type": "",
           "point": true,
@@ -5278,7 +5528,7 @@
           ]
         },
         {
-          "id": 77,
+          "id": 97,
           "name": "Collision-12",
           "type": "",
           "point": true,
@@ -5307,7 +5557,7 @@
           ]
         },
         {
-          "id": 78,
+          "id": 98,
           "name": "Collision-13",
           "type": "",
           "point": true,
@@ -5336,7 +5586,7 @@
           ]
         },
         {
-          "id": 79,
+          "id": 99,
           "name": "Collision-14",
           "type": "",
           "point": true,
@@ -5365,7 +5615,7 @@
           ]
         },
         {
-          "id": 80,
+          "id": 100,
           "name": "Collision-15",
           "type": "",
           "point": true,
@@ -5394,7 +5644,7 @@
           ]
         },
         {
-          "id": 81,
+          "id": 101,
           "name": "Collision-16",
           "type": "",
           "point": true,
@@ -5423,7 +5673,7 @@
           ]
         },
         {
-          "id": 82,
+          "id": 102,
           "name": "Collision-17",
           "type": "",
           "point": true,
@@ -5452,7 +5702,7 @@
           ]
         },
         {
-          "id": 83,
+          "id": 103,
           "name": "Collision-18",
           "type": "",
           "point": true,
@@ -5481,7 +5731,7 @@
           ]
         },
         {
-          "id": 84,
+          "id": 104,
           "name": "Collision-19",
           "type": "",
           "point": true,
@@ -5510,7 +5760,7 @@
           ]
         },
         {
-          "id": 85,
+          "id": 105,
           "name": "Collision-20",
           "type": "",
           "point": true,
@@ -5539,7 +5789,7 @@
           ]
         },
         {
-          "id": 86,
+          "id": 106,
           "name": "Collision-21",
           "type": "",
           "point": true,
@@ -5568,7 +5818,7 @@
           ]
         },
         {
-          "id": 87,
+          "id": 107,
           "name": "Collision-22",
           "type": "",
           "point": true,
@@ -5597,7 +5847,7 @@
           ]
         },
         {
-          "id": 88,
+          "id": 108,
           "name": "Collision-23",
           "type": "",
           "point": true,
@@ -5626,7 +5876,7 @@
           ]
         },
         {
-          "id": 89,
+          "id": 109,
           "name": "Collision-24",
           "type": "",
           "point": true,
@@ -5655,7 +5905,7 @@
           ]
         },
         {
-          "id": 90,
+          "id": 110,
           "name": "Collision-25",
           "type": "",
           "point": true,
@@ -5684,7 +5934,7 @@
           ]
         },
         {
-          "id": 91,
+          "id": 111,
           "name": "Collision-26",
           "type": "",
           "point": true,
@@ -5713,7 +5963,7 @@
           ]
         },
         {
-          "id": 92,
+          "id": 112,
           "name": "Collision-27",
           "type": "",
           "point": true,
@@ -5742,7 +5992,7 @@
           ]
         },
         {
-          "id": 93,
+          "id": 113,
           "name": "Collision-28",
           "type": "",
           "point": true,
@@ -5771,7 +6021,7 @@
           ]
         },
         {
-          "id": 94,
+          "id": 114,
           "name": "Collision-29",
           "type": "",
           "point": true,
@@ -5800,7 +6050,7 @@
           ]
         },
         {
-          "id": 95,
+          "id": 115,
           "name": "Collision-30",
           "type": "",
           "point": true,
@@ -5829,7 +6079,7 @@
           ]
         },
         {
-          "id": 96,
+          "id": 116,
           "name": "Collision-31",
           "type": "",
           "point": true,
@@ -5858,7 +6108,7 @@
           ]
         },
         {
-          "id": 97,
+          "id": 117,
           "name": "Collision-32",
           "type": "",
           "point": true,
@@ -5887,7 +6137,7 @@
           ]
         },
         {
-          "id": 98,
+          "id": 118,
           "name": "Collision-33",
           "type": "",
           "point": true,
@@ -5916,7 +6166,7 @@
           ]
         },
         {
-          "id": 99,
+          "id": 119,
           "name": "Collision-34",
           "type": "",
           "point": true,
@@ -5945,7 +6195,7 @@
           ]
         },
         {
-          "id": 100,
+          "id": 120,
           "name": "Collision-35",
           "type": "",
           "point": true,
@@ -5974,7 +6224,7 @@
           ]
         },
         {
-          "id": 101,
+          "id": 121,
           "name": "Collision-36",
           "type": "",
           "point": true,
@@ -6003,7 +6253,7 @@
           ]
         },
         {
-          "id": 102,
+          "id": 122,
           "name": "Collision-37",
           "type": "",
           "point": true,
@@ -6032,7 +6282,7 @@
           ]
         },
         {
-          "id": 103,
+          "id": 123,
           "name": "Collision-38",
           "type": "",
           "point": true,
@@ -6061,7 +6311,7 @@
           ]
         },
         {
-          "id": 104,
+          "id": 124,
           "name": "Collision-39",
           "type": "",
           "point": true,
@@ -6090,7 +6340,7 @@
           ]
         },
         {
-          "id": 105,
+          "id": 125,
           "name": "Collision-40",
           "type": "",
           "point": true,
@@ -6119,7 +6369,7 @@
           ]
         },
         {
-          "id": 106,
+          "id": 126,
           "name": "Collision-41",
           "type": "",
           "point": true,
@@ -6148,7 +6398,7 @@
           ]
         },
         {
-          "id": 107,
+          "id": 127,
           "name": "Collision-42",
           "type": "",
           "point": true,
@@ -6177,7 +6427,7 @@
           ]
         },
         {
-          "id": 108,
+          "id": 128,
           "name": "Collision-43",
           "type": "",
           "point": true,
@@ -6206,7 +6456,7 @@
           ]
         },
         {
-          "id": 109,
+          "id": 129,
           "name": "Collision-44",
           "type": "",
           "point": true,
@@ -6235,7 +6485,7 @@
           ]
         },
         {
-          "id": 110,
+          "id": 130,
           "name": "Collision-45",
           "type": "",
           "point": true,
@@ -6264,7 +6514,7 @@
           ]
         },
         {
-          "id": 111,
+          "id": 131,
           "name": "Collision-46",
           "type": "",
           "point": true,
@@ -6293,7 +6543,7 @@
           ]
         },
         {
-          "id": 112,
+          "id": 132,
           "name": "Collision-47",
           "type": "",
           "point": true,
@@ -6322,7 +6572,7 @@
           ]
         },
         {
-          "id": 113,
+          "id": 133,
           "name": "Collision-48",
           "type": "",
           "point": true,
@@ -6351,7 +6601,7 @@
           ]
         },
         {
-          "id": 114,
+          "id": 134,
           "name": "Collision-49",
           "type": "",
           "point": true,
@@ -6380,7 +6630,7 @@
           ]
         },
         {
-          "id": 115,
+          "id": 135,
           "name": "Collision-50",
           "type": "",
           "point": true,
@@ -6409,7 +6659,7 @@
           ]
         },
         {
-          "id": 116,
+          "id": 136,
           "name": "Collision-51",
           "type": "",
           "point": true,
@@ -6438,7 +6688,7 @@
           ]
         },
         {
-          "id": 117,
+          "id": 137,
           "name": "Collision-52",
           "type": "",
           "point": true,
@@ -6467,7 +6717,7 @@
           ]
         },
         {
-          "id": 118,
+          "id": 138,
           "name": "Collision-53",
           "type": "",
           "point": true,
@@ -6496,7 +6746,7 @@
           ]
         },
         {
-          "id": 119,
+          "id": 139,
           "name": "Collision-54",
           "type": "",
           "point": true,
@@ -6525,7 +6775,7 @@
           ]
         },
         {
-          "id": 120,
+          "id": 140,
           "name": "Collision-55",
           "type": "",
           "point": true,
@@ -6554,7 +6804,7 @@
           ]
         },
         {
-          "id": 121,
+          "id": 141,
           "name": "Collision-56",
           "type": "",
           "point": true,
@@ -6583,7 +6833,7 @@
           ]
         },
         {
-          "id": 122,
+          "id": 142,
           "name": "Collision-57",
           "type": "",
           "point": true,

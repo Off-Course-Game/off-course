@@ -137,7 +137,10 @@ export function createPlayerRuntime({
 
     return {
         player,
-    
+
+        getMovementDirection: () =>
+            movementSystem.getMovementDirection(),
+
         onInteractPressed: (...args) =>
             inputSystem.onInteractPressed(...args),
 

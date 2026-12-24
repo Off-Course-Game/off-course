@@ -54,7 +54,38 @@ layers.push(
       })
   )
 );
-layers.push(objectLayer('SpawnPoints', [point('Player', ...layout.start), point('Pirate', 3.5, 32)], false));
+
+layers.push(
+  objectLayer(
+    'SpawnPoints',
+    [
+      point('Player', ...layout.start),
+      point('Pirate', 3.5, 27.5)
+    ],
+    false
+  )
+);
+
+const escapeRoute = layout.escapeRoute;
+
+if (
+  !Array.isArray(escapeRoute) ||
+  escapeRoute.length === 0
+) {
+  throw new Error(
+    "Town escape route is missing"
+  );
+}
+
+layers.push(
+  objectLayer(
+    'EscapeRoute',
+    escapeRoute.map(([x, y], index) =>
+      point(`Waypoint ${index + 1}`, x, y)
+    ),
+    false
+  )
+);
 layers.push(objectLayer('Collectibles', layout.stones.map(([x, y], i) => point(`Stone ${i + 1}`, x + .5, y + .5)), false));
 layers.push(objectLayer('Goal', [point('Goal', ...layout.goal)], false));
 
