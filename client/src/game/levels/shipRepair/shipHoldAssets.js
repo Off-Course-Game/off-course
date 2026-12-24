@@ -17,6 +17,7 @@ const extraImages = Object.fromEntries(HOLD_ART.map(name => [
 
 const OBJECT_IMAGES = Object.freeze({
     ...(USE_HOLD_ART ? extraImages : {}),
+    "rope-ladder": ["ship-hold-art-rope-ladder-v2", "/assets/sprites/props/ship-repair/hold/rope-ladder-v2.png"],
     floor: ["ship-hold-floor", "/assets/tilesets/ship-repair/Floor_Wood_02-128x64.png"],
     props: ["ship-hold-props", "/assets/sprites/props/ship-repair/medieval_props_128x64_no_shadow.png"],
     hammer: ["ship-hold-hammer", "/assets/sprites/props/ship-repair/hammer.png"]

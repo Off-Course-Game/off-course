@@ -5,7 +5,9 @@ const mix = (a,b,f) => a+(b-a)*f;
 const height = i => 160*(i+1);
 const width = x => 184 + 28*Math.sin(x/2900*Math.PI) - Math.max(0,x-2550)*.37;
 const root = "/assets/sprites/props/ship-repair/deck/";
-const files = {sea:"water_v01", helm:"steerwheel", gun:"cannon"};
+const files = {sea:"water_v01", helm:"steerwheel", gun:"cannon",
+  "sail-furled":"sail-furled", "sail-slack":"sail-slack", "sail-open":"sail-open",
+  "sail-torn":"sail-torn", "ladder-tile":"ladder-tile"};
 export function loadDeck(scene){
     for(const [key,file] of Object.entries(files)){
         if(!scene.textures.exists("deck-"+key)) scene.load.image("deck-"+key,root+file+".png");
@@ -300,16 +302,7 @@ export function createDeck(scene,assets,hull){
    c.save();c.setLineDash([2,2]);line(a-0.6,b-0.6,u-.6,v-.6,"#ffe0a0",w*.48);c.restore();
  }
  function ladder(){
-   for(const a of [-75,-33])cord(a,0,a,160,6);
-   for(let k=1;k<9;k++){
-     const b=k*18;
-     line(-81,b+2,-27,b+2,ink,7);line(-81,b,-27,b,"#94512b",6);
-     line(-81,b-2,-27,b-2,"#f4bc75",2);
-     for(const a of [-75,-33]){
-       for(let j=-2;j<=2;j+=2)line(a+j-2,b-4,a+j+2,b+4,"#f4c27c",1.5);
-       ellipse(a,b+6,4,2,"#663918");
-     }
-   }
+   c.drawImage(art("ladder-tile"),-90,0,72,160);
  }
  function banner(top){
    c.save();c.translate(0,top);
@@ -328,39 +321,18 @@ export function createDeck(scene,assets,hull){
    ellipse(0,0,8,8,ink);ellipse(0,0,6,6,gold);ellipse(0,0,4,4,"#136365");
    c.restore();ellipse(0,top,11,10,ink);ellipse(0,top-2,9,9,brass);ellipse(-3,top-5,4,3,"#fff3ae");
  }
+ const art=name=>scene.textures.get("deck-"+name).getSourceImage();
  function cloth(r,score,active,tension){
    const f=score?1:active?Math.min(1,(time-opened)*2):0;
-   const slack=1-clamp(tension/.88,0,1);
-   const depth=21+f*(104-21*slack);
    c.save();c.translate(0,-145);
-   const path=new Path2D();path.moveTo(-r,0);path.lineTo(r,0);
-   for(let j=80;j>=0;j--){
-     const t=j/80;
-     path.lineTo((2*t-1)*(r-6),depth+Math.sin(t*Math.PI)*10+(1-f)*5*Math.sin(t*5*Math.PI)**2+f*slack*6*Math.sin(26*t+time*3));
-   }
-   path.closePath();
-   if(score===55){
-     const tear=new Path2D("M38 34 L60 51 58 43 77 68 94 74 78 76 83 99 65 84 67 92 51 73 37 69 50 63 Z");
-     path.addPath(tear);
-   }
-   const g=c.createLinearGradient(0,0,0,depth+9);
-   ["#84502e","#ddb883","#fff0ce","#f7d99f","#c59358","#83502c"].forEach((v,j)=>g.addColorStop(j/5,v));
-   c.fillStyle=g;c.fill(path,"evenodd");c.strokeStyle="#63381f";c.lineWidth=2;c.stroke(path);c.clip(path,"evenodd");
-   for(let j=0;j<depth+15;j+=2)line(-r,j,r,j,"#76471318",.6);
-   for(let i=-4;i<=4;i++){
-     const a=i*r/4;
-     c.beginPath();c.moveTo(a,0);c.quadraticCurveTo(a*.87,depth*.65,a,depth+18);
-     c.strokeStyle="#7c482376";c.lineWidth=1.3;c.setLineDash([3,2]);c.stroke();c.setLineDash([]);
-   }
-   for(let j=0;j<23;j++){
-     const a=r*(2*j/22-1),u=a*.74+slack*Math.sin(time*2+j)*8;
-     const bottom=j%2===0;
-     c.save();c.translate(a,bottom?depth+11:0);
-     c.rotate((bottom?-1:1)*(a-u)/depth);
-     const h=(bottom?-1:1)*depth*(.27+.43*Math.sin(j*71)**2);
-     const shade=c.createLinearGradient(-11,0,11,0);
-     shade.addColorStop(0,"#61311400");shade.addColorStop(.42,"#8a4a21aa");shade.addColorStop(.55,"#fff9d6");shade.addColorStop(1,"#fff6d600");
-     c.globalAlpha=.16+.44*slack;c.fillStyle=shade;c.beginPath();c.moveTo(-14,0);c.quadraticCurveTo(-3,h*.5,0,h);c.quadraticCurveTo(5,h*.42,13,0);c.fill();c.restore();
+   const draw=(name,h,alpha=1)=>{c.globalAlpha=alpha;c.drawImage(art(name),-r,0,2*r,h);c.globalAlpha=1;};
+   if(f===0)draw("sail-furled",32);
+   else if(score===55)draw("sail-torn",125);
+   else{
+     const h=32+93*f;
+     draw("sail-slack",h);
+     const taut=clamp(tension/.88,0,1);
+     if(taut>0)draw("sail-open",h,taut);
    }
    c.restore();
    if(f<1)for(let j=-2;j<=2;j++){
