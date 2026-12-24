@@ -1,3 +1,4 @@
+import { loadDeck, createDeck } from "../levels/shipRepair/shipDeckRuntime.js";
 import Phaser from "phaser";
 import { BaseScene } from "./BaseScene.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
@@ -10,7 +11,7 @@ import { queueShipHoldAssets, readShipHoldAssets } from "../levels/shipRepair/sh
 import { createShipHoldRuntime, HOLD_WIDTH, HOLD_HEIGHT } from "../levels/shipRepair/shipHoldRuntime.js";
 
 /**
- * Level 2, milestone 1: cargo hold. The approved v8 world remains 1080×630
+ * Level 2, cargo hold and deck. The approved v8 world remains 1080×630
  * logical pixels inside the ONE shared Phaser instance.
  * Deck arrival is an internal phase transition, not a level-completion event.
  */
@@ -20,6 +21,7 @@ export class ShipRepairScene extends BaseScene {
     }
 
     preload() {
+        this.deckPending = false;
         this.holdLoadError = null;
         const onError = file => {
             this.holdLoadError ??= new Error(`Could not load ${file?.key ?? "ship asset"}`);
@@ -27,16 +29,19 @@ export class ShipRepairScene extends BaseScene {
         this.load.on("loaderror", onError);
         this.registerCleanup(() => this.load.off("loaderror", onError));
         queueShipHoldAssets(this);
+        loadDeck(this);
     }
 
     create() {
         this.hold = null;
+        this.deck = null;
         this.hullResult = null;
         this.holdMetrics = null;
         this.holdInput = null;
         try {
             if (this.holdLoadError) throw this.holdLoadError;
             const assets = readShipHoldAssets(this);
+            this.deckAssets = assets;
             this.cameras.main.setBackgroundColor("#171411");
 
             const textureKey = `ship-hold-view-${this.attemptId}`;
@@ -75,28 +80,26 @@ export class ShipRepairScene extends BaseScene {
                 input,
                 getEffectVolume: () => this.audioManager?.getCategoryVolume("effect") ?? 0,
                 sharedAudioContext: this.audioManager?.soundManager?.context,
-                onFaultResolved: id => this.emitGameEvent(GAME_EVENTS.FAULT_RESOLVED, {
-                    faultId: `hull-breach-${id}`
-                }),
                 onPlankPlaced: () => this.publishHoldMetrics(),
                 onFlooded: () => {
                     this.publishHoldMetrics(true);
                     this.emitGameEvent(GAME_EVENTS.LEVEL_FAILED, { reason: "SHIP_FLOODED" });
                 },
                 onDeckReached: result => {
-                    // Future sails phase consumes this same-attempt payload.
+                    // Retain the hull score for the same attempt.
                     this.hullResult = {
                         hullQuality: result.hullQuality,
                         waterLevel: result.waterLevel
                     };
                     this.publishHoldMetrics(true);
-                    input.pause();
-                    // Do not emit LEVEL_COMPLETED or SHIP_READY=true here.
+                    this.deckPending = true;
                 }
             });
             this.registerCleanup(() => {
                 runtime.destroy();
                 this.hold = null;
+                this.deckAssets = null;
+                this.deck = null;
                 this.hullResult = null;
             });
 
@@ -113,7 +116,8 @@ export class ShipRepairScene extends BaseScene {
                 if (!this.isLevelStarted || this.isOutcomeEmitted ||
                     this.sys.isPaused() || !isGameFocused()) return;
                 event.preventDefault();
-                runtime.performAction();
+                if (this.deck) this.deck.action();
+                else runtime.performAction();
             };
             const preventScroll = event => {
                 if (this.isLevelStarted && !this.isOutcomeEmitted && !this.sys.isPaused() &&
@@ -121,15 +125,20 @@ export class ShipRepairScene extends BaseScene {
                     event.preventDefault();
                 }
             };
+            const onRelease = (_key, event) => {
+                if (event.timeStamp >= lastSpaceTime && !this.sys.isPaused()) this.deck?.release();
+            };
+            space.on("up", onRelease);
             space.on("down", onSpace);
             keyboard.on("keydown", preventScroll);
             const onPause = () => {
                 input.pause();
                 space.reset();
+                this.deck?.cancel();
                 runtime.pause();
             };
             const onResume = () => {
-                if (!this.hullResult && !this.isOutcomeEmitted) input.resume();
+                if (!this.isOutcomeEmitted) input.resume();
                 runtime.resume();
             };
             this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
@@ -137,6 +146,7 @@ export class ShipRepairScene extends BaseScene {
             const unsubscribe = subscribeGameSettings(() => runtime.updateAudio());
             this.registerCleanup(() => {
                 unsubscribe();
+                space.off("up", onRelease);
                 space.off("down", onSpace);
                 space.reset();
                 keyboard.off("keydown", preventScroll);
@@ -147,11 +157,6 @@ export class ShipRepairScene extends BaseScene {
             metrics.setMetric("hasHammer", true); // temporary dock-phase starting inventory
             metrics.setMetric("shipReady", false); // sails and departure still pending
             this.publishHoldMetrics(true);
-            for (const id of runtime.faultIds()) {
-                this.emitGameEvent(GAME_EVENTS.FAULT_CREATED, {
-                    faultId: `hull-breach-${id}`, faultType: "HOLE", message: "Hull breach"
-                });
-            }
             texture.refresh();
             this.markReady();
         } catch (error) {
@@ -168,7 +173,17 @@ export class ShipRepairScene extends BaseScene {
     }
 
     update(_time, delta) {
-        if (!this.isLevelStarted || this.isOutcomeEmitted || !this.hold || this.hullResult) return;
+        if (!this.isLevelStarted || this.isOutcomeEmitted || !this.hold) return;
+        if (this.deckPending) {
+            this.deckPending = false;
+            this.hold.pause();
+            this.deck = createDeck(this, this.deckAssets, this.hullResult);
+        }
+        if (this.deck) {
+            this.deck.update(delta);
+            this.holdTexture?.refresh();
+            return;
+        }
         this.hold.update(delta);
         this.publishHoldMetrics();
         this.holdTexture?.refresh();

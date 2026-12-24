@@ -1,0 +1,7 @@
+# Ready to Sail – deck additions
+New destination prefix: client/public/assets/sprites/props/ship-repair/deck/
+All three selected files are from supplied packages with CC0 1.0 notices (https://creativecommons.org/publicdomain/zero/1.0/).
+- water_v01.png ← 01-Terrain/Grassland/water_v01.png, rubberduck, https://opengameart.org/content/updated-grassland-tileset-stylized — original PNG; rectified, repeated and tinted in game.
+- steerwheel.png ← 04-Props/SteeringWheel/steerwheel.png, hc (hackcraft.de), https://opengameart.org/content/ship-steering-helm-vectorsprite — original PNG scaled in game.
+- cannon.png ← 04-Props/DefenseCannon/Cannon/Pirates!_DefenseCannon_sprites_and_source/Pirates!_DefenseCannon_sprites/Pirates!_DefenseCannon_rotation/Pirates!_DefenseCannon_sprite107.png, City Building Game Art (CityBuildingKit.com), https://opengameart.org/content/pirates-defense-cannon — trimmed transparent margins and resized proportionally to fit 320px.
+See original notices alongside this file. Retain existing hold and player credits; Pirate Swordswoman by vinish.dev https://vinish.dev/free-3d-models/pirates CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ rendered from 3D to 2D by the project, scaled and animated. Anchor and rope coil reuse the prior generated hold assets, subject to team approval. Ship render sheets inspected as reference only. No new audio. Sail cloth, rigging, platform geometry and wind are programmatic.

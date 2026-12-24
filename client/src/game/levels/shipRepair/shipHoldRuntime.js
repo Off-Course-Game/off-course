@@ -177,6 +177,9 @@ function advance(dt){
  if(game.mode!==RUN)return;
  let {x:dx,y:dy}=input.getMovementInput();
  if(suppressMovement){if(!dx&&!dy)suppressMovement=false;else {dx=0;dy=0}}
+
+ if(dy<0 && startClimb()) return;
+
  const running=input.isRunPressed();
  playerAnim='idle';
  // Arrow movement leaves repair mode without losing an attached plank or completed nails.
@@ -198,7 +201,6 @@ function performAction(){
  if(game.active){doStrike();return true}
  const h=closestHole();
  if(h){enterRepair(h);return true}
- if(nearExit())return startClimb();
  return false
 }
 // Original procedural sound design. No downloaded audio files or external runtime requests.
@@ -868,7 +870,7 @@ function hud(c){
  else if(h&&game.t<h.flashUntil&&game.lastMessage)msg=game.lastMessage;
  else if(game.active)msg='Space · Strike when the spray stops     ('+game.active.count+'/3)';
  else if(closestHole())msg=closestHole().plankPlaced?'Space · Resume repair':'Space · Attach repair plank';
- else if(nearExit())msg=exitReady()?'Space · Climb to deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';
+ else if(nearExit())msg=exitReady()?'↑ · Climb to deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';
  else if(game.mode===RUN)msg=exitReady()?'All leaks sealed · Follow the arrow to the ladder':'Follow the golden arrow to the next leak';
  if(msg){const len=msg.length*7.6+38;box(c,(SW-len)/2,SH-50,len,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32,15,msg==='Bent nail'?'#f2a78a':msg==='Straight nail'?'#ace4b8':'#edd8b6','center','bold')}
 }
