@@ -108,3 +108,148 @@ export function createForestArt(scene) {
     createGateInscription(scene, decorSprites);
     return decorSprites;
 }
+
+const OCCLUSION_ALPHA = 0.6;
+const FADE_DURATION = 150;
+const OCCLUSION_CHECK_INTERVAL = 80;
+
+export function createForestOcclusion(
+    scene,
+    player,
+    decorSprites
+) {
+    const candidates = decorSprites.filter((sprite, index) => {
+        const [asset] = CAVE_MAP.decor[index];
+
+        return /^(trees|rock|boulder|wall|caveRubble|shed|tent|menhir)/.test(asset);
+    });
+
+    const fading = new Map();
+
+    let targets = new Set();
+    let elapsed = OCCLUSION_CHECK_INTERVAL;
+
+    function coversPoint(sprite, point) {
+        const localX = point.x - sprite.x;
+        const localY = point.y - sprite.y;
+
+        if (
+            localX < 0 ||
+            localY < 0 ||
+            localX >= sprite.displayWidth ||
+            localY >= sprite.displayHeight
+        ) {
+            return false;
+        }
+
+        const textureX = Math.floor(
+            localX * sprite.width / sprite.displayWidth
+        );
+
+        const textureY = Math.floor(
+            localY * sprite.height / sprite.displayHeight
+        );
+
+        const alpha = scene.textures.getPixelAlpha(
+            textureX,
+            textureY,
+            sprite.texture.key,
+            sprite.frame.name
+        );
+
+        return alpha !== null && alpha >= 200;
+    }
+
+    function findOccludingObjects() {
+        if (!player.body) return new Set();
+
+        const x = player.body.center.x;
+        const y = player.body.bottom;
+
+        const points = [
+            { x, y: y - 60 },
+            { x: x - 5, y: y - 35 },
+            { x, y: y - 35 },
+            { x: x + 5, y: y - 35 },
+            { x, y: y - 10 }
+        ];
+
+        const covered = points.map(() => false);
+        const occluders = new Set();
+
+        for (const sprite of candidates) {
+            if (
+                !sprite.visible ||
+                sprite.depth <= player.depth
+            ) {
+                continue;
+            }
+
+            points.forEach((point, index) => {
+                if (coversPoint(sprite, point)) {
+                    covered[index] = true;
+                    occluders.add(sprite);
+                }
+            });
+        }
+
+        return covered.every(Boolean)
+            ? occluders
+            : new Set();
+    }
+
+    function update(delta) {
+        elapsed += delta;
+
+        if (elapsed >= OCCLUSION_CHECK_INTERVAL) {
+            elapsed = 0;
+            targets = findOccludingObjects();
+
+            for (const sprite of targets) {
+                if (!fading.has(sprite)) {
+                    fading.set(sprite, sprite.alpha);
+                }
+            }
+        }
+
+        for (const [sprite, originalAlpha] of fading) {
+            const hidden = targets.has(sprite);
+
+            const targetAlpha = hidden
+                ? originalAlpha * OCCLUSION_ALPHA
+                : originalAlpha;
+
+            const step =
+                originalAlpha *
+                (1 - OCCLUSION_ALPHA) *
+                delta / FADE_DURATION;
+
+            const difference = targetAlpha - sprite.alpha;
+
+            if (Math.abs(difference) <= step) {
+                sprite.setAlpha(targetAlpha);
+
+                if (!hidden) {
+                    fading.delete(sprite);
+                }
+            } else {
+                sprite.setAlpha(
+                    sprite.alpha + Math.sign(difference) * step
+                );
+            }
+        }
+    }
+
+    function destroy() {
+        for (const [sprite, originalAlpha] of fading) {
+            if (sprite.scene) {
+                sprite.setAlpha(originalAlpha);
+            }
+        }
+
+        fading.clear();
+        targets.clear();
+    }
+
+    return { update, destroy };
+}

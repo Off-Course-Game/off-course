@@ -14,7 +14,8 @@ import {
 import {
     CAVE_MAP,
     loadForestAssets,
-    createForestArt
+    createForestArt,
+    createForestOcclusion
 } from "./forestEnvironment.js";
 
 export class CaveScene extends BaseScene {
@@ -22,6 +23,7 @@ export class CaveScene extends BaseScene {
         super("CaveScene");
         this.playerRuntime = null;
         this.forestInteractions = null;
+        this.forestOcclusion = null;
     }
 
     preload() {
@@ -60,6 +62,12 @@ export class CaveScene extends BaseScene {
 
         this.playerRuntime.registerObstacle(obstacles);
 
+        this.forestOcclusion = createForestOcclusion(
+            this,
+            this.playerRuntime.player,
+            decorSprites
+        );
+
         this.forestInteractions = createForestInteractions(
             this,
             CAVE_MAP,
@@ -68,6 +76,9 @@ export class CaveScene extends BaseScene {
         );
 
         this.registerCleanup(() => {
+            this.forestOcclusion?.destroy();
+            this.forestOcclusion = null;
+
             this.playerRuntime?.destroy();
             this.playerRuntime = null;
             this.forestInteractions = null;
@@ -117,6 +128,7 @@ export class CaveScene extends BaseScene {
 
     update(time, delta) {
         this.playerRuntime?.update(delta);
+        this.forestOcclusion?.update(delta);
         this.forestInteractions?.update(delta);
         const animationKey =
             this.playerRuntime?.player?.anims?.currentAnim?.key;
