@@ -1,23 +1,36 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
-import { useAuth } from '../hooks/useAuth.js';
-import { GuestOnlyRoute, ProtectedRoute, TutorialCompletedRoute } from './RouteGuards.jsx';
+import { useAuth } from "../hooks/useAuth.js";
+import {
+  GuestOnlyRoute,
+  ProtectedRoute,
+  TutorialCompletedRoute,
+} from "./RouteGuards.jsx";
 
-vi.mock('../hooks/useAuth.js', () => ({ useAuth: vi.fn() }));
+vi.mock("../hooks/useAuth.js", () => ({ useAuth: vi.fn() }));
 
 afterEach(cleanup);
 
 function setSession(isAuthenticated) {
   vi.mocked(useAuth).mockReturnValue({
     isAuthenticated,
-    status: isAuthenticated ? 'authenticated' : 'anonymous',
+    status: isAuthenticated ? "authenticated" : "anonymous",
     revision: 1,
     error: null,
     user: isAuthenticated ? { tutorialCompleted: false } : null,
+    requestProtected: vi.fn().mockResolvedValue({
+      progress: {
+        currentLevel: 1,
+        completedLevels: [],
+        gameCompleted: false,
+        shipState: null,
+        levelResults: [],
+      },
+    }),
   });
 }
 
@@ -41,32 +54,36 @@ function renderRoutes(path) {
   );
 }
 
-describe('RouteGuards', () => {
-  it('redirects unauthenticated access to the protected status route', async () => {
+describe("RouteGuards", () => {
+  it("redirects unauthenticated access to the protected status route", async () => {
     setSession(false);
-    renderRoutes('/status');
+    renderRoutes("/status");
 
-    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Player Status' })).toBeNull();
+    expect(
+      await screen.findByRole("heading", { name: "Welcome" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Player Status" })).toBeNull();
   });
 
-  it.each(['/', '/login'])(
-    'redirects an authenticated user away from guest-only route %s',
+  it.each(["/", "/login"])(
+    "redirects an authenticated user away from guest-only route %s",
     async (path) => {
       setSession(true);
       renderRoutes(path);
 
       expect(
-        await screen.findByRole('heading', { name: 'Player Status' }),
+        await screen.findByRole("heading", { name: "Player Status" }),
       ).toBeTruthy();
     },
   );
 
   // Temporary E03 behavior: update when mandatory onboarding is restored.
-  it('allows authenticated access before tutorial completion while onboarding is deferred', () => {
+  it("allows authenticated access before tutorial completion while onboarding is deferred", async () => {
     setSession(true);
-    renderRoutes('/status');
+    renderRoutes("/status");
 
-    expect(screen.getByRole('heading', { name: 'Player Status' })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Player Status" }),
+    ).toBeTruthy();
   });
 });
