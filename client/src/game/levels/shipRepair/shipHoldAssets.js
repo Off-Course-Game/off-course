@@ -1,0 +1,63 @@
+import { loadPlayerAssets } from "../../utils/playerAssets.js";
+
+const PREFIX = "pirate-swordswoman-256px";
+const PLAYER_BASE = "/assets/sprites/player";
+const PLAYER_ACTIONS = ["idle", "walk", "run"];
+
+// Set to false and refresh the page to restore the original artwork.
+const USE_HOLD_ART = true;
+const HOLD_ART = [
+    "anchor",
+    "rope-coil",
+    "rope-hanging"
+];
+const extraImages = Object.fromEntries(HOLD_ART.map(name => [
+    name, [`ship-hold-art-${name}`, `/assets/sprites/props/ship-repair/hold/${name}.png`]
+]));
+
+const OBJECT_IMAGES = Object.freeze({
+    ...(USE_HOLD_ART ? extraImages : {}),
+    floor: ["ship-hold-floor", "/assets/tilesets/ship-repair/Floor_Wood_02-128x64.png"],
+    props: ["ship-hold-props", "/assets/sprites/props/ship-repair/medieval_props_128x64_no_shadow.png"],
+    hammer: ["ship-hold-hammer", "/assets/sprites/props/ship-repair/hammer.png"]
+});
+
+export function queueShipHoldAssets(scene) {
+    // Reuse shared atlases and keys; we also need the unmodified JSON metadata
+    // for the v8 Canvas renderer (pivots, frame rectangles and source FPS).
+    if (PLAYER_ACTIONS.some(action => !scene.textures.exists(`player-${action}`))) {
+        loadPlayerAssets(scene);
+    }
+    for (const [key, url] of Object.values(OBJECT_IMAGES)) {
+        if (!scene.textures.exists(key)) scene.load.image(key, url);
+    }
+    for (const action of PLAYER_ACTIONS) {
+        const key = `ship-hold-atlas-${action}`;
+        if (!scene.cache.json.exists(key)) {
+            scene.load.json(key, `${PLAYER_BASE}/${PREFIX}-${action}.json`);
+        }
+    }
+}
+
+export function readShipHoldAssets(scene) {
+    const images = {};
+    const atlas = {};
+    function source(key) {
+        if (!scene.textures.exists(key)) throw new Error(`Missing texture: ${key}`);
+        const image = scene.textures.get(key).getSourceImage();
+        if (!image?.width || !image?.height) throw new Error(`Invalid texture: ${key}`);
+        return image;
+    }
+    for (const [name, [key]] of Object.entries(OBJECT_IMAGES)) {
+        images[name] = source(key);
+    }
+    for (const action of PLAYER_ACTIONS) {
+        images[action] = source(`player-${action}`);
+        const data = scene.cache.json.get(`ship-hold-atlas-${action}`);
+        if (!data?.frames || !data?.meta?.grab3d?.clips?.[0]?.fps) {
+            throw new Error(`Invalid player metadata: ${action}`);
+        }
+        atlas[action] = data;
+    }
+    return { images, atlas };
+}

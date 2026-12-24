@@ -1,0 +1,19 @@
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Isometric Medieval Props
+Creator: rubberduck
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/isometric-medieval-props
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+medieval_props_sheets.zip; medieval_props_single.zip; corresponding extracted folders
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Creator acknowledges CC0 components by Daniel Andersson (Medieval Containers, Medieval Props Packs 1 and 2), yd (Three Barrels), and Lucian Pavel (Heavy Greatsword, Kite Shield, Round Shield, Short Sword). See source page for links.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
