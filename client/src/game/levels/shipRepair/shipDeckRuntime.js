@@ -8,7 +8,7 @@ const root = "/assets/sprites/props/ship-repair/deck/";
 const files = {sea:"water_v01", helm:"helm-v2", gun:"cannon-v2",
   "bow-cannon":"bow-cannon", "mast-pole":"mast-pole", "mast-band":"mast-band", "mast-wrap":"mast-wrap",
   "mast-foot":"mast-foot", "crows-nest":"crows-nest", "capstan":"capstan", "capstan-cap":"capstan-cap",
-  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", "storm-cloud":"storm-cloud",
+  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", "wind-oil":"wind-oil", 
   "sail-furled":"sail-furled", "sail-frames":"sail-frames", "ladder-tile":"ladder-tile",
   "mast-flag":"mast-flag", "mast-finial":"mast-finial", "zip-rope":"zip-rope",
   "zip-pulley":"zip-pulley", "zip-handle":"zip-handle", "zip-post":"zip-post"};
@@ -589,56 +589,6 @@ export function createDeck(scene,assets,hull){
      ellipse(ax-30+(i*23)%60,top+70+k*(water-top-60),1.6,4,"#d9fbf6cc");
    }
  }
- function bolt(a,b,u,v,seed){
-   const points=[[a,b]];
-   for(let i=1;i<6;i++)points.push([mix(a,u,i/6)+Math.sin(seed*13+i*7.3)*7,mix(b,v,i/6)]);
-   points.push([u,v]);
-   for(const [col,w] of [["rgba(150,200,255,.3)",6],["#bfe3ff",2.2],["#ffffff",.9]]){
-     c.beginPath();c.moveTo(a,b);for(const p of points)c.lineTo(p[0],p[1]);
-     c.strokeStyle=col;c.lineWidth=w;c.stroke();
-   }
- }
- function storm(){
-   const f=clamp((time-wind.start)/wind.duration,0,1),b=base(masts[index].x)-height(tier);
-   const sway=Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46), appear=clamp(f*6,0,1);
-   c.save();c.lineCap="round";c.lineJoin="round";
-   // where it will strike: fills in as the storm gets closer
-   c.beginPath();c.ellipse(wind.x,b-1,wind.radius,6,0,0,Math.PI*2);
-   c.fillStyle="rgba(40,30,80,"+(.12+.3*f)+")";c.fill();
-   c.strokeStyle="rgba(176,208,255,"+(.3+.5*f)+")";c.lineWidth=1.2;
-   c.setLineDash([5,5]);c.lineDashOffset=-time*18;c.stroke();c.setLineDash([]);
-   c.translate(wind.x+sway,b-37-125*(1-f));c.globalAlpha=appear;
-   const aura=c.createRadialGradient(0,-8,4,0,-8,62);
-   aura.addColorStop(0,"rgba(90,80,170,.38)");aura.addColorStop(1,"rgba(90,80,170,0)");ellipse(0,-8,62,62,aura);
-   // rain
-   c.lineWidth=.9;c.strokeStyle="rgba(190,225,255,.55)";
-   for(let i=0;i<16;i++){
-     const k=(time*2.1+i*.173)%1, px=-38+(i*29)%76, py=-22+k*56;
-     c.beginPath();c.moveTo(px,py);c.lineTo(px-3,py+8);c.stroke();
-   }
-   // twisting funnel, wide at the cloud and narrow at the tip
-   for(let i=0;i<13;i++){
-     const k=i/12, w=mix(29,4,Math.pow(k,.8)), y=-28+k*63, ox=Math.sin(time*7+i*.65)*5*k;
-     const a=time*(9+k*5)+i*1.9;
-     c.beginPath();c.ellipse(ox,y,w,2.5+w*.16,-.08,a,a+4.4);
-     c.strokeStyle=i%3===0?"rgba(225,242,255,.95)":i%3===1?"rgba(140,170,230,.8)":"rgba(82,70,150,.85)";
-     c.lineWidth=2.8-k*1.4;c.stroke();
-   }
-   // flying debris
-   for(let i=0;i<6;i++){
-     const a=time*6+i*1.05, k=(i+.5)/6, w=mix(34,9,k);
-     ellipse(Math.cos(a)*w,-22+k*52+Math.sin(a)*4,1.7,1.1,i%2?"#d9b77c":"#eaf6ff");
-   }
-   c.drawImage(art("storm-cloud"),-50,-66+Math.sin(time*3)*1.5,100,58);
-   // lightning: flickers, more often just before the strike
-   const flicker=Math.sin(time*23)+Math.sin(time*37);
-   if(flicker>(f>.72?.7:1.6)){
-     const lit=c.createRadialGradient(0,-34,0,0,-34,30);lit.addColorStop(0,"rgba(215,235,255,.4)");lit.addColorStop(1,"rgba(215,235,255,0)");ellipse(0,-34,30,30,lit);
-     bolt(-12,-24,-22,14,Math.floor(time*12));
-     if(f>.72)bolt(14,-24,9,32,Math.floor(time*12)+3);
-   }
-   c.restore();
- }
  function draw(){
    const sail=mode==="depart"?Math.pow(Math.max(0,elapsed-2.1),2)*99:0;
    c.save();c.translate((-camX-time*12-sail)%480-480,(-camY*.5+time*5)%480-480);
@@ -708,7 +658,16 @@ export function createDeck(scene,assets,hull){
        c.restore();
      }
    }
-   if(wind)storm();
+   if(wind){
+     const f=(time-wind.start)/wind.duration,b=base(masts[index].x)-height(tier);
+     c.save();c.translate(wind.x,b);
+     c.translate(Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46),-37-125*(1-f));
+     c.scale(.65,.65);
+     // 24 oil-painted frames of one turn; same shape, size and spin as before.
+     const frame=Math.floor((time*5%(Math.PI*2))/(Math.PI*2)*24)%24;
+     c.drawImage(art("wind-oil"),frame%6*192,Math.floor(frame/6)*192,192,192,-24,-24,48,48);
+     c.restore();
+   }
    c.restore();
    c.restore();
    let tip=task(),m=masts[index];
