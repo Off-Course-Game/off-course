@@ -13,6 +13,75 @@ const SAVED_METRICS = {
   5: ["puzzlesSolved", "puzzleProgress", "treasureReady"],
 };
 
+
+function isConsistentProgress(progress) {
+  if (
+    !progress ||
+    !Array.isArray(progress.completedLevels) ||
+    !Array.isArray(progress.levelResults)
+  ) {
+    return false;
+  }
+
+  const { completedLevels, levelResults, currentLevel,
+    gameCompleted, shipState } = progress;
+
+  const count = completedLevels.length;
+
+  if (
+    count > 5 ||
+    !completedLevels.every((id, index) => id === index + 1) ||
+    currentLevel !== Math.min(count + 1, 5) ||
+    gameCompleted !== (count === 5) ||
+    levelResults.length !== count
+  ) {
+    return false;
+  }
+
+  for (const levelId of completedLevels) {
+    const entries = levelResults.filter(
+      (entry) => entry?.levelId === levelId
+    );
+
+    if (entries.length !== 1) {
+      return false;
+    }
+
+    const { metrics } = entries[0];
+
+    if (
+      !metrics ||
+      typeof metrics !== "object" ||
+      Array.isArray(metrics) ||
+      !SAVED_METRICS[levelId].every(
+        (key) => Object.hasOwn(metrics, key)
+      )
+    ) {
+      return false;
+    }
+  }
+
+  if (count < 2) {
+    return shipState === null;
+  }
+
+  const level2Result = levelResults.find(
+    (entry) => entry.levelId === 2
+  );
+
+  return (
+    shipState !== null &&
+    typeof shipState === "object" &&
+    !Array.isArray(shipState) &&
+    Object.keys(shipState).length === 1 &&
+    Number.isFinite(shipState.shipIntegrity) &&
+    shipState.shipIntegrity > 0 &&
+    shipState.shipIntegrity <= 100 &&
+    shipState.shipIntegrity === level2Result.metrics.shipIntegrity
+  );
+}
+
+
 export function ProgressProvider({ children }) {
   const { requestProtected } = useAuth();
 
@@ -32,8 +101,8 @@ export function ProgressProvider({ children }) {
       try {
         const data = await requestRef.current("/game/progress");
 
-        if (!data.progress || !Array.isArray(data.progress.completedLevels)) {
-          throw new Error("Invalid progress");
+        if (!isConsistentProgress(data?.progress)) {
+          throw new ApiError("INVALID_RESPONSE");
         }
 
         if (active) {
@@ -54,6 +123,17 @@ export function ProgressProvider({ children }) {
   async function saveCompletedLevel(levelId, result, retry = false) {
     const request = requestProtected;
 
+    async function readValidatedProgress() {
+      const data = await request("/game/progress");
+
+      if (!isConsistentProgress(data?.progress)) {
+        throw new ApiError("INVALID_RESPONSE");
+      }
+
+      return data.progress;
+    }
+
+
     const body = {
       metrics: Object.fromEntries(
         SAVED_METRICS[levelId].map((key) => [key, result.metrics[key]]),
@@ -65,11 +145,10 @@ export function ProgressProvider({ children }) {
         shipIntegrity: result.shipState?.shipIntegrity,
       };
     }
-
     function acceptConfirmedProgress(updated) {
       if (
-        !updated?.completedLevels?.includes(levelId) ||
-        !updated.levelResults?.some((entry) => entry.levelId === levelId)
+        !isConsistentProgress(updated) ||
+        !updated.completedLevels.includes(levelId)
       ) {
         return null;
       }
@@ -78,18 +157,23 @@ export function ProgressProvider({ children }) {
       return updated;
     }
 
+
+
     // Before retrying, check whether the previous save succeeded.
     if (retry) {
-      const { progress: latest } = await request("/game/progress");
+      const latest = await readValidatedProgress();
 
       const confirmed = acceptConfirmedProgress(latest);
 
-      if (confirmed) return confirmed;
+      if (confirmed) {
+        return confirmed;
+      }
 
       if (latest.currentLevel !== levelId || latest.gameCompleted) {
         throw new ApiError("LEVEL_LOCKED", 409);
       }
     }
+
 
     try {
       const data = await request(`/game/levels/${levelId}/complete`, {
@@ -112,14 +196,18 @@ export function ProgressProvider({ children }) {
           "INVALID_RESPONSE",
           "LEVEL_ALREADY_COMPLETED",
           "GAME_ALREADY_COMPLETED",
-        ].includes(error.code) || error.status >= 500;
+        ].includes(error.code) ||
+        error.status === 409 ||
+        error.status >= 500;
 
       if (uncertain) {
-        const { progress: latest } = await request("/game/progress");
+        const latest = await readValidatedProgress();
 
         const confirmed = acceptConfirmedProgress(latest);
 
-        if (confirmed) return confirmed;
+        if (confirmed) {
+          return confirmed;
+        }
       }
 
       throw error;

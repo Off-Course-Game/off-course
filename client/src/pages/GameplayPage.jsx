@@ -43,20 +43,27 @@ function GameplayLevel({ levelId }) {
       await saveCompletedLevel(completion.levelId, completion.result, retry);
 
       setSaveStatus("SAVED");
+
     } catch (error) {
       setSaveStatus("SAVE_FAILED");
 
-      setCanRetrySave(
+      const isTemporaryError =
         error.status >= 500 ||
-          ["NETWORK_ERROR", "REQUEST_TIMEOUT", "INVALID_RESPONSE"].includes(
-            error.code,
-          ),
-      );
+        ["NETWORK_ERROR", "REQUEST_TIMEOUT", "INVALID_RESPONSE"].includes(
+          error.code,
+        );
+
+      const isBlockedError =
+        [400, 401, 403, 429].includes(error.status) ||
+        error.code === "STALE_SESSION";
+
+      setCanRetrySave(isTemporaryError && !isBlockedError);
 
       console.error("Progress save failed:", error);
     } finally {
       savingRef.current = false;
     }
+
   }
 
   function handleOutcome(nextOutcome) {

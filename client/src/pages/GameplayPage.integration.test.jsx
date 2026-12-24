@@ -147,6 +147,145 @@ afterEach(cleanup);
 
 //actual tests
 describe("E06 gameplay integration", () => {
+
+  it.each([
+    [
+      "incorrect current level",
+      () => ({
+        ...progressAfter(1),
+        currentLevel: 4,
+      }),
+    ],
+    [
+      "skipped level",
+      () => ({
+        ...progressAfter(2),
+        completedLevels: [1, 3],
+      }),
+    ],
+    [
+      "duplicate completed level",
+      () => ({
+        ...progressAfter(2),
+        completedLevels: [1, 1],
+      }),
+    ],
+    [
+      "missing level result",
+      () => ({
+        ...progressAfter(1),
+        levelResults: [],
+      }),
+    ],
+    [
+      "duplicate level result",
+      () => ({
+        ...progressAfter(2),
+        levelResults: [
+          progressAfter(1).levelResults[0],
+          progressAfter(1).levelResults[0],
+        ],
+      }),
+    ],
+    [
+      "missing required metric",
+      () => ({
+        ...progressAfter(1),
+        levelResults: [
+          { levelId: 1, metrics: { score: 1000 } },
+        ],
+      }),
+    ],
+    [
+      "premature game completion",
+      () => ({
+        ...progressAfter(1),
+        gameCompleted: true,
+      }),
+    ],
+    [
+      "unexpected ship state",
+      () => ({
+        ...progressAfter(1),
+        shipState: { shipIntegrity: 85 },
+      }),
+    ],
+    [
+      "missing ship state",
+      () => ({
+        ...progressAfter(2),
+        shipState: null,
+      }),
+    ],
+    [
+      "inconsistent ship integrity",
+      () => ({
+        ...progressAfter(2),
+        shipState: { shipIntegrity: 40 },
+      }),
+    ],
+  ])("rejects progress with %s", async (_, createProgress) => {
+    requestProtected.mockResolvedValueOnce({
+      progress: createProgress(),
+    });
+
+    render(
+      <MemoryRouter>
+        <ProgressProvider>
+          <ProgressProbe />
+        </ProgressProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Could not load progress",
+      }),
+    ).toBeTruthy();
+
+    expect(screen.queryByTestId("level-2")).toBeNull();
+    expect(postCalls()).toHaveLength(0);
+  });
+
+  it("does not unlock the next level after an inconsistent save response", async () => {
+    mount();
+
+    requestProtected
+      .mockResolvedValueOnce({
+        progress: {
+          ...progressAfter(1),
+          currentLevel: 4,
+        },
+      })
+      .mockResolvedValueOnce({
+        progress: progressAfter(0),
+      });
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Win attempt",
+      }),
+    );
+
+    await screen.findByRole("button", {
+      name: "Retry Save",
+    });
+
+    expect(screen.getByTestId("level-2").textContent)
+      .toBe("locked");
+
+    expect(
+      screen.queryByRole("button", {
+        name: "Next Level",
+      }),
+    ).toBeNull();
+
+    expect(screen.getByRole("alert").textContent)
+      .toContain("Your progress could not be confirmed.");
+
+    expect(postCalls()).toHaveLength(1);
+  });
+
   it("blocks a locked level", async () => {
     mount(0, 2);
 
@@ -279,6 +418,136 @@ describe("E06 gameplay integration", () => {
 
     expect(postCalls()).toHaveLength(1);
   });
+
+
+  it("recovers after both save and reconciliation fail", async () => {
+    mount();
+
+    requestProtected
+      .mockRejectedValueOnce(new ApiError("REQUEST_TIMEOUT"))
+      .mockRejectedValueOnce(new ApiError("NETWORK_ERROR"))
+      .mockResolvedValueOnce({
+        progress: progressAfter(1),
+      });
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Win attempt",
+      }),
+    );
+
+    const retry = await screen.findByRole("button", {
+      name: "Retry Save",
+    });
+
+    expect(screen.getByTestId("level-2").textContent)
+      .toBe("locked");
+
+    fireEvent.click(retry);
+
+    await screen.findByText("Progress saved successfully.");
+
+    expect(screen.getByTestId("level-2").textContent)
+      .toBe("available");
+
+    expect(postCalls()).toHaveLength(1);
+  });
+
+  it("does not submit another save when retry reconciliation is invalid", async () => {
+    mount();
+
+    requestProtected
+      .mockRejectedValueOnce(new ApiError("REQUEST_TIMEOUT"))
+      .mockResolvedValueOnce({
+        progress: progressAfter(0),
+      })
+      .mockResolvedValueOnce({
+        progress: {
+          ...progressAfter(0),
+          currentLevel: 3,
+        },
+      });
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Win attempt",
+      }),
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Retry Save",
+      }),
+    );
+
+    await screen.findByRole("button", {
+      name: "Retry Save",
+    });
+
+    expect(postCalls()).toHaveLength(1);
+
+    expect(screen.getByTestId("level-2").textContent)
+      .toBe("locked");
+  });
+
+  it("reconciles a completion conflict without another POST", async () => {
+    mount();
+
+    requestProtected
+      .mockRejectedValueOnce(
+        new ApiError("LEVEL_ALREADY_COMPLETED", 409),
+      )
+      .mockResolvedValueOnce({
+        progress: progressAfter(1),
+      });
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Win attempt",
+      }),
+    );
+
+    await screen.findByText("Progress saved successfully.");
+
+    expect(postCalls()).toHaveLength(1);
+
+    expect(screen.getByTestId("level-2").textContent)
+      .toBe("available");
+  });
+
+  it.each([400, 401, 403, 429])(
+    "does not offer retry for a blocked HTTP status %s",
+    async (status) => {
+      mount();
+
+      requestProtected
+        .mockRejectedValueOnce(
+          new ApiError("REQUEST_TIMEOUT"),
+        )
+        .mockRejectedValueOnce(
+          new ApiError("INVALID_RESPONSE", status),
+        );
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: "Win attempt",
+        }),
+      );
+
+      await screen.findByRole("alert");
+
+      expect(
+        screen.queryByRole("button", {
+          name: "Retry Save",
+        }),
+      ).toBeNull();
+
+      expect(screen.getByTestId("level-2").textContent)
+        .toBe("locked");
+
+      expect(postCalls()).toHaveLength(1);
+    },
+  );
 
   it("passes confirmed ship state from level 2 to level 3", async () => {
     mount(1, 2);
