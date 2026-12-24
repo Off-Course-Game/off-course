@@ -1,22 +1,36 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
 
-import PlayerStatusPage from './PlayerStatusPage.jsx';
-import { useAuth } from '../hooks/useAuth.js';
+import PlayerStatusPage from "./PlayerStatusPage.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 
-vi.mock('../hooks/useAuth.js', () => ({ useAuth: vi.fn() }));
+vi.mock("../hooks/useAuth.js", () => ({ useAuth: vi.fn() }));
 
-vi.mock('../mocks/mockProgress.js', () => ({
-  MOCK_LEVEL_STATUSES: {
-    1: 'completed',
-    2: 'completed',
-    3: 'completed',
-    4: 'available',
-    5: 'locked',
-  },
+vi.mock("../hooks/useProgress.js", () => ({
+  useProgress: () => ({
+    progress: {
+      currentLevel: 4,
+      completedLevels: [1, 2, 3],
+      gameCompleted: false,
+      shipState: { shipIntegrity: 85 },
+    },
+    levelStatuses: {
+      1: "completed",
+      2: "completed",
+      3: "completed",
+      4: "available",
+      5: "locked",
+    },
+  }),
 }));
 
 const requestProtected = vi.fn();
@@ -29,7 +43,7 @@ beforeEach(() => {
   logout.mockReset().mockResolvedValue({});
 
   vi.mocked(useAuth).mockReturnValue({
-    user: { characterName: 'Marina' },
+    user: { characterName: "Marina" },
     requestProtected,
     refreshSession,
     logout,
@@ -45,10 +59,13 @@ function TestGameplayDestination() {
 
 function renderStatus() {
   return render(
-    <MemoryRouter initialEntries={['/status']}>
+    <MemoryRouter initialEntries={["/status"]}>
       <Routes>
         <Route path="/status" element={<PlayerStatusPage />} />
-        <Route path="/gameplay/:levelId" element={<TestGameplayDestination />} />
+        <Route
+          path="/gameplay/:levelId"
+          element={<TestGameplayDestination />}
+        />
         <Route path="/" element={<h1>Welcome</h1>} />
       </Routes>
     </MemoryRouter>,
@@ -56,40 +73,45 @@ function renderStatus() {
 }
 
 function updateName(name) {
-  fireEvent.click(screen.getByRole('button', { name: /edit profile/i }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Character name' }), {
+  fireEvent.click(screen.getByRole("button", { name: /edit profile/i }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Character name" }), {
     target: { value: name },
   });
-  fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+  fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
 }
 
-describe('PlayerStatusPage', () => {
+describe("PlayerStatusPage", () => {
   it.each([
-    'Behind Enemy Lines, available',
-    'Stage 4: Behind Enemy Lines, available',
-  ])('navigates to the available gameplay route from %s', async (buttonName) => {
+    "Behind Enemy Lines, available",
+    "Stage 4: Behind Enemy Lines, available",
+  ])(
+    "navigates to the available gameplay route from %s",
+    async (buttonName) => {
+      renderStatus();
+
+      fireEvent.click(screen.getByRole("button", { name: buttonName }));
+
+      expect(
+        await screen.findByRole("heading", { name: "Gameplay level 4" }),
+      ).toBeTruthy();
+    },
+  );
+
+  it("updates the profile through the protected API and refreshes the session", async () => {
     renderStatus();
 
-    fireEvent.click(screen.getByRole('button', { name: buttonName }));
-
-    expect(
-      await screen.findByRole('heading', { name: 'Gameplay level 4' }),
-    ).toBeTruthy();
-  });
-
-  it('updates the profile through the protected API and refreshes the session', async () => {
-    renderStatus();
-
-    updateName('Captain');
+    updateName("Captain");
 
     await waitFor(() => {
       expect(requestProtected).toHaveBeenCalledTimes(1);
-      expect(requestProtected).toHaveBeenCalledWith('/users/me', {
-        method: 'PATCH',
-        body: { characterName: 'Captain' },
+      expect(requestProtected).toHaveBeenCalledWith("/users/me", {
+        method: "PATCH",
+        body: { characterName: "Captain" },
       });
       expect(refreshSession).toHaveBeenCalledTimes(1);
-      expect(screen.queryByRole('textbox', { name: 'Character name' })).toBeNull();
+      expect(
+        screen.queryByRole("textbox", { name: "Character name" }),
+      ).toBeNull();
     });
 
     expect(requestProtected.mock.invocationCallOrder[0]).toBeLessThan(
@@ -97,26 +119,26 @@ describe('PlayerStatusPage', () => {
     );
   });
 
-  it('reports a failed profile update without refreshing the session', async () => {
-    requestProtected.mockRejectedValue(new Error('Network failure'));
+  it("reports a failed profile update without refreshing the session", async () => {
+    requestProtected.mockRejectedValue(new Error("Network failure"));
     renderStatus();
 
-    updateName('Captain');
+    updateName("Captain");
 
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(await screen.findByRole("alert")).toBeTruthy();
     expect(refreshSession).not.toHaveBeenCalled();
-    expect(screen.getByRole('textbox', { name: 'Character name' }).value).toBe(
-      'Captain',
+    expect(screen.getByRole("textbox", { name: "Character name" }).value).toBe(
+      "Captain",
     );
   });
 
-  it('logs out using the shared authentication system and returns home', async () => {
+  it("logs out using the shared authentication system and returns home", async () => {
     renderStatus();
 
-    fireEvent.click(screen.getByRole('button', { name: /log out/i }));
+    fireEvent.click(screen.getByRole("button", { name: /log out/i }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Welcome' }),
+      await screen.findByRole("heading", { name: "Welcome" }),
     ).toBeTruthy();
     expect(logout).toHaveBeenCalledTimes(1);
   });

@@ -5,6 +5,8 @@ import { useAuth } from "../hooks/useAuth.js";
 import { AuthGuard } from "../components/auth/AuthGuard.jsx";
 import { AuthSessionNotice } from "../components/auth/AuthSessionNotice.jsx";
 
+import { ProgressProvider } from "../context/ProgressProvider.jsx";
+
 export function GuestOnlyRoute({ authForm = false }) {
   const {
     status,
@@ -36,7 +38,9 @@ export function GuestOnlyRoute({ authForm = false }) {
 export function ProtectedRoute() {
   return (
     <AuthGuard unauthenticated={<Navigate to="/" replace />}>
-      <Outlet />
+      <ProgressProvider>
+        <Outlet />
+      </ProgressProvider>
     </AuthGuard>
   );
 }
