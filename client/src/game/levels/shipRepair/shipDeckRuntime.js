@@ -5,7 +5,10 @@ const mix = (a,b,f) => a+(b-a)*f;
 const height = i => 160*(i+1);
 const width = x => 184 + 28*Math.sin(x/2900*Math.PI) - Math.max(0,x-2550)*.37;
 const root = "/assets/sprites/props/ship-repair/deck/";
-const files = {sea:"water_v01", helm:"steerwheel", gun:"cannon",
+const files = {sea:"water_v01", helm:"helm-v2", gun:"cannon-v2",
+  "bow-cannon":"bow-cannon", "mast-pole":"mast-pole", "mast-band":"mast-band", "mast-wrap":"mast-wrap",
+  "mast-foot":"mast-foot", "crows-nest":"crows-nest", "capstan":"capstan", "capstan-cap":"capstan-cap",
+  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip",
   "sail-furled":"sail-furled", "sail-frames":"sail-frames", "ladder-tile":"ladder-tile",
   "mast-flag":"mast-flag", "mast-finial":"mast-finial", "zip-rope":"zip-rope",
   "zip-pulley":"zip-pulley", "zip-handle":"zip-handle", "zip-post":"zip-post"};
@@ -225,28 +228,7 @@ export function createDeck(scene,assets,hull){
    }
  }
  function bowCannon(){
-   c.save();c.translate(2824,-4);
-   ellipse(22,0,82,14,"#381d13a3");
-   yard(-39,-41,109,31);yard(-45,-19,125,10);
-   for(const a of [-22,55]){
-     ellipse(a,-13,19,19,ink);ellipse(a,-13,15,15,"#b46b36");
-     ellipse(a,-13,12,12,"#512c1e");
-     for(let i=0;i<8;i++)line(a,-13,a+13*Math.cos(i*.785),-13+13*Math.sin(i*.785),"#d18846",3);
-     ellipse(a,-13,6,6,ink);ellipse(a,-13,4,4,gold);
-   }
-   c.translate(8,-49);c.rotate(-.21);
-   const steel=c.createLinearGradient(0,-26,0,23);
-   ["#15181f","#425567","#96a5a7","#384959","#131e28","#0c1015","#4e4036"].forEach((v,i)=>steel.addColorStop(i/6,v));
-   ellipse(-48,0,12,9,gold);ellipse(-25,0,24,24,steel);
-   c.beginPath();c.moveTo(-25,-24);c.lineTo(143,-15);c.lineTo(143,15);c.lineTo(-25,24);c.fillStyle=steel;c.fill();
-   for(const a of [-25,-19,17,85,124,136]){
-     const h=25-(a+25)*.05;
-     line(a,-h,a,h,ink,7);line(a,-h,a,h,"#b07836",5);line(a,-h+2,a,-h+10,"#ffe6a4",4);
-   }
-   ellipse(145,0,11,20,ink);ellipse(146,0,10,18,gold);
-   ellipse(148,0,8,14,"#543624");ellipse(150,1,6,12,"#090e13");
-   ellipse(0,8,11,11,ink);ellipse(0,8,8,8,gold);ellipse(0,8,5,5,"#60331c");
-   c.restore();
+   c.drawImage(art("bow-cannon"),2766,-116,220,130);
  }
  // Near side of the ship: from the deck edge down to the waterline.
  const keel=a=>a<340?392-150*((340-a)/325)**2:a>2560?392-392*((a-2560)/420)**2.2:392;
@@ -278,7 +260,7 @@ export function createDeck(scene,assets,hull){
      beam(a,rim(a),16,keel(a)-rim(a));
      for(let t=.12;t<.95;t+=.16){ellipse(a+8,at(t)(a),4,4,ink);ellipse(a+8,at(t)(a),2.6,2.6,gold);}
    }
-   for(let a=375;a<2500;a+=250){   // gun ports
+   for(let a=375;a<2000;a+=250){   // gun ports
      const y=at(.42)(a);
      c.fillStyle=ink;c.fillRect(a-27,y-25,54,48);c.fillStyle=brass;c.fillRect(a-24,y-22,48,42);
      c.fillStyle="#160e0c";c.fillRect(a-18,y-16,36,30);
@@ -353,15 +335,22 @@ export function createDeck(scene,assets,hull){
    c.restore();
  }
  const brass="#cc8b39";
+ // Twisted rope between two points; w is the visible thickness.
  function cord(a,b,u,v,w=5){
-   line(a,b,u,v,ink,w+1.6);line(a,b,u,v,"#b37942",w);
-   c.save();c.setLineDash([2,2]);line(a-0.6,b-0.6,u-.6,v-.6,"#ffe0a0",w*.48);c.restore();
+   const length=Math.hypot(u-a,v-b), h=w*1.5;
+   c.save();c.translate(a,b);c.rotate(Math.atan2(v-b,u-a));
+   for(let d=0;d<length;){
+     const step=Math.min(length-d,220*h/18);
+     c.drawImage(art("zip-rope"),0,0,step*18/h,18,d,-h/2,step+.5,h);d+=step;
+   }
+   c.restore();
  }
  function ladder(){
    c.drawImage(art("ladder-tile"),-90,0,72,160);
  }
  function banner(top){
-   c.save();c.translate(0,top);
+   c.save();c.translate(0,top-52);
+   c.drawImage(art("mast-pole"),0,0,72,120,-7,0,14,52);
    const flag=art("mast-flag");
    for(let a=0;a<150;a+=2){
      const h=Math.sin(a*.05-time*3.2)*a*.075;
@@ -391,29 +380,46 @@ export function createDeck(scene,assets,hull){
      if(pos>i)sailFrame(i+1,dw,dh,pos-i);
    }
    c.restore();
-   if(f<1)for(let j=-2;j<=2;j++){
-     const a=j*r*.4;cord(a,-150,a+f*18,-115-f*20,4);
-   }
+ }
+ // Three readable states. Nothing here depends on how tight the sail is.
+ function spaceKey(a,b,text){
+   const w=text.length*8+16;
+   c.fillStyle="#10222bee";c.beginPath();c.roundRect(a,b-12,w,24,6);c.fill();
+   c.strokeStyle="#e8c37f";c.lineWidth=1.5;c.stroke();
+   c.fillStyle="#ffe7b8";c.font="bold 12px Georgia";c.textAlign="center";c.fillText(text,a+w/2,b+4);
+ }
+ function glow(a,b,r){
+   const g=c.createRadialGradient(a,b,2,a,b,r);
+   g.addColorStop(0,"rgba(255,226,150,"+(.55+.25*Math.sin(time*6))+")");g.addColorStop(1,"rgba(255,226,150,0)");
+   ellipse(a,b,r,r,g);
  }
  function clasp(a,active,nearby){
-   const f=active?clamp((time-opened)*3,0,1):0;
-   const h=-40-42*f+(active?(pull??0)*42:0);
-   cord(a,-151,a,h,5);
-   ellipse(a,-136,9,12,ink);ellipse(a,-136,7,10,brass);ellipse(a,-136,4,6,ink);
-   c.save();c.translate(a,h);
-   if(nearby){c.shadowColor="#fff180";c.shadowBlur=10}
-   for(const side of [-1,1]){
-     c.save();c.rotate(side*f*1.25);
-     c.beginPath();c.ellipse(side*6,2,6,10,side*.6,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=6;c.stroke();c.strokeStyle=gold;c.lineWidth=3;c.stroke();
-     cord(0,3,side*7,19,3);c.restore();
+   const holding=active&&pull!==null;
+   ellipse(a,-138,7,8,ink);ellipse(a,-138,5,6,brass);ellipse(a,-138,2,3,ink);
+   if(!active){                       // 1. knotted: release it first
+     cord(a,-138,a,-66,5);
+     if(nearby)glow(a,-44,38);
+     c.drawImage(art("sail-knot"),a-21,-70,42,48);
+     if(nearby)spaceKey(a+28,-46,"SPACE");
+     return;
    }
-   ellipse(0,0,7,7,ink);ellipse(0,0,5,5,gold);
-   c.restore();
-   if(active&&pull!==null){
-     c.beginPath();c.arc(a,-40,11,0,7);c.strokeStyle="#fff4cb";c.lineWidth=3;c.stroke();
+   const opening=clamp((time-opened)*4,0,1);
+   // 2. loose grip bobbing with arrows  3. held down and trembling
+   const h=holding?-22+Math.sin(time*38)*1.2:-58+14*opening+Math.sin(time*5)*3;
+   cord(a,-138,a,h-14,5);
+   if(!holding&&nearby)glow(a,h,34);
+   c.drawImage(art("sail-grip"),a-21,h-18,42,36);
+   if(!holding&&nearby){
+     c.lineCap="round";c.lineJoin="round";
+     for(let i=0;i<3;i++){
+       const y=h+22+i*9, alpha=.35+.65*Math.max(0,Math.sin(time*7-i*1.1));
+       for(const [col,w] of [[ink,6],["rgba(255,226,150,"+alpha+")",3]]){
+         c.beginPath();c.moveTo(a-9,y);c.lineTo(a,y+6);c.lineTo(a+9,y);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+       }
+     }
+     spaceKey(a+28,h,"HOLD SPACE");
    }
  }
-
  function zipLine(m){
    const run=landing(m)-m.x, y0=-height(m.n-1)-153, y1=-103-.105*run;
    const slope=(y1-y0)/(run-12), endX=run+36, endY=y1+slope*36;
@@ -431,13 +437,14 @@ export function createDeck(scene,assets,hull){
    c.save();c.translate(m.x,base(m.x));
    const top=-height(m.n-1)-208;
    ellipse(0,-26,52,19,"#3d191577");
-   line(-30,top+75,-215,-126,"#462c1e",3);
-   line(0,top+70,210,-120,"#462c1e",3);
-   beam(-23,top,46,-top-24);
-   for(const b of [-80,-42,-32,top+45]){
-     line(-25,b,25,b,"#373238",12);line(-25,b-5,25,b-5,gold,2);
-     for(const a of [-17,0,17])ellipse(a,b,2.8,2.8,gold);
-   }
+   cord(-30,top+75,-215,-126,4);
+   cord(0,top+70,210,-120,4);
+   const len=-top-14, pole=art("mast-pole");
+   c.drawImage(pole,0,0,72,720,-26,top,52,len);
+   c.drawImage(art("mast-foot"),-48,-54,96,58);
+   for(const b of [-84,top+52])c.drawImage(art("mast-band"),-31,b,62,21);
+   for(let i=0;i<m.n-1;i++)c.drawImage(art("mast-wrap"),-30,-height(i)-42,60,30);
+   c.drawImage(art("crows-nest"),-46,top-6,92,59);
    banner(top);
    const riding=mode==="slide"&&m===masts[index];
    if(!riding)zipLine(m);
@@ -452,7 +459,7 @@ export function createDeck(scene,assets,hull){
      yard(-168,0,336,13);
      for(const a of [-147,-119,117,148])for(let k=-3;k<=3;k+=3)cord(a+k,0,a+k,13,2);
      ladder();
-     if(!score)clasp(tie(i)+24,active,m===masts[index]&&tier===i&&atTie(m));
+     if(!score)clasp(tie(i)+58,active,m===masts[index]&&tier===i&&atTie(m));
      c.restore();
    }
    if(riding)zipLine(m);
@@ -483,17 +490,17 @@ export function createDeck(scene,assets,hull){
    const smooth=f=>{const u=clamp(f,0,1);return u*u*(3-2*u)};
    const raised=smooth(t/1.15), slack=smooth((t-1.15)/.88);
    function rope(ax,ay,bx,by,bend){
-     for(const [color,w,offset] of [[ink,6,1],["#c18846",4,0],["#f4ce89",1.4,-1]]){
-       c.beginPath();c.moveTo(ax,ay+offset);
-       c.quadraticCurveTo((ax+bx)/2,(ay+by)/2+bend+offset,bx,by+offset);
-       c.lineWidth=w;c.strokeStyle=color;c.stroke();
+     let px=ax,py=ay;
+     for(let i=1;i<=10;i++){
+       const t=i/10, x1=ax+(bx-ax)*t, y1=ay+(by-ay)*t+2*bend*t*(1-t);
+       cord(px,py,x1+(x1-px)*.04,y1+(y1-py)*.04,6);px=x1;py=y1;
      }
    }
    function post(a,b){
      ellipse(a,b+2,26,8,"#2b15096b");beam(a-15,b-78,30,79);
      ellipse(a,b-78,16,7,ink);ellipse(a,b-80,14,5,"#d5a669");
      ellipse(a,b-80,8,3,"#97623b");
-     for(let j=0;j<4;j++)line(a-16,b-48-j*5,a+16,b-45-j*5,j===3?gold:"#a27346",5);
+     for(let j=0;j<4;j++)cord(a-16,b-48-j*5,a+16,b-45-j*5,6);
    }
    // Door trim, brass studs and landing travel with the hull.
    c.save();c.translate(sail,bob-sail*.32);c.transform(1,-.105,0,1,0,480);
@@ -553,6 +560,35 @@ export function createDeck(scene,assets,hull){
    }
  }
 
+ function chain(a,b,u,v){
+   const length=Math.hypot(u-a,v-b);
+   c.save();c.translate(a,b);c.rotate(Math.atan2(v-b,u-a));
+   for(let d=0,i=0;d<length;d+=8,i++){
+     for(const [col,w] of [["#15171c",4.5],["#8a919c",2]]){
+       c.beginPath();c.ellipse(d+4,0,6.5,i%2?1.5:4.5,0,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+     }
+   }
+   c.restore();
+ }
+ function drawAnchor(){
+   const ax=2100, water=base(ax)+392, hawse=base(ax)+width(ax)+34;
+   const t=anchor?1:mode==="raise"?clamp(elapsed/1.2,0,1):0, lift=t*t*(3-2*t);
+   const top=mix(water-26,hawse+14,lift);
+   const paint=()=>{chain(ax,hawse,ax,top+6);if(im.anchor)c.drawImage(im.anchor,ax-38,top,76,98)};
+   c.save();c.beginPath();c.rect(ax-60,hawse-20,120,water-hawse+20);c.clip();paint();c.restore();
+   c.save();c.beginPath();c.rect(ax-60,water,120,160);c.clip();c.globalAlpha=.3;paint();c.restore();
+   ellipse(ax,hawse,15,13,ink);ellipse(ax,hawse,11,10,brass);ellipse(ax,hawse,7,6,"#140d0a");
+   chain(ax,hawse,ax,hawse+16);
+   if(top<water&&top+98>water)for(let i=0;i<3;i++){
+     const k=(time*.6+i/3)%1;
+     c.beginPath();c.ellipse(ax,water+2,14+40*k,3+9*k,0,0,Math.PI*2);
+     c.strokeStyle="rgba(217,251,246,"+(1-k)*.8+")";c.lineWidth=2;c.stroke();
+   }
+   if(mode==="raise")for(let i=0;i<9;i++){
+     const k=(time*1.7+i*.37)%1;
+     ellipse(ax-30+(i*23)%60,top+70+k*(water-top-60),1.6,4,"#d9fbf6cc");
+   }
+ }
  function draw(){
    const sail=mode==="depart"?Math.pow(Math.max(0,elapsed-2.1),2)*99:0;
    c.save();c.translate((-camX-time*12-sail)%480-480,(-camY*.5+time*5)%480-480);
@@ -591,20 +627,23 @@ export function createDeck(scene,assets,hull){
    layers.push([-60,()=>c.drawImage(helm,2638,base(2700)-293,126,160)]);
    layers.push([107,()=>{
      const b=base(2500)+107;
-     beam(2476,b-50,48,50);
-     for(let i=0;i<5;i++)ellipse(2500,b-i*10,34,11,i%2?gold:"#594032");
-     for(let i=0;i<6;i++){
-       const angle=i*Math.PI/3+(mode==="raise"?elapsed*4:0);
-       line(2500,b-42,2500+54*Math.cos(angle),b-42+18*Math.sin(angle),ink,7);
+     ellipse(2500,b+4,56,16,"#1c0d0866");
+     chain(2476,b-12,2426,b+24);
+     ellipse(2424,b+26,15,7,ink);ellipse(2424,b+26,11,5,brass);ellipse(2424,b+26,7,3,ink);
+     c.drawImage(art("capstan"),2452,b-78,96,90);
+     const spin=mode==="raise"?elapsed*4:.3;
+     const bars=[0,1,2,3,4,5].map(i=>spin+i*Math.PI/3).sort((p,q)=>Math.sin(p)-Math.sin(q));
+     for(const angle of bars){
+       const u=2500+62*Math.cos(angle), v=b-53+21*Math.sin(angle);
+       c.save();c.translate(2500,b-55);c.rotate(Math.atan2(v-(b-55),u-2500));
+       c.drawImage(art("capstan-bar"),0,-6,Math.hypot(u-2500,v-(b-55)),12);c.restore();
      }
-     ellipse(2500,b-46,23,9,gold);
+     c.drawImage(art("capstan-cap"),2476,b-74,48,24);
    }]);
    layers.push([mode==="walk"?y:500,player]);
    layers.sort((a,b)=>a[0]-b[0]).forEach(([,fn])=>fn());
    c.save();c.transform(1,-.105,0,1,0,480);rail(1);c.restore();
-   const lift=anchor?1:mode==="raise"?elapsed/1.2:0;
-   line(2500,base(2500)+74,2535,base(2535)+185-lift*69,ink,7);
-   if(im.anchor)c.drawImage(im.anchor,2497,base(2535)+178-lift*69,76,98);
+   drawAnchor();
    c.restore();
    if(left+1080/scale>2180)dock(sail,bob);
    c.save();c.translate(sail,bob-sail*.32);
@@ -643,7 +682,7 @@ export function createDeck(scene,assets,hull){
      if(m)tip=Math.abs(x-m.x+54)<46&&y>=18&&y<76?"↑ Climb mast "+(index+1):"Reach mast "+(index+1)+(x<m.x-54?"  →":"  ←");
      else tip=anchor?(near(2700,-60,94)&&z===82?"Space · Take the helm":(x>2460&&y>=28?"← Walk around to the foot of the stairs":"Climb the stairs to the wheel")):(near(2500,107)?"Space · Raise anchor":"Reach the anchor winch");
    }else if(mode==="beam"){
-     tip=tier<m.scores.length?"Return to the ladder · ↑ climb":!atTie(m)?(x<m.x+tie(tier)?"Walk to the gold rope →":"← Walk to the gold rope"):pull===null?(!unbound?"Space · Release clasp":"Hold Space · Tighten sail"):"Watch the sail · Release Space before it tears";
+     tip=tier<m.scores.length?"Return to the ladder · ↑ climb":!atTie(m)?(x<m.x+tie(tier)?"Walk to the sail rope →":"← Walk to the sail rope"):pull===null?(!unbound?"Space · Untie the knot":"Hold Space · Pull the sail tight"):"Watch the sail · Release Space before it tears";
      if(wind)tip="Wind!   ·   "+tip;
    }else tip=({emerge:"Coming on deck",up:"Climbing",slide:"Sliding down",fall:"Lost footing",helm:"Taking the helm",raise:"Raising anchor",lost:"Overpowered by the wind",depart:elapsed<1.15?"Lifting gangway…":elapsed<2.1?"Casting off…":"Under way · Ship quality "+integrity()+"%"})[mode];
    if(time<expires&&!wind&&pull===null&&!["depart","lost","raise"].includes(mode))tip=message;
