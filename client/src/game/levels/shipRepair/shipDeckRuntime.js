@@ -8,7 +8,7 @@ const root = "/assets/sprites/props/ship-repair/deck/";
 const files = {sea:"water_v01", helm:"helm-v2", gun:"cannon-v2",
   "bow-cannon":"bow-cannon", "mast-pole":"mast-pole", "mast-band":"mast-band", "mast-wrap":"mast-wrap",
   "mast-foot":"mast-foot", "crows-nest":"crows-nest", "capstan":"capstan", "capstan-cap":"capstan-cap",
-  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip",
+  "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", "storm-cloud":"storm-cloud",
   "sail-furled":"sail-furled", "sail-frames":"sail-frames", "ladder-tile":"ladder-tile",
   "mast-flag":"mast-flag", "mast-finial":"mast-finial", "zip-rope":"zip-rope",
   "zip-pulley":"zip-pulley", "zip-handle":"zip-handle", "zip-post":"zip-post"};
@@ -383,41 +383,41 @@ export function createDeck(scene,assets,hull){
  }
  // Three readable states. Nothing here depends on how tight the sail is.
  function spaceKey(a,b,text){
-   const w=text.length*8+16;
-   c.fillStyle="#10222bee";c.beginPath();c.roundRect(a,b-12,w,24,6);c.fill();
-   c.strokeStyle="#e8c37f";c.lineWidth=1.5;c.stroke();
-   c.fillStyle="#ffe7b8";c.font="bold 12px Georgia";c.textAlign="center";c.fillText(text,a+w/2,b+4);
+   const w=text.length*6.5+12;
+   c.fillStyle="#10222bd9";c.beginPath();c.roundRect(a,b-9,w,18,5);c.fill();
+   c.strokeStyle="#e8c37f99";c.lineWidth=1;c.stroke();
+   c.fillStyle="#ffe7b8";c.font="bold 9.5px Georgia";c.textAlign="center";c.fillText(text,a+w/2,b+3.5);
  }
- function glow(a,b,r){
-   const g=c.createRadialGradient(a,b,2,a,b,r);
-   g.addColorStop(0,"rgba(255,226,150,"+(.55+.25*Math.sin(time*6))+")");g.addColorStop(1,"rgba(255,226,150,0)");
-   ellipse(a,b,r,r,g);
+ // A faint halo along the whole rope, so the next sail is easy to find from afar.
+ function ropeGlow(a,end){
+   const mid=(-138+end)/2, half=(end+138)/2+14, k=.22+.06*Math.sin(time*2.4);
+   c.save();c.translate(a,mid);c.scale(1,half/15);
+   const g=c.createRadialGradient(0,0,0,0,0,15);
+   g.addColorStop(0,"rgba(255,230,165,"+k+")");g.addColorStop(.55,"rgba(255,224,150,"+k*.55+")");g.addColorStop(1,"rgba(255,224,150,0)");
+   ellipse(0,0,15,15,g);c.restore();
  }
- function clasp(a,active,nearby){
+ function clasp(a,active,nearby,target){
    const holding=active&&pull!==null;
-   ellipse(a,-138,7,8,ink);ellipse(a,-138,5,6,brass);ellipse(a,-138,2,3,ink);
+   const opening=clamp((time-opened)*4,0,1);
+   const h=!active?-52:holding?-26+Math.sin(time*34)*.6:-56+10*opening+Math.sin(time*4)*2;
+   if(target)ropeGlow(a,h+(active?6:14));
+   ellipse(a,-138,5,6,ink);ellipse(a,-138,3.5,4.5,brass);ellipse(a,-138,1.5,2,ink);
    if(!active){                       // 1. knotted: release it first
-     cord(a,-138,a,-66,5);
-     if(nearby)glow(a,-44,38);
-     c.drawImage(art("sail-knot"),a-21,-70,42,48);
-     if(nearby)spaceKey(a+28,-46,"SPACE");
+     cord(a,-138,a,-64,3);
+     c.drawImage(art("sail-knot"),a-15,-67,30,34);
+     if(nearby)spaceKey(a+19,-50,"SPACE");
      return;
    }
-   const opening=clamp((time-opened)*4,0,1);
-   // 2. loose grip bobbing with arrows  3. held down and trembling
-   const h=holding?-22+Math.sin(time*38)*1.2:-58+14*opening+Math.sin(time*5)*3;
-   cord(a,-138,a,h-14,5);
-   if(!holding&&nearby)glow(a,h,34);
-   c.drawImage(art("sail-grip"),a-21,h-18,42,36);
+   cord(a,-138,a,h-9,3);             // 2. loose grip with arrows  3. held down
+   c.drawImage(art("sail-grip"),a-14,h-12,28,24);
    if(!holding&&nearby){
-     c.lineCap="round";c.lineJoin="round";
+     c.lineCap="round";c.lineJoin="round";c.lineWidth=1.6;
      for(let i=0;i<3;i++){
-       const y=h+22+i*9, alpha=.35+.65*Math.max(0,Math.sin(time*7-i*1.1));
-       for(const [col,w] of [[ink,6],["rgba(255,226,150,"+alpha+")",3]]){
-         c.beginPath();c.moveTo(a-9,y);c.lineTo(a,y+6);c.lineTo(a+9,y);c.strokeStyle=col;c.lineWidth=w;c.stroke();
-       }
+       const y=h+16+i*6, alpha=.2+.6*Math.max(0,Math.sin(time*5-i*1.1));
+       c.beginPath();c.moveTo(a-4.5,y);c.lineTo(a,y+3.5);c.lineTo(a+4.5,y);
+       c.strokeStyle="rgba(255,236,190,"+alpha+")";c.stroke();
      }
-     spaceKey(a+28,h,"HOLD SPACE");
+     spaceKey(a+19,h,"HOLD SPACE");
    }
  }
  function zipLine(m){
@@ -459,7 +459,7 @@ export function createDeck(scene,assets,hull){
      yard(-168,0,336,13);
      for(const a of [-147,-119,117,148])for(let k=-3;k<=3;k+=3)cord(a+k,0,a+k,13,2);
      ladder();
-     if(!score)clasp(tie(i)+58,active,m===masts[index]&&tier===i&&atTie(m));
+     if(!score)clasp(tie(i)+58,active,m===masts[index]&&tier===i&&atTie(m),m===masts[index]&&i===m.scores.length);
      c.restore();
    }
    if(riding)zipLine(m);
@@ -589,6 +589,56 @@ export function createDeck(scene,assets,hull){
      ellipse(ax-30+(i*23)%60,top+70+k*(water-top-60),1.6,4,"#d9fbf6cc");
    }
  }
+ function bolt(a,b,u,v,seed){
+   const points=[[a,b]];
+   for(let i=1;i<6;i++)points.push([mix(a,u,i/6)+Math.sin(seed*13+i*7.3)*7,mix(b,v,i/6)]);
+   points.push([u,v]);
+   for(const [col,w] of [["rgba(150,200,255,.3)",6],["#bfe3ff",2.2],["#ffffff",.9]]){
+     c.beginPath();c.moveTo(a,b);for(const p of points)c.lineTo(p[0],p[1]);
+     c.strokeStyle=col;c.lineWidth=w;c.stroke();
+   }
+ }
+ function storm(){
+   const f=clamp((time-wind.start)/wind.duration,0,1),b=base(masts[index].x)-height(tier);
+   const sway=Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46), appear=clamp(f*6,0,1);
+   c.save();c.lineCap="round";c.lineJoin="round";
+   // where it will strike: fills in as the storm gets closer
+   c.beginPath();c.ellipse(wind.x,b-1,wind.radius,6,0,0,Math.PI*2);
+   c.fillStyle="rgba(40,30,80,"+(.12+.3*f)+")";c.fill();
+   c.strokeStyle="rgba(176,208,255,"+(.3+.5*f)+")";c.lineWidth=1.2;
+   c.setLineDash([5,5]);c.lineDashOffset=-time*18;c.stroke();c.setLineDash([]);
+   c.translate(wind.x+sway,b-37-125*(1-f));c.globalAlpha=appear;
+   const aura=c.createRadialGradient(0,-8,4,0,-8,62);
+   aura.addColorStop(0,"rgba(90,80,170,.38)");aura.addColorStop(1,"rgba(90,80,170,0)");ellipse(0,-8,62,62,aura);
+   // rain
+   c.lineWidth=.9;c.strokeStyle="rgba(190,225,255,.55)";
+   for(let i=0;i<16;i++){
+     const k=(time*2.1+i*.173)%1, px=-38+(i*29)%76, py=-22+k*56;
+     c.beginPath();c.moveTo(px,py);c.lineTo(px-3,py+8);c.stroke();
+   }
+   // twisting funnel, wide at the cloud and narrow at the tip
+   for(let i=0;i<13;i++){
+     const k=i/12, w=mix(29,4,Math.pow(k,.8)), y=-28+k*63, ox=Math.sin(time*7+i*.65)*5*k;
+     const a=time*(9+k*5)+i*1.9;
+     c.beginPath();c.ellipse(ox,y,w,2.5+w*.16,-.08,a,a+4.4);
+     c.strokeStyle=i%3===0?"rgba(225,242,255,.95)":i%3===1?"rgba(140,170,230,.8)":"rgba(82,70,150,.85)";
+     c.lineWidth=2.8-k*1.4;c.stroke();
+   }
+   // flying debris
+   for(let i=0;i<6;i++){
+     const a=time*6+i*1.05, k=(i+.5)/6, w=mix(34,9,k);
+     ellipse(Math.cos(a)*w,-22+k*52+Math.sin(a)*4,1.7,1.1,i%2?"#d9b77c":"#eaf6ff");
+   }
+   c.drawImage(art("storm-cloud"),-50,-66+Math.sin(time*3)*1.5,100,58);
+   // lightning: flickers, more often just before the strike
+   const flicker=Math.sin(time*23)+Math.sin(time*37);
+   if(flicker>(f>.72?.7:1.6)){
+     const lit=c.createRadialGradient(0,-34,0,0,-34,30);lit.addColorStop(0,"rgba(215,235,255,.4)");lit.addColorStop(1,"rgba(215,235,255,0)");ellipse(0,-34,30,30,lit);
+     bolt(-12,-24,-22,14,Math.floor(time*12));
+     if(f>.72)bolt(14,-24,9,32,Math.floor(time*12)+3);
+   }
+   c.restore();
+ }
  function draw(){
    const sail=mode==="depart"?Math.pow(Math.max(0,elapsed-2.1),2)*99:0;
    c.save();c.translate((-camX-time*12-sail)%480-480,(-camY*.5+time*5)%480-480);
@@ -658,23 +708,7 @@ export function createDeck(scene,assets,hull){
        c.restore();
      }
    }
-   if(wind){
-     const f=(time-wind.start)/wind.duration,b=base(masts[index].x)-height(tier);
-     c.save();c.translate(wind.x,b);
-     c.translate(Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46),-37-125*(1-f));
-     c.scale(.65,.65);
-     const halo=c.createRadialGradient(0,0,1,0,0,23);
-     halo.addColorStop(0,"#86eaffce");halo.addColorStop(1,"#5289ff00");ellipse(0,0,23,23,halo);
-     c.lineCap="round";
-     for(let i=0;i<4;i++){
-       const a=time*5+i*1.57;
-       c.beginPath();c.ellipse(0,i*3-5,14-i*2,5,-.22,a,a+4.65);
-       c.strokeStyle="#245685";c.lineWidth=3.4;c.stroke();
-       c.strokeStyle=i%2?"#a6efff":"#fffcf0";c.lineWidth=1.8;c.stroke();
-       ellipse(15*Math.cos(a),10*Math.sin(a),1.4,1.4,"#ecffff");
-     }
-     c.restore();
-   }
+   if(wind)storm();
    c.restore();
    c.restore();
    let tip=task(),m=masts[index];
