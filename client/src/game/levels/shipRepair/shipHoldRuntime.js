@@ -21,8 +21,8 @@ const READY='ready',RUN='running',CLIMB='climbing',WIN='hold-finished',FAIL='fai
 const exitPoint=()=>({x:EXIT_U+10,y:far(EXIT_U)+66});
 const exitReady=()=>countSealed()===LEAK_COUNT;
 const nearExit=()=>Math.hypot(game.x-exitPoint().x,game.y-exitPoint().y)<87;
-// Preserve v6 initial pressure: six untouched holes flood in ~55 seconds. Each nail reduces inflow.
-const FLOOD_MS_PER_LEAK_PERCENT=3300;
+// Six untouched holes flood in ~39 seconds (70% of the v8 time). Each nail reduces inflow.
+const FLOOD_MS_PER_LEAK_PERCENT=2310;
 const PLAYER_START={x:145,y:center(145)-185};
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -154,6 +154,47 @@ function valid(u,v){
  }
  return true
 }
+// Shortest route round the cargo, on a coarse grid, then straightened.
+function findRoute(from,to){
+ const STEP=20, key=(i,j)=>i+','+j, cell=p=>[Math.round(p.x/STEP),Math.round(p.y/STEP)];
+ const [si,sj]=cell(from), queue=[[si,sj]], parent=new Map([[key(si,sj),null]]);
+ for(let q=0;q<queue.length&&queue.length<40000;q++){
+   const [i,j]=queue[q];
+   if(Math.hypot(i*STEP-to.x,j*STEP-to.y)<STEP*1.5){
+     const route=[{x:to.x,y:to.y}];
+     for(let p=[i,j];p;p=parent.get(key(...p)))route.unshift({x:p[0]*STEP,y:p[1]*STEP});
+     const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6);for(let k=1;k<n;k++)if(!valid(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n))return false;return true};
+     const short=[];let at=from,k=0;
+     while(k<route.length){let far_=route.length-1;while(far_>k&&!clear(at,route[far_]))far_--;at=route[far_];short.push(at);k=far_+1}
+     return short;
+   }
+   for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+     const a=i+di,b=j+dj,id=key(a,b);
+     if(parent.has(id)||!valid(a*STEP,b*STEP))continue;
+     parent.set(id,[i,j]);queue.push([a,b]);
+   }
+ }
+ return null;
+}
+// Returns false when there is no route, so the player keeps control.
+function autoWalk(dt){
+ if(game.route===undefined){game.route=findRoute(game,exitPoint());game.routeWait=450}
+ if(!game.route)return false;
+ game.active=null;playerAnim='idle';
+ if((game.routeWait-=dt)>0)return true;
+ let step=.36*dt;
+ while(step>0&&game.route.length){
+   const p=game.route[0],dx=p.x-game.x,dy=p.y-game.y,d=Math.hypot(dx,dy);
+   if(d>1){
+     const nx=dx/d,ny=dy/d;
+     game.dir=(ny<-.38?'N':ny>.38?'S':'')+(nx<-.38?'W':nx>.38?'E':'');playerAnim='run';
+   }
+   if(d<=step){game.x=p.x;game.y=p.y;step-=d;game.route.shift()}
+   else{game.x+=dx/d*step;game.y+=dy/d*step;step=0}
+ }
+ if(!game.route.length)startClimb();
+ return true;
+}
 function advance(dt){
  if(destroyed||paused)return;
  if(game.mode===CLIMB){
@@ -175,6 +216,7 @@ function advance(dt){
  if(hm&&!hm.hit&&game.t>=hm.impact)impact(hm);
  if(hm&&game.t>=hm.end)game.hammer=null;
  if(game.mode!==RUN)return;
+ if(exitReady()&&!game.hammer&&autoWalk(dt))return;
  let {x:dx,y:dy}=input.getMovementInput();
  if(suppressMovement){if(!dx&&!dy)suppressMovement=false;else {dx=0;dy=0}}
 
@@ -472,7 +514,14 @@ function drawExitLadder(c){
  }
  }
  c.restore();
- if(!open){
+ if(!open&&imgs["ladder-lock"]){
+   const hang=-115, lean=LADDER_SHIFT*(1-(hang-(top+12))/(base-top-8));
+   c.save();c.translate(lean,hang);
+   const glow=c.createRadialGradient(0,0,4,0,0,40);glow.addColorStop(0,'rgba(255,208,120,.55)');glow.addColorStop(1,'rgba(255,190,90,0)');dot(c,0,0,40,glow);
+   c.shadowColor='rgba(8,5,3,.75)';c.shadowBlur=9;c.shadowOffsetY=4;
+   c.drawImage(imgs["ladder-lock"],-21,-24,42,48);
+   c.restore();
+ }else if(!open){
    c.save();c.translate(16,-115);c.fillStyle='#201b15dd';c.beginPath();c.roundRect(-17,-14,34,34,4);c.fill();
    c.strokeStyle='#b6aa89';c.lineWidth=4;c.beginPath();c.arc(0,-5,7,Math.PI,0);c.stroke();c.fillStyle='#8a806c';c.fillRect(-10,-5,20,17);dot(c,0,1,2.2,'#332c23');c.restore();
  }else if(game.mode===RUN){
@@ -621,14 +670,21 @@ function drawCargo(c,o){
 function drawWater(c){
  const f=game.water/100;if(f<=.013)return;
  c.save();polygonHull(c,0,NEAR_INSET);c.clip();
- for(const side of [-1,1]){
-   let outer=[],inner=[];
-   for(let u=0;u<=LENGTH;u+=11){
-     let edge=center(u)+side*width(u)-(side===1?NEAR_INSET:0);
-     let w=width(u)*Math.min(1,f*1.085)+(Math.sin(u*.039+game.t*.004)*4+Math.sin(u*.017-game.t*.002)*3)*Math.min(1,f*6);
-     outer.push([u,edge]);inner.push([u,edge-side*Math.max(0,w)]);
-   }
-   path(c,outer.concat(inner.slice().reverse()));
+ // The two tides are one shape: where they meet they share an edge, never overlap.
+ const back=[],front=[];
+ for(let u=0;u<=LENGTH;u+=11){
+   const top=far(u), bottom=fore(u)-NEAR_INSET;
+   const reach=side=>Math.max(0,width(u)*Math.min(1,f*1.085)+(Math.sin(u*.039+game.t*.004+side)*4+Math.sin(u*.017-game.t*.002+side*2)*3)*Math.min(1,f*6));
+   let a=top+reach(-1), b=bottom-reach(1); const gap=b-a;
+   if(gap<0)a=b=Math.max(top,Math.min(bottom,(a+b)/2));
+   back.push({u,edge:top,line:a,gap});front.push({u,edge:bottom,line:b,gap});
+ }
+ c.beginPath();
+ for(const [upper,lower] of [[back.map(p=>[p.u,p.edge]),back.map(p=>[p.u,p.line])],[front.map(p=>[p.u,p.line]),front.map(p=>[p.u,p.edge])]]){
+   upper.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+   for(let i=lower.length-1;i>=0;i--)c.lineTo(...lower[i]);
+   c.closePath();
+ }
    c.save();c.clip();
    let g=c.createLinearGradient(0,200,500,1250);g.addColorStop(0,'rgba(17,76,91,.65)');g.addColorStop(.5,'rgba(21,116,137,.51)');g.addColorStop(1,'rgba(9,61,83,.70)');
    c.fillStyle=g;c.fillRect(0,0,LENGTH,WORLD_H);
@@ -642,24 +698,28 @@ function drawWater(c){
       if(j%3===0){c.fillStyle='rgba(255,237,178,'+(.18*fade)+')';c.fillRect(xx-5,y,10,1.5)}
      }
    }
-   for(let u=30;u<LENGTH;u+=43){
-     const v=center(u)+side*width(u)*(1-f*.5)-(side===1?NEAR_INSET:0)+Math.sin(u*.05+game.t*.001)*18;
+   for(const side of [-1,1])for(let u=30;u<LENGTH;u+=43){
+     const v=center(u)+side*width(u)*(1-Math.min(f,.9)*.5)-(side===1?NEAR_INSET:0)+Math.sin(u*.05+game.t*.001)*18;
      c.strokeStyle='#b6e5e52b';c.lineWidth=.8;c.beginPath();c.moveTo(u,v);c.quadraticCurveTo(u+12,v-3,u+25,v+1);c.stroke();
    }
    c.restore();
-   if(f<.945){
-     c.beginPath();inner.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.globalAlpha=Math.min(1,f*8);c.strokeStyle='#b9e6db50';c.lineWidth=1.6;c.stroke();c.strokeStyle='#4eacbe40';c.lineWidth=3;c.stroke();c.globalAlpha=1
-   }
+ // Foam only along open water edges; it fades away as the two sides close in.
+ for(const line of [back,front])for(let i=1;i<line.length;i++){
+   const p=line[i-1],q=line[i],alpha=Math.min(1,f*8)*Math.max(0,Math.min(1,q.gap/60));
+   if(alpha<=0)continue;
+   c.globalAlpha=alpha;c.beginPath();c.moveTo(p.u,p.line);c.lineTo(q.u,q.line);
+   c.strokeStyle='#b9e6db50';c.lineWidth=1.6;c.stroke();c.strokeStyle='#4eacbe40';c.lineWidth=3;c.stroke();
  }
+ c.globalAlpha=1;
  c.restore()
 }
-function nail(c,x,y,ok){
+// Forged iron nails: driven flush, folded over, or standing under the hammer.
+function nail(c,x,y,ok,waiting=false){
  c.save();c.translate(x,y);
- if(ok===true){dot(c,0,0,5,'#2b2620');dot(c,-.8,-1,3.4,'#9c9d98');dot(c,-1.3,-1.6,1.2,'#e7e6e0')}
- else if(ok===false){
-   c.lineCap='round';c.lineJoin='round';c.strokeStyle='#282622';c.lineWidth=6;c.beginPath();c.moveTo(0,3);c.lineTo(2,-7);c.lineTo(13,-4);c.stroke();c.strokeStyle='#bfc0b7';c.lineWidth=3.5;c.stroke();
-   c.fillStyle='#dad9cc';c.fillRect(10,-7,8,4)
- }else{dot(c,0,0,3.3,'#2b2018');dot(c,0,0,1.6,'#c8a87b')}
+ if(ok===true&&imgs["nail-straight"])c.drawImage(imgs["nail-straight"],-8,-7.5,16,16);
+ else if(ok===false&&imgs["nail-bent"])c.drawImage(imgs["nail-bent"],-5.9,-13.5,27,18);
+ else if(waiting&&imgs["nail-standing"])c.drawImage(imgs["nail-standing"],-6,-20,12,24);
+ else{dot(c,0,0,3.3,'#2b2018');dot(c,0,0,1.6,'#c8a87b')}
  c.restore();
 }
 function angleFor(h){let f=h.side==='back'?far:fore;return Math.atan2(f(h.u+3)-f(h.u-3),6)}
@@ -747,7 +807,7 @@ function boardTransform(c,h){const a=angleFor(h),motion=boardMotion(h);
 function drawPatch(c,h){
  if(!h.plankPlaced)return;
  c.save();boardTransform(c,h);c.shadowColor='#150d08a8';c.shadowBlur=4;c.shadowOffsetY=4;c.drawImage(board,-63,-18);c.shadowBlur=0;c.shadowOffsetY=0;
- for(let i=0;i<3;i++)nail(c,-42+i*42,-1,i<h.nails.length?h.nails[i]:null)
+ for(let i=0;i<3;i++)nail(c,-42+i*42,-1,i<h.nails.length?h.nails[i]:null,game.active===h&&i===h.nails.length)
  c.restore()
 }
 function drawHammer(c,h){
@@ -782,7 +842,7 @@ function drawCharacter(c){
 // A single stable target at a time. The target updates after sealing, not after every movement.
 function guideTarget(){
  if(game.mode===CLIMB||game.mode===WIN)return null;
- if(!game||!game.holes.length||game.mode!==RUN||game.active||game.hammer)return null;
+ if(!game||!game.holes.length||game.mode!==RUN||game.active||game.hammer||game.route)return null;
  if(exitReady()){const e=exitPoint();return {kind:'exit',id:null,x:e.x,y:e.y-92,footX:e.x,footY:e.y}}
  let h=game.holes.find(h=>h.id===game.guideId&&h.count<3);
  if(!h){
@@ -869,6 +929,7 @@ function hud(c){
  if(game.mode===CLIMB)msg='Climbing to the deck…';
  else if(h&&game.t<h.flashUntil&&game.lastMessage)msg=game.lastMessage;
  else if(game.active)msg='Space · Strike when the spray stops     ('+game.active.count+'/3)';
+ else if(exitReady()&&game.route)msg='All leaks sealed · Heading to the deck';
  else if(closestHole())msg=closestHole().plankPlaced?'Space · Resume repair':'Space · Attach repair plank';
  else if(nearExit())msg=exitReady()?'↑ · Climb to deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';
  else if(game.mode===RUN)msg=exitReady()?'All leaks sealed · Follow the arrow to the ladder':'Follow the golden arrow to the next leak';

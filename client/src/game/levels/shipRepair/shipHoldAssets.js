@@ -18,6 +18,10 @@ const extraImages = Object.fromEntries(HOLD_ART.map(name => [
 const OBJECT_IMAGES = Object.freeze({
     ...(USE_HOLD_ART ? extraImages : {}),
     "rope-ladder": ["ship-hold-art-rope-ladder-v2", "/assets/sprites/props/ship-repair/hold/rope-ladder-v2.png"],
+    "ladder-lock": ["ship-hold-ladder-lock", "/assets/sprites/props/ship-repair/hold/ladder-lock.png"],
+    "nail-straight": ["ship-hold-nail-straight", "/assets/sprites/props/ship-repair/hold/nail-straight.png"],
+    "nail-bent": ["ship-hold-nail-bent", "/assets/sprites/props/ship-repair/hold/nail-bent.png"],
+    "nail-standing": ["ship-hold-nail-standing", "/assets/sprites/props/ship-repair/hold/nail-standing.png"],
     floor: ["ship-hold-floor", "/assets/tilesets/ship-repair/Floor_Wood_02-128x64.png"],
     props: ["ship-hold-props", "/assets/sprites/props/ship-repair/medieval_props_128x64_no_shadow.png"],
     hammer: ["ship-hold-hammer", "/assets/sprites/props/ship-repair/hammer.png"]
