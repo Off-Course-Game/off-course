@@ -1,5 +1,6 @@
 import { loadDeck, createDeck } from "../levels/shipRepair/shipDeckRuntime.js";
 import Phaser from "phaser";
+import { loadQuay, createQuayRuntime } from "../levels/shipRepair/shipQuayRuntime.js";
 import { BaseScene } from "./BaseScene.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 import { getHudConfig } from "../config/hudConfig.js";
@@ -11,7 +12,7 @@ import { queueShipHoldAssets, readShipHoldAssets } from "../levels/shipRepair/sh
 import { createShipHoldRuntime, HOLD_WIDTH, HOLD_HEIGHT } from "../levels/shipRepair/shipHoldRuntime.js";
 
 /**
- * Level 2, cargo hold and deck. The approved v8 world remains 1080×630
+ * Level 2: quay, cargo hold and deck. The approved v8 world remains 1080×630
  * logical pixels inside the ONE shared Phaser instance.
  * Deck arrival is an internal phase transition, not a level-completion event.
  */
@@ -30,9 +31,12 @@ export class ShipRepairScene extends BaseScene {
         this.registerCleanup(() => this.load.off("loaderror", onError));
         queueShipHoldAssets(this);
         loadDeck(this);
+        loadQuay(this);
     }
 
     create() {
+        this.quay = null;
+        this.boardPending = false;
         this.hold = null;
         this.deck = null;
         this.hullResult = null;
@@ -104,8 +108,14 @@ export class ShipRepairScene extends BaseScene {
             });
 
             const keyboard = this.input.keyboard;
+            const duckKey = keyboard.addKey("R", false, false);
             const space = keyboard.addKey("SPACE", false, false);
-            const isGameFocused = () => document.activeElement === this.game.canvas;
+            // Same rule as the arrow keys (inputSystem): a click beside the game must
+            // not disable Space and R; only form fields and buttons keep their keys.
+            const isGameFocused = () => {
+                const target = document.activeElement;
+                return !(target?.matches?.("input, textarea, select, button") || target?.isContentEditable);
+            };
             let lastSpaceTime = performance.now();
             const onSpace = (_key, event) => {
                 // Some keyboard queues can deliver the same DOM event again on
@@ -116,7 +126,8 @@ export class ShipRepairScene extends BaseScene {
                 if (!this.isLevelStarted || this.isOutcomeEmitted ||
                     this.sys.isPaused() || !isGameFocused()) return;
                 event.preventDefault();
-                if (this.deck) this.deck.action();
+                if (this.quay) this.quay.jump();
+                else if (this.deck) this.deck.action();
                 else runtime.performAction();
             };
             const preventScroll = event => {
@@ -134,12 +145,15 @@ export class ShipRepairScene extends BaseScene {
             const onPause = () => {
                 input.pause();
                 space.reset();
+                duckKey.reset();
+                this.quay?.pause();
                 this.deck?.cancel();
                 runtime.pause();
             };
             const onResume = () => {
                 if (!this.isOutcomeEmitted) input.resume();
                 runtime.resume();
+                this.quay?.resume();
             };
             this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
             this.events.on(Phaser.Scenes.Events.RESUME, onResume);
@@ -149,14 +163,31 @@ export class ShipRepairScene extends BaseScene {
                 space.off("up", onRelease);
                 space.off("down", onSpace);
                 space.reset();
+                duckKey.reset();
+                this.quay?.destroy();
+                this.quay = null;
                 keyboard.off("keydown", preventScroll);
                 this.events.off(Phaser.Scenes.Events.PAUSE, onPause);
                 this.events.off(Phaser.Scenes.Events.RESUME, onResume);
             });
 
-            metrics.setMetric("hasHammer", true); // temporary dock-phase starting inventory
+            // The quay is played first; the hold waits, fully built, behind the ship's door.
+            this.quay = createQuayRuntime({
+                scene: this,
+                context: texture.getContext(),
+                ...assets,
+                input,
+                isDuckHeld: () => duckKey.isDown && isGameFocused(),
+                onCollect: state => this.publishQuayMetrics(state),
+                onBoard: () => { this.boardPending = true; },
+                // Out of hearts: the game's failure screen offers a new attempt.
+                onFail: () => this.emitGameEvent(GAME_EVENTS.LEVEL_FAILED, { reason: "PLAYER_INJURED" })
+            });
             metrics.setMetric("shipReady", false); // sails and departure still pending
-            this.publishHoldMetrics(true);
+            metrics.setMetric("waterLevel", 0);
+            metrics.setMetric("repairProgress", 0);
+            metrics.setMetric("shipIntegrity", 0);
+            this.publishQuayMetrics(this.quay.snapshot());
             texture.refresh();
             this.markReady();
         } catch (error) {
@@ -169,11 +200,37 @@ export class ShipRepairScene extends BaseScene {
 
     onLevelStart() {
         this.holdInput.start();
+        this.quay.start();
+    }
+
+    /** She stepped through the door: the same frame continues inside the hold. */
+    boardShip() {
+        this.boardPending = false;
+        this.quay.destroy();
+        this.quay = null;
         this.hold.start();
+        this.hold.update(0);
+        this.publishHoldMetrics(true);
+    }
+
+    publishQuayMetrics(state) {
+        const metrics = this.holdMetrics;
+        if (!metrics) return;
+        metrics.setMetric("hasHammer", state.hammer);
+        metrics.setMetric("planks", state.planks);
+        metrics.setObjective(state.hammer && state.planks >= 6
+            ? "Cross the gangway into the ship."
+            : `Collect the hammer and planks (${state.planks}/6).`);
     }
 
     update(_time, delta) {
         if (!this.isLevelStarted || this.isOutcomeEmitted || !this.hold) return;
+        if (this.quay) {
+            this.quay.update(delta);
+            if (this.boardPending) this.boardShip();
+            this.holdTexture?.refresh();
+            return;
+        }
         if (this.deckPending) {
             this.deckPending = false;
             this.hold.pause();

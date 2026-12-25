@@ -1,0 +1,7 @@
+quay-ship.png, quay-ship2.png, quay-ship3.png
+  Rendered from the 3D models in "Pirate Ships - 3 Types with Multiple Angle Renders"
+  by City Building Game Art (CityBuildingKit.com), CC0 1.0.
+  https://opengameart.org/content/pirate-ships-3-types-with-multiple-angle-renders
+  Modified: new materials, lighting, camera angle and water foam.
+
+All other quay-*.png files were modelled and rendered for this project.
