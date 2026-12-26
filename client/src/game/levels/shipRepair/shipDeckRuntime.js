@@ -12,7 +12,7 @@ const files = {sea:"water_v01", helm:"helm-v2", gun:"cannon-v2",
   "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", 
   "sail-furled":"sail-furled", "sail-frames":"sail-frames", "ladder-tile":"ladder-tile",
   "mast-flag":"mast-flag", "mast-finial":"mast-finial", "zip-rope":"zip-rope",
-  "zip-pulley":"zip-pulley", "zip-handle":"zip-handle", "zip-post":"zip-post"};
+  "zip-pulley":"zip-pulley", "zip-handle":"zip-handle", "zip-post":"zip-post", "quarterdeck":"quarterdeck"};
 export function loadDeck(scene){
     for(const [key,file] of Object.entries(files)){
         if(!scene.textures.exists("deck-"+key)) scene.load.image("deck-"+key,root+file+".png");
@@ -336,23 +336,11 @@ export function createDeck(scene,assets,hull){
      ellipse(a,b,6,6,ink);ellipse(a,b,4,4,brass);
    }
    if(im["rope-coil"])for(const a of [330,1260,2010,2630])c.drawImage(im["rope-coil"],a,78,83,51);
-   // Raised bow with a physically traversable staircase.
-   yard(2592,-115,165,124);
-   for(let i=0;i<8;i++)yard(2592+i*21,-84,19,111);
-   for(let i=0;i<8;i++)yard(2592+i*21,-187,21,120);
-   for(let j=0;j<4;j++){
-     const a=2605+j*41;
-     yard(a,-57,28,39);c.fillStyle="#ffbb59";c.fillRect(a+4,-53,20,29);
-     line(a+14,-53,a+14,-24,ink,3);line(a+4,-38,a+24,-38,ink,3);
-   }
-   yard(2591,-73,171,9);yard(2592,0,170,7);
-   for(let i=0;i<=4;i++)beam(2590+i*41,-218,9,38);
-   yard(2588,-220,175,8);
-   for(let i=0;i<10;i++)yard(2460+i*13.2,-104-i*8.2,13.2,116);
-   for(const b of [-105,12]){
-     for(let i=0;i<=4;i++)beam(2456+i*33,b-36-i*20.5,9,38);
-     line(2460,b-36,2592,b-118,ink,8);line(2460,b-39,2592,b-121,gold,2);
-   }
+   // Raised bow with a physically traversable staircase: a rendered oblique model,
+   // drawn in deck space (x = along, y = depth - height) so feet land on its boards.
+   c.save();c.fillStyle="#2a120766";c.beginPath();
+   c.moveTo(2462,30);c.lineTo(2764,30);c.lineTo(2790,44);c.lineTo(2500,44);c.closePath();c.fill();c.restore();
+   c.drawImage(art("quarterdeck"),2420,-240,360,280);
    c.restore();
  }
  const brass="#cc8b39";
@@ -549,10 +537,6 @@ export function createDeck(scene,assets,hull){
    }
    yard(-1600,-4,3600,12);
    for(const a of [-1430,-1120,-810,-500,-295,214,530,860])post(a,22);
-   for(const [a,b,id] of [[-445,75,36],[-374,68,27],[-390,113,18],[278,66,36],[343,88,27],[418,50,18]]){
-      const image=cargoImages[id],h=sizes[id]||Math.min(82,69*image.height/image.width),w=h*image.width/image.height;
-      ellipse(a,b,w*.62,13,"#28180e70");c.drawImage(image,a-w/2,b-h,w,h);
-   }
    if(im["rope-coil"])c.drawImage(im["rope-coil"],105,22,85,52);
    c.restore();
    // Hinged gangway: lift the ship end back toward its pier hinge.
