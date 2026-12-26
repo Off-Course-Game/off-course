@@ -609,7 +609,7 @@ export function createDeck(scene,assets,hull){
    const scale=mix(mix(.84,.71,wide),1.68,closeUp), bob=Math.sin(time*1.4)*2;
    const focus=masts[index]||masts[2];
    const left=mix(camX-mix(103,145,wide)+sail*.80,focus.x-540/1.68,closeUp);
-   const top=mix(mix(camY,Math.min(-142,camY+110),wide),base(focus.x)-z-223,closeUp);
+   const top=mix(mix(camY,Math.min(-142,camY+110),wide),base(focus.x)-z-223,closeUp)+(scene.view?.bottom??0)*.4/scale;
    c.save();c.scale(scale,scale);c.translate(-left,-top);
    c.save();c.translate(sail,bob-sail*.32);
    planks();
@@ -698,13 +698,13 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
      if(wind)tip="Wind!   ·   "+tip;
    }else tip=({emerge:"Coming on deck",up:"Climbing",slide:"Sliding down",fall:"Lost footing",helm:"Taking the helm",raise:"Raising anchor",lost:"Overpowered by the wind",depart:elapsed<1.15?"Lifting gangway…":elapsed<2.1?"Casting off…":"Under way · Ship quality "+integrity()+"%"})[mode];
    if(time<expires&&!wind&&pull===null&&!["depart","lost","raise"].includes(mode))tip=message;
-   label(tip,mode==="depart"||(wide>.85&&closeUp<.5)?340:540,592,Math.max(300,tip.length*9+42));
-   label("Sails  "+count()+" / 9",154,36,262);
+   label(tip,mode==="depart"||(wide>.85&&closeUp<.5)?340:540,592-(scene.view?.bottom??0),Math.max(300,tip.length*9+42));
+   label("Sails  "+count()+" / 9",540,36,200);
    if(index<3&&count()>0&&closeUp>.8){
      const scores=masts.flatMap(m=>m.scores);
-     label("Last sail  "+scores[scores.length-1]+"%",939,36,222);
+     label("Last sail  "+scores[scores.length-1]+"%",939-(scene.view?.side??0),36,222);
    }
-   if(index===3||mode==="depart")label("Ship quality  "+integrity()+"%",939,36,222);
+   if(index===3||mode==="depart")label("Ship quality  "+integrity()+"%",939-(scene.view?.side??0),36,222);
  }
  publish();draw();
  return {update,action,release,cancel:()=>{pull=null},snapshot:()=>({mode,x,y,z,tier,index,hearts,wind,pull,unbound,anchor,quality:integrity(),sails:count()})};

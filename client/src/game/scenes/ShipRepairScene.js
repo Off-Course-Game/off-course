@@ -8,6 +8,7 @@ import { subscribeGameSettings } from "../config/gameSettings.js";
 import { eventBus } from "../utils/eventBus.js";
 import { MetricSystem } from "../systems/MetricSystem.js";
 import { createInputSystem } from "../systems/inputSystem.js";
+import { measureView } from "../levels/shipRepair/screenFit.js";
 import { queueShipHoldAssets, readShipHoldAssets } from "../levels/shipRepair/shipHoldAssets.js";
 import { createShipHoldRuntime, HOLD_WIDTH, HOLD_HEIGHT } from "../levels/shipRepair/shipHoldRuntime.js";
 
@@ -54,10 +55,13 @@ export class ShipRepairScene extends BaseScene {
             const textureKey = `ship-hold-view-${this.attemptId}`;
             const texture = this.textures.createCanvas(textureKey, HOLD_WIDTH, HOLD_HEIGHT);
             if (!texture) throw new Error("Could not allocate ship hold canvas");
-            // Use a uniform scale; never stretch the 2.5D world or alter project-wide config.
+            // Uniform scale that covers the screen; the 2.5D world is never stretched.
             const { width, height } = this.scale;
             const display = this.add.image(width / 2, height / 2, textureKey)
-                .setScale(Math.min(width / HOLD_WIDTH, height / HOLD_HEIGHT));
+                .setScale(Math.max(width / HOLD_WIDTH, height / HOLD_HEIGHT));
+            this.display = display;
+            this.view = { bottom: 0, side: 0 };
+            this.fillWindow();
             this.holdTexture = texture;
             this.registerCleanup(() => {
                 if (display.scene) display.destroy();
@@ -85,6 +89,7 @@ export class ShipRepairScene extends BaseScene {
                 context: texture.getContext(),
                 ...assets,
                 input,
+                getView: () => this.view,
                 getEffectVolume: () => this.audioManager?.getCategoryVolume("effect") ?? 0,
                 sharedAudioContext: this.audioManager?.soundManager?.context,
                 onPlankPlaced: () => this.publishHoldMetrics(),
@@ -204,6 +209,17 @@ export class ShipRepairScene extends BaseScene {
         }
     }
 
+    /** This level only: cover the window instead of letterboxing, restored on exit. */
+    fillWindow() {
+        const apply = mode => {
+            this.scale.scaleMode = mode;
+            this.scale.displaySize.setAspectMode(mode);
+            this.scale.refresh();
+        };
+        apply(Phaser.Scale.ENVELOP);
+        this.registerCleanup(() => apply(Phaser.Scale.FIT));
+    }
+
     onLevelStart() {
         this.holdInput.start();
         this.quay.start();
@@ -238,6 +254,7 @@ export class ShipRepairScene extends BaseScene {
 
     update(_time, delta) {
         if (!this.isLevelStarted || this.isOutcomeEmitted || !this.hold) return;
+        this.view = measureView(this, this.display);
         if (this.quay) {
             this.quay.update(delta);
             this.setLives(this.quay.snapshot().hearts);

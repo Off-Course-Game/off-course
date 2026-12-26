@@ -7,7 +7,7 @@ export const HOLD_WIDTH = 1080;
 export const HOLD_HEIGHT = 630;
 export function createShipHoldRuntime({
     context, images, atlas, input, onFaultResolved, onPlankPlaced,
-    onFlooded, onDeckReached, getEffectVolume, sharedAudioContext
+    onFlooded, onDeckReached, getEffectVolume, sharedAudioContext, getView
 }) {
 const SW=HOLD_WIDTH, SH=HOLD_HEIGHT, LENGTH=3520, SLOPE=-.105, BASE=580-LENGTH*SLOPE;
 const LEAK_COUNT=6, NAIL_COUNT=LEAK_COUNT*3, WALL_HEIGHT=415, WORLD_H=1900, TERRAIN_Y=320;
@@ -956,7 +956,8 @@ function guideTarget(){
 function guideGeometry(){
  const target=guideTarget();if(!target)return null;
  const px=target.x-Math.round(camera.x),py=target.y-Math.round(camera.y);
- const minX=55,maxX=SW-55,minY=103,maxY=SH-77;
+ const view=getView?.(),side=view?.side??0;
+ const minX=55+side,maxX=SW-55-side,minY=103,maxY=SH-77-(view?.bottom??0);
  // A bouncing downward marker above a visible objective; otherwise a directional arrow on the safe viewport edge.
  const visible=px>=minX&&px<=maxX&&py>=minY+22&&py<=maxY+25;
  if(visible)return {...target,visible:true,sx:px,sy:py-30,angle:Math.PI/2};
@@ -976,7 +977,7 @@ function drawGuide(c){
  path(c,[[14,0],[-7,-12],[-4,-3],[-12,-3],[-12,3],[-4,3],[-7,12]]);
  c.fillStyle='#ffe0a0';c.fill();c.shadowBlur=0;c.strokeStyle='#553b1d';c.lineWidth=1.6;c.stroke();c.restore();
  if(!q.visible){
-  const label=q.kind==='exit'?'DECK':'NEXT LEAK',yy=q.sy>SH-110?-36:37;
+  const label=q.kind==='exit'?'DECK':'NEXT LEAK',yy=q.sy>SH-110-(getView?.().bottom??0)?-36:37;
   box(c,-47,yy-10,94,20,'#171613e8','#86663e');text(c,label,0,yy,11,'#ffe2ab','center','bold');
  }
  c.restore();
@@ -1053,7 +1054,7 @@ function hud(c){
  if(game.mode===READY||game.mode===FAIL)return;
  if(game.mode===WIN){
    const msg='Hull repaired · '+Math.round(game.quality/NAIL_COUNT*100)+'% quality';
-   box(c,SW/2-240,SH-50,480,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32,15,'#edd8b6','center','bold');return
+   box(c,SW/2-240,SH-50-(getView?.().bottom??0),480,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32-(getView?.().bottom??0),15,'#edd8b6','center','bold');return
  }
  let h=game.active||game.last, msg='';
  if(draining())msg='All leaks sealed · Draining the hold…';
@@ -1064,7 +1065,7 @@ function hud(c){
  else if(closestHole())msg=closestHole().plankPlaced?'Space · Resume repair':'Space · Attach repair plank';
  else if(nearExit())msg=exitReady()?'↑ · Climb to deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';
  else if(game.mode===RUN)msg=exitReady()?'All leaks sealed · Follow the arrow to the ladder':'Follow the golden arrow to the next leak';
- if(msg){const len=msg.length*7.6+38;box(c,(SW-len)/2,SH-50,len,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32,15,msg==='Bent nail'?'#f2a78a':msg==='Straight nail'?'#ace4b8':'#edd8b6','center','bold')}
+ if(msg){const len=msg.length*7.6+38;box(c,(SW-len)/2,SH-50-(getView?.().bottom??0),len,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32-(getView?.().bottom??0),15,msg==='Bent nail'?'#f2a78a':msg==='Straight nail'?'#ace4b8':'#edd8b6','center','bold')}
 }
 function interiorBounds(x){
  // At every camera X, constrain the full viewport to the rear wall/inner front wall.
@@ -1078,11 +1079,13 @@ function cameraTarget(){
  // In a repair, keep the work area farther from the HUD as the camera follows the feet.
  const focus=game.mode===CLIMB ? .42 : game.active ? .55 : .66;
  const e=exitPoint(),ladderView=game.mode===CLIMB||game.mode===WIN||(!game.active&&Math.abs(game.x-e.x)<225&&Math.abs(game.y-e.y)<110);
- const targetY=ladderView?e.y-SH*.72:game.y-SH*focus;
- return {x,y:clamp(targetY,b.minY,b.maxY)};
+ // The HUD covers the bottom of the screen: frame the work in what is left.
+ const lift=getView?.().bottom??0,seen=SH-lift*.7;
+ const targetY=ladderView?e.y-seen*.72:game.y-seen*focus;
+ return {x,y:clamp(targetY,b.minY,b.maxY+lift)};
 }
 function constrainCamera(){
- camera.x=clamp(camera.x,60,LENGTH-SW-35);const b=interiorBounds(camera.x);camera.y=clamp(camera.y,b.minY,b.maxY);
+ camera.x=clamp(camera.x,60,LENGTH-SW-35);const b=interiorBounds(camera.x);camera.y=clamp(camera.y,b.minY,b.maxY+(getView?.().bottom??0));
 }
 function snapshot(){
  return Object.freeze({

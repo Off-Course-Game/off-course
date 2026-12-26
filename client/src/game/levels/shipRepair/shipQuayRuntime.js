@@ -263,7 +263,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         c.drawImage(duck ? crouchSheet : im[anim], a.x, a.y, a.w, a.h, -size * f.pivot.x, -size * f.pivot.y, size, size);
         c.restore();
     }
-    function box(text, y = H - 34) {
+    function box(text, y = H - 34 - (scene.view?.bottom ?? 0)) {
         c.font = "bold 16px Georgia"; c.textAlign = "center"; c.textBaseline = "middle";
         const w = c.measureText(text).width + 40;
         c.fillStyle = "#10222bf0"; c.beginPath(); c.roundRect((W - w) / 2, y - 18, w, 36, 10); c.fill();
@@ -289,9 +289,9 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
             if (!state.taken.has(i) && (!missing || Math.abs(p.u - state.x) < Math.abs(missing.u - state.x))) missing = p;
         });
         const target = missing ? [missing.u, ground(missing.u, missing.v) - 92] : [DOOR_U, ground(DOOR_U, -228) - 34];
-        const sx = target[0] - camX, sy = target[1] - SLOPE * camX + Math.sin(state.time * .006) * 6;
+        const sx = target[0] - camX, sy = target[1] - SLOPE * camX - (scene.view?.bottom ?? 0) * .7 + Math.sin(state.time * .006) * 6;
         const off = sx < 40 || sx > W - 40;
-        c.save(); c.translate(clamp(sx, 40, W - 40), off ? H * .42 : Math.max(36, sy));
+        c.save(); c.translate(clamp(sx, 40 + (scene.view?.side ?? 0), W - 40 - (scene.view?.side ?? 0)), off ? H * .42 : Math.max(36, sy));
         c.rotate(off ? (sx < 40 ? Math.PI / 2 : -Math.PI / 2) : 0);
         c.beginPath(); c.moveTo(-8, -20); c.lineTo(8, -20); c.lineTo(8, -4); c.lineTo(17, -4); c.lineTo(0, 16); c.lineTo(-17, -4); c.lineTo(-8, -4); c.closePath();
         c.fillStyle = gold; c.strokeStyle = ink; c.lineWidth = 3; c.stroke(); c.fill();
@@ -304,7 +304,9 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
     const ocean = c.createPattern(rectified(sea, 768, 384, 0, 0, 480), "repeat");
     function render() {
         if (state.destroyed) return;
-        const shift = SLOPE * camX;   // keeps the slanted pier level on screen
+        // The extra lift keeps the pier above the HUD.
+        const lift = (scene.view?.bottom ?? 0) * .7;
+        const shift = SLOPE * camX + lift;   // keeps the slanted pier level on screen
         c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
         c.fillStyle = "#17666f"; c.fillRect(0, 0, W, H);
         c.save(); c.translate(-camX, -shift); c.fillStyle = ocean; c.fillRect(camX, shift, W, H);
