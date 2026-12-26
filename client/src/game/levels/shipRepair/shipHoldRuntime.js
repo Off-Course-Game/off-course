@@ -642,7 +642,7 @@ function setupWorld(){
    const u=drain[0],y=scupperY(drain);ellipse(c,u+2,y+4,23,11,'#0b060399');c.drawImage(imgs.scupper,u-22,y-16,44,31);
  }
  // Stern bulkhead.
- let a=railPoint(0,0),b=railPoint(0,1);
+ let b=railPoint(0,1);
  path(c,[[0,fore(0)],[0,far(0)],[b[0],b[1]],[-25,fore(0)-115]]);c.save();c.clip();c.fillStyle=c.createPattern(wallTex[1],'repeat');c.fillRect(-30,-100,90,800);c.fillStyle='#1d100c55';c.fillRect(-30,-100,90,800);c.restore()
  for(let n=0;n<7;n++){let y=far(0)+n*(2*width(0)/7);c.strokeStyle='#160e09aa';c.lineWidth=2;c.beginPath();c.moveTo(0,y);c.lineTo(-19,y-115);c.stroke()}
  // Rear wall furniture; the near face is a low cutaway, viewed exclusively from inside.
