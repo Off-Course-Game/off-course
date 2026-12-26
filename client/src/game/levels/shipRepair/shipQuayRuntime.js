@@ -273,13 +273,13 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
     function hint() {
         if (state.time < state.until) return state.message;
         const ahead = (u, d = 150) => u - state.x > -20 && u - state.x < d;
-        if (layout.crates.some(u => ahead(u))) return "Space · Jump over the crates";
+        if (layout.crates.some(u => ahead(u))) return "Press Space to jump over the crates";
         if (layout.zones.some(z => state.x > z.from - 130 && state.x < z.to - 20)
-            || state.barrels.some(b => b.u > state.x && b.u - state.x < 300)) return "Space · Jump over the rolling barrels";
+            || state.barrels.some(b => b.u > state.x && b.u - state.x < 300)) return "Press Space to jump over the rolling barrels";
         const crane = layout.cranes.find(u => ahead(u, 170));
         if (crane !== undefined) return craneLift(crane, state.time) < WALK_UNDER
             ? "Wait for the load to rise, or hold R to duck" : "The load is up · Walk through now";
-        if (Math.abs(state.x - DOOR_U) < 190) return ready() ? "↑ · Cross the gangway into the ship" : "You need the hammer and all the planks";
+        if (Math.abs(state.x - DOOR_U) < 190) return ready() ? "Press ↑ to cross the gangway into the ship" : "You need the hammer and all the planks";
         return "Follow the pier to the ship";
     }
     function drawGuide() {
@@ -293,6 +293,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         const off = sx < 40 || sx > W - 40;
         c.save(); c.translate(clamp(sx, 40 + (scene.view?.side ?? 0), W - 40 - (scene.view?.side ?? 0)), off ? H * .42 : Math.max(36, sy));
         c.rotate(off ? (sx < 40 ? Math.PI / 2 : -Math.PI / 2) : 0);
+        c.scale(.55, .55); c.globalAlpha = .82;
         c.beginPath(); c.moveTo(-8, -20); c.lineTo(8, -20); c.lineTo(8, -4); c.lineTo(17, -4); c.lineTo(0, 16); c.lineTo(-17, -4); c.lineTo(-8, -4); c.closePath();
         c.fillStyle = gold; c.strokeStyle = ink; c.lineWidth = 3; c.stroke(); c.fill();
         c.restore();
@@ -337,7 +338,8 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         for (let u = 70; u < END; u += 430) if (visible(u)) sprite(c, "bollard", u + skew(PIER_DEPTH), ground(u + skew(PIER_DEPTH), PIER_DEPTH - 2), .8);
         c.restore();
         if (state.started && !state.boarded) {
-            if (state.failedAt) drawFailure(); else { drawGuide(); box(hint()); }
+            if (state.failedAt) drawFailure(); else drawGuide();
+            scene.setHint?.(state.failedAt ? null : hint());
         }
     }
 
@@ -354,7 +356,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
     const blockedByCrate = (u, v = state.v) => state.z < CLEAR_HEIGHT && v > 0 && layout.crates.some(k => Math.abs(u - k - skew(v)) < 30);
     function damage(message) {
         if (state.time < state.safe || state.failedAt) return;
-        state.hearts -= 1;
+        state.hearts -= 1; scene.playCue?.("hurt");
         state.safe = state.time + SAFE_MS;
         state.flash = state.time + 900;
         say(`${message} (${state.hearts} ${state.hearts === 1 ? "heart" : "hearts"} left)`);
@@ -449,10 +451,10 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         }
         layout.pickups.forEach((p, i) => {
             if (state.taken.has(i) || state.z > 30 || Math.hypot(state.x - p.u, state.v - p.v) > 42) return;
-            state.taken.add(i);
+            state.taken.add(i); scene.playCue?.("collect");
             if (p.kind === "hammer") { state.hammer = true; say("Hammer collected"); }
             else { state.planks += 1; say(`Planks collected (${state.planks}/${PLANKS_NEEDED})`); }
-            if (ready()) say("You have everything. The ship's door is open!", 2400);
+            if (ready()) { say("You have everything. The ship's door is open!", 2400); scene.playCue?.("success"); }
             onCollect?.(snapshot());
         });
         if (state.v <= BOARD_V && ready() && !state.boarded) {
@@ -480,7 +482,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         resume() { state.paused = false; },
         jump() {
             if (state.destroyed || state.paused || !state.started || state.knock || state.jump >= 0) return;
-            state.jump = 0;
+            state.jump = 0; scene.playCue?.("jump");
         },
         update, render, snapshot,
         getLayout: () => layout,

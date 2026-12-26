@@ -7,7 +7,7 @@ export const HOLD_WIDTH = 1080;
 export const HOLD_HEIGHT = 630;
 export function createShipHoldRuntime({
     context, images, atlas, input, onFaultResolved, onPlankPlaced,
-    onFlooded, onDeckReached, getEffectVolume, sharedAudioContext, getView
+    onFlooded, onDeckReached, getEffectVolume, sharedAudioContext, getView, onHint
 }) {
 const SW=HOLD_WIDTH, SH=HOLD_HEIGHT, LENGTH=3520, SLOPE=-.105, BASE=580-LENGTH*SLOPE;
 const LEAK_COUNT=6, NAIL_COUNT=LEAK_COUNT*3, WALL_HEIGHT=415, WORLD_H=1900, TERRAIN_Y=320;
@@ -967,18 +967,16 @@ function guideGeometry(){
 }
 function drawGuide(c){
  const q=guideGeometry();if(!q)return;
- const pulse=.5+.5*Math.sin(game.t*.005);
- c.save();c.translate(q.sx,q.sy+(q.visible?4*Math.sin(game.t*.005):0));
+ c.save();c.translate(Math.round(q.sx),Math.round(q.sy+(q.visible?3*Math.sin(game.t*.005):0)));
  if(!q.visible){
-  dot(c,0,0,24,'#1a1714e8');c.strokeStyle='#e1b76b';c.lineWidth=1.5;c.beginPath();c.arc(0,0,24,0,Math.PI*2);c.stroke();
+  dot(c,0,0,16,'#1a1714');c.strokeStyle='#e1b76b';c.lineWidth=2;c.beginPath();c.arc(0,0,16,0,Math.PI*2);c.stroke();
  }
  c.save();c.rotate(q.angle);
- c.shadowColor='#ffd17a';c.shadowBlur=7+pulse*6;
- path(c,[[14,0],[-7,-12],[-4,-3],[-12,-3],[-12,3],[-4,3],[-7,12]]);
- c.fillStyle='#ffe0a0';c.fill();c.shadowBlur=0;c.strokeStyle='#553b1d';c.lineWidth=1.6;c.stroke();c.restore();
+ path(c,[[10,0],[-4,-9],[-4,-3],[-9,-3],[-9,3],[-4,3],[-4,9]]);
+ c.fillStyle='#ffd98a';c.strokeStyle='#2c1c0c';c.lineWidth=2;c.lineJoin='round';c.stroke();c.fill();c.restore();
  if(!q.visible){
-  const label=q.kind==='exit'?'DECK':'NEXT LEAK',yy=q.sy>SH-110-(getView?.().bottom??0)?-36:37;
-  box(c,-47,yy-10,94,20,'#171613e8','#86663e');text(c,label,0,yy,11,'#ffe2ab','center','bold');
+  const label=q.kind==='exit'?'DECK':'NEXT LEAK',yy=q.sy>SH-110-(getView?.().bottom??0)?-31:31;
+  box(c,-48,yy-11,96,22,'#171613','#86663e');text(c,label,0,yy,13,'#ffe2ab','center','bold');
  }
  c.restore();
 }
@@ -1006,7 +1004,7 @@ function render(){
  let v=c.createRadialGradient(SW*.51,SH*.47,SH*.26,SW*.51,SH*.47,SW*.69);v.addColorStop(0,'#100b0700');v.addColorStop(.75,'#100b071c');v.addColorStop(1,'#080a0bb5');c.fillStyle=v;c.fillRect(0,0,SW,SH);
  if(game.t<450){c.fillStyle=`rgba(12,8,5,${1-game.t/450})`;c.fillRect(0,0,SW,SH)}
  drawGuide(c);
- hud(c);
+ onHint?.(hint());
 }
 let lightBeam=null;
 // A feathered cone of light, blurred once so it has no hard edges.
@@ -1049,23 +1047,20 @@ function text(c,s,x,y,size=17,color='#efdab5',align='left',weight='normal'){
 function box(c,x,y,w,h,fill='#151411dc',border='#806038'){
  c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,5);c.fill();if(border){c.strokeStyle=border;c.lineWidth=1;c.stroke()}
 }
-function hud(c){
- // Stage-local action feedback only; shared React HUD owns all metrics.
- if(game.mode===READY||game.mode===FAIL)return;
- if(game.mode===WIN){
-   const msg='Hull repaired · '+Math.round(game.quality/NAIL_COUNT*100)+'% quality';
-   box(c,SW/2-240,SH-50-(getView?.().bottom??0),480,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32-(getView?.().bottom??0),15,'#edd8b6','center','bold');return
- }
+function hint(){
+ // What to press now; the shared HUD shows it.
+ if(game.mode===READY||game.mode===FAIL)return null;
+ if(game.mode===WIN)return 'Hull repaired · '+Math.round(game.quality/NAIL_COUNT*100)+'% quality';
  let h=game.active||game.last, msg='';
  if(draining())msg='All leaks sealed · Draining the hold…';
  else if(game.mode===CLIMB)msg='Climbing to the deck…';
  else if(h&&game.t<h.flashUntil&&game.lastMessage)msg=game.lastMessage;
- else if(game.active)msg='Space · Strike when the spray stops     ('+game.active.count+'/3)';
+ else if(game.active)msg='Press Space when the spray stops ('+game.active.count+'/3)';
  else if(exitReady()&&game.route)msg='All leaks sealed · Heading to the deck';
- else if(closestHole())msg=closestHole().plankPlaced?'Space · Resume repair':'Space · Attach repair plank';
- else if(nearExit())msg=exitReady()?'↑ · Climb to deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';
+ else if(closestHole())msg=closestHole().plankPlaced?'Press Space to resume the repair':'Press Space to attach a plank';
+ else if(nearExit())msg=exitReady()?'Press ↑ to climb to the deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';
  else if(game.mode===RUN)msg=exitReady()?'All leaks sealed · Follow the arrow to the ladder':'Follow the golden arrow to the next leak';
- if(msg){const len=msg.length*7.6+38;box(c,(SW-len)/2,SH-50-(getView?.().bottom??0),len,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32-(getView?.().bottom??0),15,msg==='Bent nail'?'#f2a78a':msg==='Straight nail'?'#ace4b8':'#edd8b6','center','bold')}
+ return msg||null;
 }
 function interiorBounds(x){
  // At every camera X, constrain the full viewport to the rear wall/inner front wall.

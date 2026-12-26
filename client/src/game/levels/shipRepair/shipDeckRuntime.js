@@ -88,10 +88,10 @@ export function createDeck(scene,assets,hull){
    if(!atTie(m))return;
 
    if(!unbound){
-     unbound=true;targetTime=1.45+Math.random()*.62-.09*tier-(index===1?.1:0);
+     scene.playCue?.("rope");unbound=true;targetTime=1.45+Math.random()*.62-.09*tier-(index===1?.1:0);
      opened=time;expires=0;return;
    }
-   pull=0;
+   scene.playCue?.("pull");pull=0;
  }
  function release(){
    if(pull===null||mode!=="beam")return;
@@ -99,6 +99,7 @@ export function createDeck(scene,assets,hull){
    const score=pull<safePull?Math.round(60+35*pull/safePull):pull<=maxPull?100:55;
    if(score===55)(m.tornAt??=[])[m.scores.length]=time;
    m.scores.push(score);
+   scene.playCue?.(pull>maxPull?"tear":"sail");
    say((score===100?"Smooth":pull>maxPull?"Torn":"Wrinkled")+" · "+score+"%");
    pull=null;unbound=false;publish();
    if(m.scores.length===m.n){wind=null;from=[x,y,z];change("slide")}
@@ -138,14 +139,14 @@ export function createDeck(scene,assets,hull){
      if(!wind&&time>=until){
        // A warning fixes the destination. The spiral never follows a dodge.
        const ropeThreat=tier===m.scores.length && gustNumber++>0 && Math.random()<.55;
-       wind={x:ropeThreat?m.x+tie(tier):x,start:time,
+       scene.playCue?.("wind");wind={x:ropeThreat?m.x+tie(tier):x,start:time,
          duration:2.95-.16*tier-(index===1?.25:0),radius:28+3*tier};
      }
      if(wind&&time-wind.start>=wind.duration){
        const hit=Math.abs(x-wind.x)<wind.radius;
        wind=null;until=time+1.05+Math.random()*.6-.14*tier;
        if(hit){
-         pull=null;hearts--;scene.setLives(hearts);publish();flash=time+.85;if(!hearts)change("lost");say("Gust · "+hearts+" lives left");return;
+         pull=null;hearts--;scene.playCue?.("hurt");scene.setLives(hearts);publish();flash=time+.85;if(!hearts)change("lost");say("Gust · "+hearts+" lives left");return;
        }
      }
      if(pull!==null){pull+=dt/targetTime;if(pull>maxPull)release()}
@@ -153,9 +154,9 @@ export function createDeck(scene,assets,hull){
      const f=clamp((elapsed-.52)/2,0,1);
      x=mix(mix(from[0],m.x+12,Math.min(1,elapsed/.52)),landing(m),f);
      y=43*f;z=from[2]*(1-f);face="E";
-     if(f===1){tier=-1;index++;change(index===3?"raise":"walk");publish()}
+     if(f===1){tier=-1;index++;if(index===3)scene.playCue?.("anchor");change(index===3?"raise":"walk");publish()}
    }else if(mode==="raise"&&elapsed>=1.2){
-     anchor=true;scene.holdMetrics.setMetric("shipReady",true);change("helm");publish();
+     anchor=true;scene.playCue?.("success");scene.holdMetrics.setMetric("shipReady",true);change("helm");publish();
    }else if(mode==="helm"){
      if(elapsed<.7){y=mix(43,-42,elapsed/.7);face="N"}
      else{x=mix(2410,2656,clamp((elapsed-.7)/1.8,0,1));face="E";z=stair(x,y)}
@@ -691,14 +692,14 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
    c.restore();
    let tip,m=masts[index];
    if(mode==="walk"){
-     if(m)tip=Math.abs(x-m.x+54)<46&&y>=18&&y<76?"↑ Climb mast "+(index+1):"Reach mast "+(index+1)+(x<m.x-54?"  →":"  ←");
-     else tip=anchor?(near(2700,-60,94)&&z===82?"Space · Take the helm":(x>2460&&y>=28?"← Walk around to the foot of the stairs":"Climb the stairs to the wheel")):(near(2500,107)?"Space · Raise anchor":"Reach the anchor winch");
+     if(m)tip=Math.abs(x-m.x+54)<46&&y>=18&&y<76?"Press ↑ to climb mast "+(index+1):"Reach mast "+(index+1)+(x<m.x-54?"  →":"  ←");
+     else tip=anchor?(near(2700,-60,94)&&z===82?"Press Space to take the helm":(x>2460&&y>=28?"← Walk around to the foot of the stairs":"Climb the stairs to the wheel")):(near(2500,107)?"Press Space to raise the anchor":"Reach the anchor winch");
    }else if(mode==="beam"){
-     tip=tier<m.scores.length?"Return to the ladder · ↑ climb":!atTie(m)?(x<m.x+tie(tier)?"Walk to the sail rope →":"← Walk to the sail rope"):pull===null?(!unbound?"Space · Untie the knot":"Hold Space · Pull the sail tight"):"Watch the sail · Release Space before it tears";
+     tip=tier<m.scores.length?"Return to the ladder and press ↑":!atTie(m)?(x<m.x+tie(tier)?"Walk to the sail rope →":"← Walk to the sail rope"):pull===null?(!unbound?"Step 1/2 · Press Space to untie the knot":"Step 2/2 · Hold Space to pull the sail, release before it tears"):"Step 2/2 · Release Space before the sail tears";
      if(wind)tip="Wind!   ·   "+tip;
    }else tip=({emerge:"Coming on deck",up:"Climbing",slide:"Sliding down",fall:"Lost footing",helm:"Taking the helm",raise:"Raising anchor",lost:"Overpowered by the wind",depart:elapsed<1.15?"Lifting gangway…":elapsed<2.1?"Casting off…":"Under way · Ship quality "+integrity()+"%"})[mode];
    if(time<expires&&!wind&&pull===null&&!["depart","lost","raise"].includes(mode))tip=message;
-   label(tip,mode==="depart"||(wide>.85&&closeUp<.5)?340:540,592-(scene.view?.bottom??0),Math.max(300,tip.length*9+42));
+   scene.setHint?.(tip);
    label("Sails  "+count()+" / 9",540,36,200);
    if(index<3&&count()>0&&closeUp>.8){
      const scores=masts.flatMap(m=>m.scores);

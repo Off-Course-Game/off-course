@@ -8,6 +8,8 @@ import { subscribeGameSettings } from "../config/gameSettings.js";
 import { eventBus } from "../utils/eventBus.js";
 import { MetricSystem } from "../systems/MetricSystem.js";
 import { createInputSystem } from "../systems/inputSystem.js";
+import { loadLevelSounds, playSound, playSea, stopSea } from "../levels/shipRepair/levelSounds.js";
+import { createHintQueue } from "../levels/shipRepair/levelHints.js";
 import { measureView } from "../levels/shipRepair/screenFit.js";
 import { queueShipHoldAssets, readShipHoldAssets } from "../levels/shipRepair/shipHoldAssets.js";
 import { createShipHoldRuntime, HOLD_WIDTH, HOLD_HEIGHT } from "../levels/shipRepair/shipHoldRuntime.js";
@@ -36,6 +38,7 @@ export class ShipRepairScene extends BaseScene {
         queueShipHoldAssets(this);
         loadDeck(this);
         loadQuay(this);
+        loadLevelSounds(this);
     }
 
     create() {
@@ -90,9 +93,13 @@ export class ShipRepairScene extends BaseScene {
                 ...assets,
                 input,
                 getView: () => this.view,
+                onHint: text => this.setHint(text),
                 getEffectVolume: () => this.audioManager?.getCategoryVolume("effect") ?? 0,
                 sharedAudioContext: this.audioManager?.soundManager?.context,
-                onPlankPlaced: () => this.publishHoldMetrics(),
+                onPlankPlaced: () => {
+                    this.playCue("plank");
+                    this.publishHoldMetrics();
+                },
                 onFlooded: () => {
                     this.publishHoldMetrics(true);
                     this.emitGameEvent(GAME_EVENTS.LEVEL_FAILED, { reason: "SHIP_FLOODED" });
@@ -155,6 +162,7 @@ export class ShipRepairScene extends BaseScene {
                 space.reset();
                 duckKey.reset();
                 this.quay?.pause();
+                this.seaSound?.pause();
                 this.deck?.cancel();
                 runtime.pause();
             };
@@ -162,6 +170,7 @@ export class ShipRepairScene extends BaseScene {
                 if (!this.isOutcomeEmitted) input.resume();
                 runtime.resume();
                 this.quay?.resume();
+                this.seaSound?.resume();
             };
             this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
             this.events.on(Phaser.Scenes.Events.RESUME, onResume);
@@ -180,6 +189,8 @@ export class ShipRepairScene extends BaseScene {
             });
 
             this.lives = null;
+            this.hints = createHintQueue(text => this.showHint(text));
+            this.registerCleanup(() => stopSea(this));
             this.setLives(LEVEL_LIVES);
 
             // The quay is played first; the hold waits, fully built, behind the ship's door.
@@ -220,14 +231,33 @@ export class ShipRepairScene extends BaseScene {
         this.registerCleanup(() => apply(Phaser.Scale.FIT));
     }
 
+    /** Runtimes report what to press; the queue picks what the HUD really shows. */
+    setHint(text) {
+        if (this.isLevelStarted) this.hints?.offer(text);
+    }
+
+    showHint(text) {
+        this.emitGameEvent(GAME_EVENTS.INTERACTION_AVAILABLE, {
+            interactionId: "level2-hint",
+            available: Boolean(text),
+            prompt: text || null
+        });
+    }
+
+    playCue(name) {
+        playSound(this, name);
+    }
+
     onLevelStart() {
         this.holdInput.start();
+        playSea(this);
         this.quay.start();
     }
 
     /** She stepped through the door: the same frame continues inside the hold. */
     boardShip() {
         this.boardPending = false;
+        stopSea(this);
         this.quay.destroy();
         this.quay = null;
         this.hold.start();
@@ -255,6 +285,7 @@ export class ShipRepairScene extends BaseScene {
     update(_time, delta) {
         if (!this.isLevelStarted || this.isOutcomeEmitted || !this.hold) return;
         this.view = measureView(this, this.display);
+        this.hints.update(delta);
         if (this.quay) {
             this.quay.update(delta);
             this.setLives(this.quay.snapshot().hearts);
@@ -266,6 +297,7 @@ export class ShipRepairScene extends BaseScene {
             this.deckPending = false;
             this.hold.pause();
             this.deck = createDeck(this, this.deckAssets, this.hullResult);
+            playSea(this);
         }
         if (this.deck) {
             this.deck.update(delta);
