@@ -81,7 +81,7 @@ export function useGameMenus({
         }
     }
 
-    async function openSettings() {
+    async function openDialog(menu) {
         if (busy || activeMenu) return;
 
         setBusy(true);
@@ -89,7 +89,7 @@ export function useGameMenus({
 
         try {
             resumeAfterDialog.current = await pauseIfRunning();
-            setActiveMenu("settings");
+            setActiveMenu(menu);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -97,7 +97,15 @@ export function useGameMenus({
         }
     }
 
-    async function closeSettings() {
+    function openSettings() {
+        return openDialog("settings");
+    }
+
+    function openInstructions() {
+        return openDialog("info");
+    }
+
+    async function closeDialog() {
         if (busy) return;
 
         setBusy(true);
@@ -272,7 +280,7 @@ export function useGameMenus({
     }, []);
 
     const actions = {
-        info: openInfo,
+        info: openInfo ?? openInstructions,
         pause: openPause,
         resume: resumeGame,
         settings: openSettings,
@@ -288,7 +296,8 @@ export function useGameMenus({
         openPause,
         resumeGame,
         openSettings,
-        closeSettings,
+        closeSettings: closeDialog,
+        closeInfo: closeDialog,
 
         requestRestart,
         requestHomeFromPause,
