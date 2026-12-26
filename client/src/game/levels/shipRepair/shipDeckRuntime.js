@@ -394,12 +394,6 @@ export function createDeck(scene,assets,hull){
    c.restore();
  }
  // Three readable states. Nothing here depends on how tight the sail is.
- function spaceKey(a,b,text){
-   const w=text.length*6.5+12;
-   c.fillStyle="#10222bd9";c.beginPath();c.roundRect(a,b-9,w,18,5);c.fill();
-   c.strokeStyle="#e8c37f99";c.lineWidth=1;c.stroke();
-   c.fillStyle="#ffe7b8";c.font="bold 9.5px Georgia";c.textAlign="center";c.fillText(text,a+w/2,b+3.5);
- }
  // A faint halo along the whole rope, so the next sail is easy to find from afar.
  function ropeGlow(a,end){
    const mid=(-138+end)/2, half=(end+138)/2+14, k=.22+.06*Math.sin(time*2.4);
@@ -417,7 +411,6 @@ export function createDeck(scene,assets,hull){
    if(!active){                       // 1. knotted: release it first
      cord(a,-138,a,-64,3);
      c.drawImage(art("sail-knot"),a-15,-67,30,34);
-     if(nearby)spaceKey(a+19,-50,"SPACE");
      return;
    }
    cord(a,-138,a,h-9,3);             // 2. loose grip with arrows  3. held down
@@ -429,7 +422,6 @@ export function createDeck(scene,assets,hull){
        c.beginPath();c.moveTo(a-4.5,y);c.lineTo(a,y+3.5);c.lineTo(a+4.5,y);
        c.strokeStyle="rgba(255,236,190,"+alpha+")";c.stroke();
      }
-     spaceKey(a+19,h,"HOLD SPACE");
    }
  }
  function zipLine(m){
@@ -700,7 +692,6 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
    }else tip=({emerge:"Coming on deck",up:"Climbing",slide:"Sliding down",fall:"Lost footing",helm:"Taking the helm",raise:"Raising anchor",lost:"Overpowered by the wind",depart:elapsed<1.15?"Lifting gangway…":elapsed<2.1?"Casting off…":"Under way · Ship quality "+integrity()+"%"})[mode];
    if(time<expires&&!wind&&pull===null&&!["depart","lost","raise"].includes(mode))tip=message;
    scene.setHint?.(tip);
-   label("Sails  "+count()+" / 9",540,36,200);
    if(index<3&&count()>0&&closeUp>.8){
      const scores=masts.flatMap(m=>m.scores);
      label("Last sail  "+scores[scores.length-1]+"%",939-(scene.view?.side??0),36,222);

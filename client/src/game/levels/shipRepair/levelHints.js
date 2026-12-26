@@ -14,12 +14,14 @@ const IMPORTANT = [
     ["ladder", /climb to the deck/],
     ["mast", /climb mast/, "Press ↑ to climb the mast"],
     ["untie", /untie the knot/],
-    ["pull", /pull the sail/],
+    ["pull", /pull the sail|sail tears/, "Hold Space to pull the sail, release before it tears"],
     ["anchor", /raise the anchor/],
     ["helm", /take the helm/]
 ];
 const SHOW_MS = 4500;
 const MIN_MS = 1500;
+// These cannot wait: the player needs them at this very moment.
+const URGENT = ["wind", "untie", "pull"];
 
 export function createHintQueue(publish) {
     const seen = new Set();
@@ -29,7 +31,7 @@ export function createHintQueue(publish) {
             const rule = text && IMPORTANT.find(([, pattern]) => pattern.test(text));
             if (!rule || seen.has(rule[0])) return;
             // Let the current one be read first; this one is offered again next frame.
-            if (left > SHOW_MS - MIN_MS && rule[0] !== "wind") return;
+            if (left > SHOW_MS - MIN_MS && !URGENT.includes(rule[0])) return;
             seen.add(rule[0]);
             left = SHOW_MS;
             publish(rule[2] ?? text);

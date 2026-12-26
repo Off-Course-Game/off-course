@@ -974,10 +974,6 @@ function drawGuide(c){
  c.save();c.rotate(q.angle);
  path(c,[[10,0],[-4,-9],[-4,-3],[-9,-3],[-9,3],[-4,3],[-4,9]]);
  c.fillStyle='#ffd98a';c.strokeStyle='#2c1c0c';c.lineWidth=2;c.lineJoin='round';c.stroke();c.fill();c.restore();
- if(!q.visible){
-  const label=q.kind==='exit'?'DECK':'NEXT LEAK',yy=q.sy>SH-110-(getView?.().bottom??0)?-31:31;
-  box(c,-48,yy-11,96,22,'#171613','#86663e');text(c,label,0,yy,13,'#ffe2ab','center','bold');
- }
  c.restore();
 }
 function render(){
@@ -1040,12 +1036,6 @@ function drawLampLight(c){
    fire.addColorStop(0,`rgba(255,226,150,${.26*flicker})`);fire.addColorStop(1,'rgba(255,170,60,0)');dot(c,l.x,l.y+3,17*flicker,fire);
  }
  c.restore();
-}
-function text(c,s,x,y,size=17,color='#efdab5',align='left',weight='normal'){
- c.font=weight+' '+size+'px Georgia';c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y)
-}
-function box(c,x,y,w,h,fill='#151411dc',border='#806038'){
- c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,5);c.fill();if(border){c.strokeStyle=border;c.lineWidth=1;c.stroke()}
 }
 function hint(){
  // What to press now; the shared HUD shows it.
