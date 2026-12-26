@@ -24,7 +24,7 @@ export function createDeck(scene,assets,hull){
  const [sea,helm,gun]=Object.keys(files).map(k=>scene.textures.get("deck-"+k).getSourceImage());
  const masts=[580,1390,2130].map((x,i)=>({x,n:[2,4,3][i],scores:[],delay:[4,2.4,3.1][i]}));
  let mode="emerge",time=0,elapsed=0,x=230,y=0,z=0,face="S",anim="idle",index=0,
-     hearts=scene.lives,tier=-1,wind=null,until=0,unbound=false,pull=null,message="",expires=0,
+     hearts=scene.lives,tier=-1,wind=null,until=0,unbound=false,pull=null,
      anchor=false,from=[],camX=-85,camY=base(x)-305,finished=false;
  let closeUp=0,targetTime=1.5, gustNumber=0;
  const tie=i=>112-9*i;
@@ -34,7 +34,6 @@ export function createDeck(scene,assets,hull){
  const safePull=.88, maxPull=1.12;
  const count=()=>masts.reduce((n,m)=>n+m.scores.length,0);
  const integrity=()=>Math.round((hull.hullQuality+masts.reduce((n,m)=>n+m.scores.reduce((a,b)=>a+b,0),0)/9)/2);
- const say=s=>{message=s;expires=time+1.1};
  const change=s=>{elapsed=0;mode=s};
  const near=(a,b,r=83)=>Math.hypot(x-a,y-b)<r;
  const stair=(a,b)=>clamp((a-2460)/132,0,1)*82*(b<28?1:0);
@@ -89,7 +88,7 @@ export function createDeck(scene,assets,hull){
 
    if(!unbound){
      scene.playCue?.("rope");unbound=true;targetTime=1.45+Math.random()*.62-.09*tier-(index===1?.1:0);
-     opened=time;expires=0;return;
+     opened=time;return;
    }
    scene.playCue?.("pull");pull=0;
  }
@@ -100,7 +99,6 @@ export function createDeck(scene,assets,hull){
    if(score===55)(m.tornAt??=[])[m.scores.length]=time;
    m.scores.push(score);
    scene.playCue?.(pull>maxPull?"tear":"sail");
-   say((score===100?"Smooth":pull>maxPull?"Torn":"Wrinkled")+" · "+score+"%");
    pull=null;unbound=false;publish();
    if(m.scores.length===m.n){wind=null;from=[x,y,z];change("slide")}
  }
@@ -118,7 +116,6 @@ export function createDeck(scene,assets,hull){
        const run=input.isRunPressed(),d=dt*(run?332:213)/Math.hypot(v.x,v.y);
        anim=run?"run":"walk";face=(v.y<0?"N":v.y?"S":"")+(v.x<0?"W":v.x?"E":"");
        if(free(x+d*v.x,y))x+=d*v.x;
-       else if(m&&v.x>0&&x>m.x+23&&!near(m.x-54,0,115))say("Finish this mast to continue");
        if(free(x,y+d*v.y))y+=d*v.y;
        z=stair(x,y);
      }
@@ -131,7 +128,7 @@ export function createDeck(scene,assets,hull){
      if(f===1){tier+=rising?1:-1;change(tier<0?"walk":"beam");until=time+.35+Math.random()*.35}
    }else if(mode==="beam"){
      x=clamp(x+v.x*154*dt,m.x-153,m.x+tie(tier)+8);
-     if(pull!==null&&!atTie(m)){pull=null;say("Return to the rope to retry")}
+     if(pull!==null&&!atTie(m)){pull=null}
      if(v.x){face=v.x<0?"W":"E";anim="walk"}
      if(tier<m.scores.length&&v.y<0&&Math.abs(x-m.x+54)<50){
        wind=null;from=[x,y,z];change("up");return;
@@ -146,7 +143,7 @@ export function createDeck(scene,assets,hull){
        const hit=Math.abs(x-wind.x)<wind.radius;
        wind=null;until=time+1.05+Math.random()*.6-.14*tier;
        if(hit){
-         pull=null;hearts--;scene.playCue?.("hurt");scene.setLives(hearts);publish();flash=time+.85;if(!hearts)change("lost");say("Gust · "+hearts+" lives left");return;
+         pull=null;hearts--;scene.playCue?.("hurt");scene.setLives(hearts);publish();flash=time+.85;if(!hearts)change("lost");return;
        }
      }
      if(pull!==null){pull+=dt/targetTime;if(pull>maxPull)release()}
@@ -690,7 +687,6 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
      tip=tier<m.scores.length?"Return to the ladder and press ↑":!atTie(m)?(x<m.x+tie(tier)?"Walk to the sail rope →":"← Walk to the sail rope"):pull===null?(!unbound?"Step 1/2 · Press Space to untie the knot":"Step 2/2 · Hold Space to pull the sail, release before it tears"):"Step 2/2 · Release Space before the sail tears";
      if(wind)tip="Wind!   ·   "+tip;
    }else tip=({emerge:"Coming on deck",up:"Climbing",slide:"Sliding down",fall:"Lost footing",helm:"Taking the helm",raise:"Raising anchor",lost:"Overpowered by the wind",depart:elapsed<1.15?"Lifting gangway…":elapsed<2.1?"Casting off…":"Under way · Ship quality "+integrity()+"%"})[mode];
-   if(time<expires&&!wind&&pull===null&&!["depart","lost","raise"].includes(mode))tip=message;
    scene.setHint?.(tip);
    if(index<3&&count()>0&&closeUp>.8){
      const scores=masts.flatMap(m=>m.scores);

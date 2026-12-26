@@ -1044,8 +1044,8 @@ function hint(){
  let h=game.active||game.last, msg='';
  if(draining())msg='All leaks sealed · Draining the hold…';
  else if(game.mode===CLIMB)msg='Climbing to the deck…';
- else if(h&&game.t<h.flashUntil&&game.lastMessage)msg=game.lastMessage;
  else if(game.active)msg='Press Space when the spray stops ('+game.active.count+'/3)';
+ else if(h&&game.t<h.flashUntil&&game.lastMessage)msg=game.lastMessage;
  else if(exitReady()&&game.route)msg='All leaks sealed · Heading to the deck';
  else if(closestHole())msg=closestHole().plankPlaced?'Press Space to resume the repair':'Press Space to attach a plank';
  else if(nearExit())msg=exitReady()?'Press ↑ to climb to the deck':'Deck ladder locked · '+(LEAK_COUNT-countSealed())+' leaks remaining';

@@ -271,15 +271,14 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         c.fillStyle = "#ffe7b8"; c.fillText(text, W / 2, y + 1);
     }
     function hint() {
-        if (state.time < state.until) return state.message;
-        const ahead = (u, d = 150) => u - state.x > -20 && u - state.x < d;
+        const ahead = (u, d = 320) => u - state.x > -20 && u - state.x < d;
         if (layout.crates.some(u => ahead(u))) return "Press Space to jump over the crates";
-        if (layout.zones.some(z => state.x > z.from - 130 && state.x < z.to - 20)
-            || state.barrels.some(b => b.u > state.x && b.u - state.x < 300)) return "Press Space to jump over the rolling barrels";
-        const crane = layout.cranes.find(u => ahead(u, 170));
+        if (layout.zones.some(z => state.x > z.from - 300 && state.x < z.to - 20)
+            || state.barrels.some(b => b.u > state.x && b.u - state.x < 480)) return "Press Space to jump over the rolling barrels";
+        const crane = layout.cranes.find(u => ahead(u, 360));
         if (crane !== undefined) return craneLift(crane, state.time) < WALK_UNDER
             ? "Wait for the load to rise, or hold R to duck" : "The load is up · Walk through now";
-        if (Math.abs(state.x - DOOR_U) < 190) return ready() ? "Press ↑ to cross the gangway into the ship" : "You need the hammer and all the planks";
+        if (Math.abs(state.x - DOOR_U) < 300) return ready() ? "Press ↑ to cross the gangway into the ship" : "You need the hammer and all the planks";
         return "Follow the pier to the ship";
     }
     function drawGuide() {
