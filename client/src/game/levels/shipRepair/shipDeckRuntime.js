@@ -6,7 +6,7 @@ const mix = (a,b,f) => a+(b-a)*f;
 const height = i => 160*(i+1);
 const width = x => 184 + 28*Math.sin(x/2900*Math.PI) - Math.max(0,x-2550)*.37;
 const root = "/assets/sprites/props/ship-repair/deck/";
-const files = {sea:"water_v01", helm:"helm-v2", gun:"cannon-v2",
+const files = {sea:"water_v01", helm:"helm-side", gun:"cannon-v2",
   "bow-cannon":"bow-cannon", "mast-pole":"mast-pole", "mast-band":"mast-band", "mast-wrap":"mast-wrap",
   "mast-foot":"mast-foot", "crows-nest":"crows-nest", "capstan":"capstan", "capstan-cap":"capstan-cap",
   "capstan-bar":"capstan-bar", "sail-knot":"sail-knot", "sail-grip":"sail-grip", 
@@ -340,7 +340,7 @@ export function createDeck(scene,assets,hull){
    // drawn in deck space (x = along, y = depth - height) so feet land on its boards.
    c.save();c.fillStyle="#2a120766";c.beginPath();
    c.moveTo(2462,30);c.lineTo(2764,30);c.lineTo(2790,44);c.lineTo(2500,44);c.closePath();c.fill();c.restore();
-   c.drawImage(art("quarterdeck"),2420,-240,360,280);
+   c.drawImage(art("quarterdeck"),2420,-270,360,310);
    c.restore();
  }
  const brass="#cc8b39";
@@ -629,7 +629,12 @@ export function createDeck(scene,assets,hull){
      }
      mast(m);
    }]);
-   layers.push([-60,()=>c.drawImage(helm,2638,base(2700)-293,126,160)]);
+   layers.push([-60,()=>{
+     c.save();c.transform(1,-.105,0,1,0,480);
+     ellipse(2718,-148,24,8,"#1c0d0866");
+c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,310);
+     c.restore();
+   }]);
    layers.push([107,()=>{
      const b=base(2500)+107;
      ellipse(2500,b+4,56,16,"#1c0d0866");
