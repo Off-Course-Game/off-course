@@ -17,3 +17,5 @@ Attribution: Required: identify creator and work, link source and license, prese
 Notes: Original model rendered to 2D sprite sheets and animation metadata for Off Course. Retain the embedded GLB credit and original creator notices. Only this character is in the baseline library.
 
 This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+Modification (2026-12-26): pirate-swordswoman-256px-sheet-crouch.png was made for Off Course by reshaping the frames of the walk sheet into crouching poses.

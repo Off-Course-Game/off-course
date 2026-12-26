@@ -1,4 +1,5 @@
 import { BaseScene } from "../scenes/BaseScene.js";
+import { ShipRepairScene } from "../scenes/ShipRepairScene.js";
 import { LEVEL_REGISTRY } from "./levelRegistry.js";
 
 function createPlaceholderScene(sceneKey) {
@@ -23,4 +24,5 @@ const PLACEHOLDER_SCENES = Object.fromEntries(
 // Register implemented level scenes here.
 export const GAME_SCENES = {
     ...PLACEHOLDER_SCENES,
+    ShipRepairScene,
 };

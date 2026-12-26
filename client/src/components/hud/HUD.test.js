@@ -84,6 +84,7 @@ describe("B03 - HUD configuration and store", () => {
             "chaseDistance"
         ]],
         [2, [
+            "lives",
             "shipIntegrity",
             "waterLevel",
             "shipReady",
