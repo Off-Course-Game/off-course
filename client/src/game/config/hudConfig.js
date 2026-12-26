@@ -77,7 +77,7 @@ const HUD_CONFIG = {
             min: 0,
             max: 100,
             unit: "%",
-            icon: "hud-icon-hammer.png"
+            icon: "hud-icon-repair.png"
         }
     ],
 

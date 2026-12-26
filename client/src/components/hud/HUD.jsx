@@ -56,13 +56,19 @@ export function HUD({
     const {
         levelId,
         phase,
-        definitions,
+        definitions: allDefinitions,
         metrics,
         objective,
         faults,
         interactions,
         configurationError
     } = useHUD(store);
+
+    // Ship readiness is tracked and saved, but not shown. Leaving it out
+    // of the grid keeps the columns of both rows aligned.
+    const definitions = allDefinitions.filter(
+        definition => definition.metricId !== "shipReady"
+    );
 
     const interaction = interactions[0];
 
