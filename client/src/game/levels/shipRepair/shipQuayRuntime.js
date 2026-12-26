@@ -83,9 +83,12 @@ const SKEW = .255, MID = 95, skew = v => SKEW * (v - MID);
 const HAMMER_X = -29, HAMMER_Y = -31;
 const TILE = 460, DOOR_SCALE = .85, TIP_H = 318;
 const root = "/assets/sprites/props/ship-repair/quay/";
+// Crouch poses, laid out frame for frame like the walk sheet so they share its atlas.
+const CROUCH_SHEET = "/assets/sprites/player/pirate-swordswoman-256px-sheet-crouch.png";
 const files = Object.keys(SPRITES);
 
 export function loadQuay(scene) {
+    if (!scene.textures.exists("quay-crouch")) scene.load.image("quay-crouch", CROUCH_SHEET);
     for (const name of files) {
         if (!scene.textures.exists(`quay-${name}`)) scene.load.image(`quay-${name}`, `${root}quay-${name}.png`);
     }
@@ -97,6 +100,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         return scene.textures.get(key).getSourceImage();
     };
     const art = Object.fromEntries(files.map(n => [n, source(`quay-${n}`)]));
+    const crouchSheet = source("quay-crouch");
     const sea = source("deck-sea"), rope = source("deck-zip-rope");
 
     const fresh = () => ({
@@ -241,20 +245,22 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         }
     }
     function drawPlayer() {
-        const data = atlas[state.anim], fps = data.meta.grab3d.clips[0].fps;
+        const duck = ducking(), anim = duck ? "walk" : state.anim;
+        const data = atlas[anim], fps = data.meta.grab3d.clips[0].fps;
         const frames = data.frames;
         let count = 0;
-        while (frames[`${state.anim}_${state.dir}_${String(count).padStart(2, "0")}`]) count++;
-        const i = count ? Math.floor(state.time / 1000 * fps) % count : 0;
-        const f = frames[`${state.anim}_${state.dir}_${String(i).padStart(2, "0")}`] || Object.values(frames)[0];
+        while (frames[`${anim}_${state.dir}_${String(count).padStart(2, "0")}`]) count++;
+        // Crouched and still she holds one pose; creeping forward she steps more slowly than she walks.
+        const still = duck && state.anim === "idle";
+        const i = still ? 5 : count ? Math.floor(state.time / 1000 * fps * (duck ? .7 : 1)) % count : 0;
+        const f = frames[`${anim}_${state.dir}_${String(i).padStart(2, "0")}`] || Object.values(frames)[0];
         const size = 151, feet = ground(state.x, state.v);
         ellipse(c, state.x, feet, size * .16 * (1 - state.z / 260), size * .052, "#290e0a60");
         c.save();
         if (state.time < state.flash && Math.floor(state.time / 80) % 2) c.filter = "brightness(2.4)";
         c.translate(state.x, feet - state.z);
-        if (ducking()) c.scale(1.1, .62);
         const a = f.frame;
-        c.drawImage(im[state.anim], a.x, a.y, a.w, a.h, -size * f.pivot.x, -size * f.pivot.y, size, size);
+        c.drawImage(duck ? crouchSheet : im[anim], a.x, a.y, a.w, a.h, -size * f.pivot.x, -size * f.pivot.y, size, size);
         c.restore();
     }
     function box(text, y = H - 34) {
