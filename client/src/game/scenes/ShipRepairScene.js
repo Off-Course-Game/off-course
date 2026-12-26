@@ -11,6 +11,9 @@ import { createInputSystem } from "../systems/inputSystem.js";
 import { queueShipHoldAssets, readShipHoldAssets } from "../levels/shipRepair/shipHoldAssets.js";
 import { createShipHoldRuntime, HOLD_WIDTH, HOLD_HEIGHT } from "../levels/shipRepair/shipHoldRuntime.js";
 
+// One pool of lives for the whole level: what is lost on the quay stays lost on deck.
+const LEVEL_LIVES = 3;
+
 /**
  * Level 2: quay, cargo hold and deck. The approved v8 world remains 1080×630
  * logical pixels inside the ONE shared Phaser instance.
@@ -171,6 +174,9 @@ export class ShipRepairScene extends BaseScene {
                 this.events.off(Phaser.Scenes.Events.RESUME, onResume);
             });
 
+            this.lives = null;
+            this.setLives(LEVEL_LIVES);
+
             // The quay is played first; the hold waits, fully built, behind the ship's door.
             this.quay = createQuayRuntime({
                 scene: this,
@@ -213,6 +219,13 @@ export class ShipRepairScene extends BaseScene {
         this.publishHoldMetrics(true);
     }
 
+    /** Shown in the HUD as hearts; publishes only when the number changes. */
+    setLives(lives) {
+        if (lives === this.lives) return;
+        this.lives = lives;
+        this.holdMetrics?.setMetric("lives", "❤️".repeat(lives) + "🖤".repeat(LEVEL_LIVES - lives));
+    }
+
     publishQuayMetrics(state) {
         const metrics = this.holdMetrics;
         if (!metrics) return;
@@ -227,6 +240,7 @@ export class ShipRepairScene extends BaseScene {
         if (!this.isLevelStarted || this.isOutcomeEmitted || !this.hold) return;
         if (this.quay) {
             this.quay.update(delta);
+            this.setLives(this.quay.snapshot().hearts);
             if (this.boardPending) this.boardShip();
             this.holdTexture?.refresh();
             return;

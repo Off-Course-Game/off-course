@@ -480,3 +480,13 @@
         transition: none;
     }
 }
+
+/* Level 2 has seven metrics: four columns keep them in two rows, inside the frame. */
+.hud-wrap .hud-metrics--dense:has([data-metric="lives"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hud-wrap .hud-metrics--dense:has([data-metric="lives"]) .hud-metric {
+    padding-left: 2px;
+    padding-right: 2px;
+}

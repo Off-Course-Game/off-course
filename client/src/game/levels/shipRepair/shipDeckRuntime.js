@@ -24,7 +24,7 @@ export function createDeck(scene,assets,hull){
  const [sea,helm,gun]=Object.keys(files).map(k=>scene.textures.get("deck-"+k).getSourceImage());
  const masts=[580,1390,2130].map((x,i)=>({x,n:[2,4,3][i],scores:[],delay:[4,2.4,3.1][i]}));
  let mode="emerge",time=0,elapsed=0,x=230,y=0,z=0,face="S",anim="idle",index=0,
-     hearts=6,tier=-1,wind=null,until=0,unbound=false,pull=null,message="",expires=0,
+     hearts=scene.lives,tier=-1,wind=null,until=0,unbound=false,pull=null,message="",expires=0,
      anchor=false,from=[],camX=-85,camY=base(x)-305,finished=false;
  let closeUp=0,targetTime=1.5, gustNumber=0;
  const tie=i=>112-9*i;
@@ -76,7 +76,7 @@ export function createDeck(scene,assets,hull){
  };
  const task=()=>index<3?'Unfurl the sails · Mast '+(index+1)+' of 3':anchor?'Setting sail':'Raising anchor';
  function publish(){
-   scene.holdMetrics.setObjective(task()+' · '+count()+'/9 sails · '+hearts+' lives');
+   scene.holdMetrics.setObjective(task()+' · '+count()+'/9 sails');
    scene.holdMetrics.setMetric('shipIntegrity',integrity());
  }
  function action(){
@@ -143,7 +143,7 @@ export function createDeck(scene,assets,hull){
        const hit=Math.abs(x-wind.x)<wind.radius;
        wind=null;until=time+1.05+Math.random()*.6-.14*tier;
        if(hit){
-         pull=null;hearts--;publish();flash=time+.85;if(!hearts)change("lost");say("Gust · "+hearts+" lives left");return;
+         pull=null;hearts--;scene.setLives(hearts);publish();flash=time+.85;if(!hearts)change("lost");say("Gust · "+hearts+" lives left");return;
        }
      }
      if(pull!==null){pull+=dt/targetTime;if(pull>maxPull)release()}
@@ -697,7 +697,7 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
    }else tip=({emerge:"Coming on deck",up:"Climbing",slide:"Sliding down",fall:"Lost footing",helm:"Taking the helm",raise:"Raising anchor",lost:"Overpowered by the wind",depart:elapsed<1.15?"Lifting gangway…":elapsed<2.1?"Casting off…":"Under way · Ship quality "+integrity()+"%"})[mode];
    if(time<expires&&!wind&&pull===null&&!["depart","lost","raise"].includes(mode))tip=message;
    label(tip,mode==="depart"||(wide>.85&&closeUp<.5)?340:540,592,Math.max(300,tip.length*9+42));
-   label("Sails  "+count()+" / 9     ·     Lives  "+hearts+" / 6",154,36,262);
+   label("Sails  "+count()+" / 9",154,36,262);
    if(index<3&&count()>0&&closeUp>.8){
      const scores=masts.flatMap(m=>m.scores);
      label("Last sail  "+scores[scores.length-1]+"%",939,36,222);

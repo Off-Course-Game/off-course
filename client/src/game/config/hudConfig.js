@@ -35,6 +35,11 @@ const HUD_CONFIG = {
     ],
 
     2: [
+        {
+            metricId: "lives",
+            label: "Lives",
+            type: METRIC_TYPES.TEXT
+        },
         SHIP_INTEGRITY,
         {
             metricId: "waterLevel",

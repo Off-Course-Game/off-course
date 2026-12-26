@@ -297,17 +297,6 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         c.fillStyle = gold; c.strokeStyle = ink; c.lineWidth = 3; c.stroke(); c.fill();
         c.restore();
     }
-    function drawHearts() {
-        c.fillStyle = "#10222bf0"; c.beginPath(); c.roundRect(14, 14, 36 * HEARTS + 16, 42, 10); c.fill();
-        c.strokeStyle = "#dfb575"; c.lineWidth = 1; c.stroke();
-        for (let i = 0; i < HEARTS; i++) {
-            c.save(); c.translate(40 + i * 36, 35);
-            c.beginPath(); c.moveTo(0, 11);
-            c.bezierCurveTo(-22, -3, -11, -18, 0, -6); c.bezierCurveTo(11, -18, 22, -3, 0, 11);
-            c.fillStyle = i < state.hearts ? "#d63a34" : "#3b2b2b"; c.fill();
-            c.strokeStyle = gold; c.lineWidth = 2; c.stroke(); c.restore();
-        }
-    }
     function drawFailure() {
         c.fillStyle = "#06141acc"; c.fillRect(0, 0, W, H);
         box("Out of hearts!", H / 2);
@@ -346,7 +335,6 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         for (let u = 70; u < END; u += 430) if (visible(u)) sprite(c, "bollard", u + skew(PIER_DEPTH), ground(u + skew(PIER_DEPTH), PIER_DEPTH - 2), .8);
         c.restore();
         if (state.started && !state.boarded) {
-            drawHearts();
             if (state.failedAt) drawFailure(); else { drawGuide(); box(hint()); }
         }
     }
