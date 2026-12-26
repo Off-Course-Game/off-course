@@ -1,5 +1,6 @@
 // Deck coordinates are measured on the planks. Only projection changes screen Y.
 const base = x => 480 - .105*x;
+const PIER_SLOPE = .2;
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const mix = (a,b,f) => a+(b-a)*f;
 const height = i => 160*(i+1);
@@ -55,6 +56,10 @@ export function createDeck(scene,assets,hull){
    ctx.filter=id>=18&&id<=27?"brightness(1.6) sepia(.85) saturate(1.9) hue-rotate(-14deg)":"brightness(1.55) sepia(.3)";
    ctx.drawImage(tile,-l,-t);cargoImages[id]=cut;
  }
+ // The same rendered stores as below deck.
+ const rendered={0:["sacks",52],18:["barrels",76],27:["barrel",66],36:["crates",80]};
+ const sizes={};
+ for(const [id,[name,h]] of Object.entries(rendered))if(im["art-"+name]){cargoImages[id]=im["art-"+name];sizes[id]=h}
  const guns=[710,1150,1720,2250];
  const free=(a,b)=>{
    if(a<74||a>2780||Math.abs(b)>width(a)-27)return false;
@@ -241,7 +246,7 @@ export function createDeck(scene,assets,hull){
    for(let i=120;i>=0;i--){const a=15+2965*i/120;c.lineTo(a,to(a));}
    c.closePath();
  }
- function hull(){
+ function drawHull(){
    const at=f=>a=>rim(a)+Math.max(0,keel(a)-rim(a))*f;
    // reflection and contact shadow on the water
    strip(at(.8),a=>at(1)(a)+46);c.fillStyle="#04242c66";c.fill();
@@ -299,15 +304,16 @@ export function createDeck(scene,assets,hull){
  }
  function planks(){
    c.save();c.transform(1,-.105,0,1,0,480);
-   hull();
+   drawHull();
    outline();c.fillStyle="#b17a42";c.fill();
    c.save();c.lineWidth=12;c.strokeStyle="#61351e";outline();c.stroke();c.restore();
    c.save();outline();c.clip();
    for(let j=0;j<23;j++)for(let i=-1;i<16;i++){
      const a=i*215+(j*73)%215,b=j*20-220;
-     c.drawImage(wood[(i+5*j+5)%4],5,5,118,118,a,b,215,20);
-     line(a,b,a+215,b,"#2d130c99",1);line(a,b,a,b+20,"#40231777",1);
-     ellipse(a+5,b+5,1.5,1,"#4e3223");
+     c.save();c.beginPath();c.moveTo(a,b);c.lineTo(a+215,b);c.lineTo(a+221,b+20);c.lineTo(a+6,b+20);c.closePath();c.clip();
+     c.drawImage(wood[(i+5*j+5)%4],5,5,118,118,a,b,222,20);c.restore();
+     line(a,b,a+215,b,"#2d130c99",1);line(a,b,a+6,b+20,"#2a1208cc",1.8);line(a+1.6,b,a+7.6,b+20,"#f2c48a55",1);
+     ellipse(a+7,b+5,1.5,1,"#4e3223");ellipse(a+10,b+14,1.5,1,"#4e3223");
    }
    c.fillStyle="#ffac502c";c.fillRect(0,-220,3000,440);c.restore();
    rail(-1);
@@ -533,25 +539,25 @@ export function createDeck(scene,assets,hull){
    c.restore();
 
    // Plank pier along the foreground edge of the harbour.
-   c.save();c.translate(2780,565);c.transform(1,-.056,0,1,0,0);
-   c.fillStyle="#15343199";c.fillRect(-600,-4,2050,260);
-   for(let i=-13;i<29;i++){
+   c.save();c.translate(2780,565);c.transform(1,-PIER_SLOPE,0,1,0,0);
+   c.fillStyle="#15343199";c.fillRect(-1600,-4,3600,900);
+   for(let i=-35;i<44;i++){
      c.save();c.translate(i*46,0);c.transform(1,0,.24,1,0,0);
-     c.drawImage(wood[(i+16)%4],6,6,115,115,0,0,46,270);
-     line(0,0,0,270,ink,2);
+     for(let k=0;k<3;k++)c.drawImage(wood[((i+k)%4+4)%4],6,6,115,115,0,k*270,46,270);
+     line(0,0,0,810,ink,2);
      for(const j of [16,25,172])ellipse(7,j,2,1.5,ink);c.restore();
    }
-   yard(-600,-4,2050,12);
-   for(const a of [-500,-295,214,530,860])post(a,22);
+   yard(-1600,-4,3600,12);
+   for(const a of [-1430,-1120,-810,-500,-295,214,530,860])post(a,22);
    for(const [a,b,id] of [[-445,75,36],[-374,68,27],[-390,113,18],[278,66,36],[343,88,27],[418,50,18]]){
-      const image=cargoImages[id],h=Math.min(82,69*image.height/image.width),w=h*image.width/image.height;
+      const image=cargoImages[id],h=sizes[id]||Math.min(82,69*image.height/image.width),w=h*image.width/image.height;
       ellipse(a,b,w*.62,13,"#28180e70");c.drawImage(image,a-w/2,b-h,w,h);
    }
    if(im["rope-coil"])c.drawImage(im["rope-coil"],105,22,85,52);
    c.restore();
    // Hinged gangway: lift the ship end back toward its pier hinge.
    const endX=mix(2680,2778,raised),endY=mix(base(2680)+door+82+bob,455,raised);
-   const point=(f,side)=>[mix(endX,2780,f)+side*(54+14*f),mix(endY,574,f)-side*5];
+   const point=(f,side)=>[mix(endX,2780,f)+side*(54+14*f),mix(endY,574,f)-side*mix(5,(54+14)*PIER_SLOPE,f)];
    for(const side of [-1,1])line(...point(0,side),...point(1,side),"#452a1c",12);
    for(let j=0;j<12;j++){
      const a=point(j/12,-1),b=point(j/12,1),d=point((j+1)/12,-1);
@@ -569,7 +575,7 @@ export function createDeck(scene,assets,hull){
      }
    }
    if(slack<1){
-     for(const [a,b,u,v] of [[2340,base(2340)+width(2340)-30,2485,552],[2814,base(2814)+width(2814)-32,2994,524]]){
+     for(const [a,b,u,v] of [[2340,base(2340)+width(2340)-30,2485,536+295*PIER_SLOPE],[2814,base(2814)+width(2814)-32,2994,536-214*PIER_SLOPE]]){
        rope(mix(a,u,slack),mix(b+bob,v,slack),u,v,(43+slack*98)*(1-slack));
      }
    }
@@ -625,7 +631,7 @@ export function createDeck(scene,assets,hull){
    for(const [a,b,id] of cargo)layers.push([b,()=>{
      ellipse(a,base(a)+b,41,15,"#3c1a0e66");
      const image=cargoImages[id];
-     const h=Math.min(78,70*image.height/image.width),w=h*image.width/image.height;
+     const h=sizes[id]||Math.min(78,70*image.height/image.width),w=h*image.width/image.height;
      c.drawImage(image,a-w/2,base(a)+b-h,w,h);
    }]);
    for(const a of guns)layers.push([-94,()=>{
@@ -660,7 +666,7 @@ export function createDeck(scene,assets,hull){
    c.save();c.transform(1,-.105,0,1,0,480);rail(1);c.restore();
    drawAnchor();
    c.restore();
-   if(left+1080/scale>2180)dock(sail,bob);
+   if(left+1080/scale>1180)dock(sail,bob);
    c.save();c.translate(sail,bob-sail*.32);
    if(mode==="slide"){
      const grip=base(x)+y-z-154+8*clamp((elapsed-.52)/2,0,1);

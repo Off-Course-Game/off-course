@@ -11,7 +11,7 @@ export function createShipHoldRuntime({
 }) {
 const SW=HOLD_WIDTH, SH=HOLD_HEIGHT, LENGTH=3520, SLOPE=-.105, BASE=580-LENGTH*SLOPE;
 const LEAK_COUNT=6, NAIL_COUNT=LEAK_COUNT*3, WALL_HEIGHT=415, WORLD_H=1900, TERRAIN_Y=320;
-const SHELVES=[445,1300,2110,3025], WOOD_STACKS=[365,845,1725,2240,2720];
+const SHELVES=[445,1300,2110,3025], WOOD_STACKS=[845,1725,2400,2720];
 const EXIT_U=207, NEAR_INSET=155, LADDER_RISE=532, CLIMB_MS=2800, LADDER_SHIFT=42;
 const WALL_GEAR=[{u:690,kind:"net"},{u:1120,kind:"rope"},{u:1550,kind:"anchor"},{u:1900,kind:"pulley"},{u:2530,kind:"net"},{u:2870,kind:"anchor"}];
 const center=u=>BASE+u*SLOPE;
@@ -25,8 +25,11 @@ const nearExit=()=>Math.hypot(game.x-exitPoint().x,game.y-exitPoint().y)<87;
 const FLOOD_MS_PER_LEAK_PERCENT=2310;
 // With every leak sealed the bilge scuppers empty the hold (about 45% in two seconds).
 const DRAIN_PERCENT_PER_MS=.022;
-const SCUPPERS=Array.from({length:11},(_,i)=>190+i*310);
-const scupperY=u=>far(u)+34;
+const BARRELS=[[0,0,18,92],[58,12,26,52],[-52,14,0,42]], CRATES=[[0,0,36,88],[66,8,40,52],[-50,16,1,40]], SACKS=[[0,0,0,46],[42,8,2,40],[-48,0,27,50]];
+const EXTRA_CARGO=[[470,222,SACKS],[1085,226,BARRELS],[1590,222,CRATES],[2075,226,SACKS],[2900,222,BARRELS],[3215,215,CRATES],
+  [640,-318,CRATES],[975,-322,SACKS],[1540,-318,BARRELS],[2610,-320,CRATES],[3190,-318,SACKS]];
+const SCUPPERS=[[1180,'back'],[2900,'back'],[720,'front'],[2450,'front'],[96,'stern'],[LENGTH-84,'bow']];
+const scupperY=([u,side])=>side==='back'?far(u)+34:side==='front'?fore(u)-NEAR_INSET-24:center(u)+70;
 // Mid-screen, so entering from the quay's doorway reads as one continuous walk.
 const PLAYER_START={x:600,y:center(600)-120};
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
@@ -64,7 +67,7 @@ function calculateHoleCandidates(){
    for(const side of ['back','front']){
      if(side==='back'){
        if([EXIT_U,...SHELVES,...WALL_GEAR.map(g=>g.u)].some(x=>Math.abs(u-x)<98))continue;
-       if(WOOD_STACKS.some(x=>Math.abs(u-x)<62))continue;
+       if(WOOD_STACKS.some(x=>Math.abs(u-x)<78))continue;
        if(ribs.some(x=>Math.abs(u-x)<38))continue;
        if(pillars.some(p=>Math.abs(u-p.x)<78))continue;
      }
@@ -447,7 +450,13 @@ function coil(c,x,y,s=1){
  for(let i=0;i<340;i++){let a=i*.16,r=33-i*.076,xx=Math.cos(a)*r,yy=Math.sin(a)*r;c.lineCap='round';c.strokeStyle='#33200f';c.lineWidth=5;c.beginPath();c.moveTo(xx,yy);c.lineTo(Math.cos(a+.16)*(r-.076),Math.sin(a+.16)*(r-.076));c.stroke();c.strokeStyle=i%4===0?'#c5a16c':'#a47e4c';c.lineWidth=3.4;c.stroke()}
  c.strokeStyle='#997346';c.lineWidth=4;c.beginPath();c.moveTo(5,2);c.bezierCurveTo(20,8,18,-27,50,-10);c.stroke();c.restore()
 }
+// Stands a rendered prop on the boards; its left front corner is its lowest point.
+function stand(c,name,u,w){
+ const im=imgs["art-"+name],h=w*im.height/im.width,y=far(u-w/2)+30;
+ shadow(c,u+4,far(u)+22,w*.66,w*.17,.6);c.drawImage(im,u-w/2,y-h,w,h);
+}
 function drawShelf(c,u){
+ if(imgs["art-shelf"]){stand(c,'shelf',u,116);return;}
  let bx=u,by=far(u)-6;c.save();c.translate(bx,by);c.transform(1,SLOPE,0,1,0,0)
  timber(c,-65,-154,130,152,1);timber(c,-70,-155,9,164,0);timber(c,62,-155,10,164,0);
  for(let row=0;row<3;row++){
@@ -570,9 +579,23 @@ function setupWorld(){
  c.save();polygonHull(c);c.clip();
  c.fillStyle='#50321d';c.fillRect(0,0,LENGTH,WORLD_H);
  c.transform(1,SLOPE,0,1,0,BASE);
- for(let row=-27;row<=27;row++){
-   let x=-((row+17)*53%205),dy=row*17;while(x<LENGTH){let w=160+rng()*174,tex=floorTex[Math.floor(rng()*floorTex.length)],tone=rng();
-     tilePlank(c,x,dy,w,17,tex,tone<.43?'#130b051f':'#9b714810');x+=w}
+ {
+   const boards=[2,7,15,16].map(id=>{
+     const tile=canvas(128,128),q=tile.getContext('2d');
+     q.setTransform(1,-1,2,2,-64,64);q.drawImage(imgs.floor,id%3*128,Math.floor(id/3)*64,128,64,0,0,128,64);
+     return tile;
+   });
+   c.fillStyle='#b17a42';c.fillRect(0,-520,LENGTH,1040);
+   for(let j=0;j<52;j++)for(let i=-1;i<Math.ceil(LENGTH/215)+1;i++){
+     const x=i*215+(j*73)%215,y=j*20-520;
+     c.save();path(c,[[x,y],[x+215,y],[x+221,y+20],[x+6,y+20]]);c.clip();
+     c.drawImage(boards[(i+5*j+5)%4],5,5,118,118,x,y,222,20);c.restore();
+     c.fillStyle='#2d130c99';c.fillRect(x,y,215,1);
+     c.strokeStyle='#2a1208cc';c.lineWidth=1.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+6,y+20);c.stroke();
+     c.strokeStyle='#f2c48a55';c.lineWidth=1;c.beginPath();c.moveTo(x+1.6,y);c.lineTo(x+7.6,y+20);c.stroke();
+     ellipse(c,x+7,y+5,1.5,1,'#4e3223');ellipse(c,x+10,y+14,1.5,1,'#4e3223');
+   }
+   c.fillStyle='#ffac502c';c.fillRect(0,-520,LENGTH,1040);
  }
  c.restore();
  // hull rim, projecting fore and aft limits from deck plan.
@@ -615,8 +638,8 @@ function setupWorld(){
    ellipse(c,x+2,y+7,18,5,'#0b060388');c.drawImage(imgs["brass-plate"],x-18,y-8,36,16);
  }
  // Iron scuppers along the foot of the wall, where the water leaves once the hull is tight.
- for(const u of SCUPPERS){
-   const y=scupperY(u);ellipse(c,u+2,y+4,23,11,'#0b060399');c.drawImage(imgs.scupper,u-22,y-16,44,31);
+ for(const drain of SCUPPERS){
+   const u=drain[0],y=scupperY(drain);ellipse(c,u+2,y+4,23,11,'#0b060399');c.drawImage(imgs.scupper,u-22,y-16,44,31);
  }
  // Stern bulkhead.
  let a=railPoint(0,0),b=railPoint(0,1);
@@ -634,8 +657,10 @@ function setupWorld(){
    timber(c,0,43,end-u,9,3);
    c.restore();
  }
+ drawOutboard(c);
  // Minor stored wood planks and rope coils as textured geometry.
  for(let u of WOOD_STACKS){
+   if(imgs["art-planks"]){stand(c,'planks',u,112);continue;}
    let yy=far(u)+8;c.save();c.translate(u,yy);
    for(let i=0;i<3;i++){c.save();c.translate(-26+i*16,0);c.rotate(-.18-i*.05);timber(c,0,-86-i*8,13,86+i*8,i);c.restore()}
    c.restore()
@@ -649,8 +674,6 @@ function setupWorld(){
    for(let y=-h/2+14;y<h/2-8;y+=12)timber(c,-w/2+8,y,w-16,3,1);
    for(let x of [-w/2+5,w/2-5])for(let y of [-h/2+5,h/2-5])dot(c,x,y,2.4,'#bfaa83');c.restore()
  }
- // A few wet boards and patches near the hull; environmental detail rather than a leak marker.
- for(let u=225;u<LENGTH-100;u+=183){let y=center(u)+(rng()<.5?-1:1)*(width(u)-70-rng()*70);c.save();c.translate(u,y);c.rotate(SLOPE);ellipse(c,0,0,43+rng()*21,9+rng()*9,'#1c323337');ellipse(c,-8,-2,14,3,'#8ca9a615');c.restore()}
  // Warm local illumination around mounted lanterns.
  lamps=[95,520,880,1250,1650,2010,2355,2700,3100,3400].map((u,i)=>({x:u+40,y:far(u)-110,groundY:far(u)+90,size:.82+rng()*.18,seed:i}))
  for(let l of lamps)drawLamp(c,l.x,l.y,l.size,28);
@@ -691,16 +714,39 @@ function setupWorld(){
   if([620,980,1680,2230,2750,3030].includes(u))pallet(c,u,v+14,174,75);
   for(const [dx,dy,id,w] of g)add(u+dx,v+dy,id,w);
  }
+ // Stores stacked close to the two long walls.
+ for(const [u,v,g] of EXTRA_CARGO)for(const [dx,dy,id,w] of g)add(u+dx,v+dy,id,w);
  // Keep isolated pieces few; their occupied footprint matches the visible bases.
  for(const [u,v,id,w] of [[1110,14,17,35],[2070,-72,0,43],[2810,27,26,44]])add(u,v,id,w);
 }
+// Newer barrel and crate pictures; the footprint of every item is unchanged.
+const CARGO_ART=id=>id<=3?'sacks':id>=18&&id<=21?'barrels':id===26||id===27?'barrel':id>=36&&id<=39?'crates':id>=40||id>=22&&id<=25?'crate':null;
+const CARGO_HEIGHT={sacks:55,barrels:96,barrel:77,crates:108,crate:67};
 function drawCargo(c,o){
  let im=propsAtlas[o.id];if(!im)return;shadow(c,o.x,o.y,o.w*.57,o.w*.26,.55);
- c.drawImage(im,o.x-o.w/2,o.y-o.h,o.w,o.h)
+ const kind=CARGO_ART(o.id),art=imgs["art-"+kind];
+ if(art){const h=CARGO_HEIGHT[kind],w=h*art.width/art.height;c.drawImage(art,o.x-w/2,o.y-h+3,w,h)}
+ else c.drawImage(im,o.x-o.w/2,o.y-o.h,o.w,o.h)
  if(game.water>9){
   const wet=width(o.x)*Math.min(1,game.water/100*1.085);
   if(o.y<far(o.x)+wet||o.y>fore(o.x)-NEAR_INSET-wet)ellipse(c,o.x,o.y+1,o.w*.40,4,'#87bdc82b')
  }
+}
+// Past the low front wall there is no more floor: the cutaway falls into the ship's own shadow.
+function drawOutboard(c){
+ const foot=u=>fore(Math.max(0,Math.min(LENGTH,u)))-NEAR_INSET+50;
+ const along=dy=>{const pts=[];for(let u=-90;u<LENGTH+160;u+=20)pts.push([u,foot(u)+dy]);pts.push([LENGTH+160,foot(LENGTH+160)+dy]);return pts};
+ const stroke=(dy,color,size)=>{c.beginPath();along(dy).forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=color;c.lineWidth=size;c.stroke()};
+ path(c,[...along(0),...along(520).reverse()]);c.fillStyle='#120b08';c.fill();
+ // the heads of the frames under the wall, barely catching the lantern light
+ for(let u=70;u<LENGTH;u+=221){
+   const y=foot(u)+8,fade=c.createLinearGradient(0,y,0,y+92);
+   fade.addColorStop(0,'#3d2415');fade.addColorStop(1,'#120b0800');
+   path(c,[[u,y],[u+30,y-3],[u+36,y+92],[u+6,y+95]]);c.fillStyle=fade;c.fill();
+   c.beginPath();c.moveTo(u,y);c.lineTo(u+6,y+74);c.strokeStyle='#6b432633';c.lineWidth=2;c.stroke();
+ }
+ stroke(18,'#00000066',24);
+ stroke(7,'#1b0f0a',16);stroke(12,'#3a2114',4);stroke(-1,'#241208',9);stroke(-2,'#8a6423',4);
 }
 function drawWater(c){
  const f=game.water/100;if(f<=.013)return;
@@ -752,14 +798,15 @@ function drawWater(c){
 // Spinning vortex over each scupper, with foam being pulled into it.
 function drawWhirlpools(c,f){
  const alpha=Math.min(1,f*9);c.save();c.lineCap='round';
- for(const u of SCUPPERS){
+ for(const drain of SCUPPERS){
+   const u=drain[0],away=drain[1]==='front'?-1:1;
    if(u<camera.x-140||u>camera.x+SW+140)continue;
-   const y=scupperY(u), sheet=imgs.whirlpool, w=sheet.width/8, h=sheet.height;
+   const y=scupperY(drain), sheet=imgs.whirlpool, w=sheet.width/8, h=sheet.height;
    const frame=Math.floor(game.t/65+u)%8;
    c.globalAlpha=alpha;c.drawImage(sheet,frame*w,0,w,h,u-w*.45,y-h*.45,w*.9,h*.9);c.globalAlpha=1;
    for(let i=0;i<12;i++){
      const k=(game.t*.0011+i/12)%1,a=i*2.4+k*3.2,r=(1-k)*125;
-     ellipse(c,u+Math.cos(a)*r,y+Math.abs(Math.sin(a))*r*.45,4*(1-k)+1,1.8*(1-k)+.5,`rgba(231,255,250,${k*alpha})`);
+     ellipse(c,u+Math.cos(a)*r,y+away*Math.abs(Math.sin(a))*r*.45,4*(1-k)+1,1.8*(1-k)+.5,`rgba(231,255,250,${k*alpha})`);
    }
  }
  c.restore();
@@ -988,10 +1035,10 @@ function drawLampLight(c){
    pool.addColorStop(0,`rgba(255,196,110,${.26*flicker})`);pool.addColorStop(1,'rgba(255,180,90,0)');dot(c,0,0,135,pool);c.restore();
    // the lantern stays crisp in front of its glow; its flame breathes
    c.globalCompositeOperation='source-over';
-   c.drawImage(imgs["lantern-brass"],l.x-41,l.y-68);
+   c.drawImage(imgs["art-lantern3d"],l.x-56,l.y+3-84,112,168);
    c.globalCompositeOperation='screen';
    const fire=c.createRadialGradient(l.x,l.y+3,1,l.x,l.y+3,17*flicker);
-   fire.addColorStop(0,`rgba(255,226,150,${.5*flicker})`);fire.addColorStop(1,'rgba(255,170,60,0)');dot(c,l.x,l.y+3,17*flicker,fire);
+   fire.addColorStop(0,`rgba(255,226,150,${.26*flicker})`);fire.addColorStop(1,'rgba(255,170,60,0)');dot(c,l.x,l.y+3,17*flicker,fire);
  }
  c.restore();
 }
