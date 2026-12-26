@@ -50,7 +50,9 @@ export function createDeck(scene,assets,hull){
       l=Math.min(l,u);t=Math.min(t,v);r=Math.max(r,u);b=Math.max(b,v);
    }
    const cut=document.createElement("canvas");cut.width=Math.max(1,r-l+1);cut.height=Math.max(1,b-t+1);
-   const ctx=cut.getContext("2d");ctx.filter="brightness(1.55) sepia(.3)";
+   const ctx=cut.getContext("2d");
+   // Barrels share the reddish oak used on the quay and in the hold.
+   ctx.filter=id>=18&&id<=27?"brightness(1.6) sepia(.85) saturate(1.9) hue-rotate(-14deg)":"brightness(1.55) sepia(.3)";
    ctx.drawImage(tile,-l,-t);cargoImages[id]=cut;
  }
  const guns=[710,1150,1720,2250];
@@ -216,7 +218,7 @@ export function createDeck(scene,assets,hull){
      line(a-w/2,b-4,a+w/2,b-4,ink,5);
      if(i){
        const [u,v]=points[i-1];
-       for(const [dy,col,size] of [[0,ink,7],[-2,"#ae6735",3],[-17,ink,6],[-19,"#d99150",2],[-36,ink,12],[-37,"#944621",8],[-40,gold,3]]){
+       for(const [dy,col,size] of [[0,ink,7],[-2,"#ae6735",3],[-17,ink,6],[-19,"#d99150",2],[-36,ink,12],[-37,"#b9822f",8],[-39,"#e8b450",4],[-41,"#fff0b8",1.5]]){
          line(u,v+dy,a,b+dy,col,size);
        }
      }
@@ -244,7 +246,7 @@ export function createDeck(scene,assets,hull){
    // reflection and contact shadow on the water
    strip(at(.8),a=>at(1)(a)+46);c.fillStyle="#04242c66";c.fill();
    const g=c.createLinearGradient(0,150,0,392);
-   g.addColorStop(0,"#8a4a2a");g.addColorStop(.45,"#6a3621");g.addColorStop(.8,"#43231a");g.addColorStop(1,"#241411");
+   g.addColorStop(0,"#a4532a");g.addColorStop(.45,"#843c1c");g.addColorStop(.8,"#55260f");g.addColorStop(1,"#2a130b");
    strip(rim,at(1));c.fillStyle=g;c.fill();
    c.save();strip(rim,at(1));c.clip();
    for(let k=1;k<9;k++){   // curved strakes
@@ -273,6 +275,19 @@ export function createDeck(scene,assets,hull){
        for(let i=0;i<=90;i++){const a=15+2965*i/90;c.lineTo(a,at(t)(a)+dy);}
        c.strokeStyle=col;c.lineWidth=size;c.stroke();
      }
+   }
+   // gilded scrollwork on the stern quarter
+   for(const [a,r] of [[196,23],[262,19],[318,15]]){
+     const y=at(.4)(a);
+     for(const [dy,col,size] of [[2,ink,7],[0,brass,4.5],[-1,"#ffe2a0",1.4]]){
+       c.beginPath();
+       for(let i=0;i<=44;i++){
+         const t=i/44, q=Math.PI*.5+t*Math.PI*3.3, k=r*(1-t*.78);
+         c.lineTo(a+Math.cos(q)*k,y+dy+Math.sin(q)*k*.82);
+       }
+       c.strokeStyle=col;c.lineWidth=size;c.stroke();
+     }
+     line(a,y+r*.82,a+r*2.1,y+r*.95,brass,3);
    }
    c.restore();
    // foam along the waterline

@@ -23,7 +23,12 @@ const exitReady=()=>countSealed()===LEAK_COUNT;
 const nearExit=()=>Math.hypot(game.x-exitPoint().x,game.y-exitPoint().y)<87;
 // Six untouched holes flood in ~39 seconds (70% of the v8 time). Each nail reduces inflow.
 const FLOOD_MS_PER_LEAK_PERCENT=2310;
-const PLAYER_START={x:145,y:center(145)-185};
+// With every leak sealed the bilge scuppers empty the hold (about 45% in two seconds).
+const DRAIN_PERCENT_PER_MS=.022;
+const SCUPPERS=Array.from({length:11},(_,i)=>190+i*310);
+const scupperY=u=>far(u)+34;
+// Mid-screen, so entering from the quay's doorway reads as one continuous walk.
+const PLAYER_START={x:600,y:center(600)-120};
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function seeded(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
@@ -198,6 +203,7 @@ function autoWalk(dt){
 function advance(dt){
  if(destroyed||paused)return;
  if(game.mode===CLIMB){
+   drain(dt);
    game.climbT+=dt;game.t+=dt;game.animClock+=dt;playerAnim='walk';
    const f=clamp(game.climbT/CLIMB_MS,0,1);game.x=exitPoint().x+f*LADDER_SHIFT;game.y=exitPoint().y-f*LADDER_RISE;
    if(f>=1){game.reachedDeck=true;game.mode=WIN;playerAnim='idle';onDeckReached?.(snapshot())}return;
@@ -211,6 +217,7 @@ function advance(dt){
    if(h.burst)soundSplash(h);
  }
  game.water=clamp(game.water+dt/FLOOD_MS_PER_LEAK_PERCENT*remaining(),0,100);
+ if(exitReady())drain(dt);
  if(game.water>=100){game.mode=FAIL;game.hammer=null;onFlooded?.();return}
  const hm=game.hammer;
  if(hm&&!hm.hit&&game.t>=hm.impact)impact(hm);
@@ -237,6 +244,8 @@ function advance(dt){
    if(Math.hypot(game.x-startX,game.y-startY)>.01)playerAnim=running?'run':'walk';
  }
 }
+function drain(dt){game.water=clamp(game.water-dt*DRAIN_PERCENT_PER_MS,0,100)}
+const draining=()=>exitReady()&&game.water>.5;
 function performAction(){
  if(destroyed||paused||game.mode!==RUN||game.hammer)return false;
  initAudio();
@@ -329,15 +338,20 @@ function polygonHull(c,offset=0,frontInset=0){
  const pts=[];for(let u=0;u<LENGTH;u+=16)pts.push([u,far(u)-offset]);pts.push([LENGTH,far(LENGTH)-offset],[LENGTH,fore(LENGTH)+offset-frontInset]);
  for(let u=LENGTH-8;u>=0;u-=16)pts.push([u,fore(u)+offset-frontInset]);pts.push([0,fore(0)+offset-frontInset]);path(c,pts)
 }
-function unprojectTile(id){
-  const tile=canvas(128,128),c=tile.getContext('2d'),sx=id%3*128,sy=Math.floor(id/3)*64;
-  c.setTransform(1,-1,2,2,-64,64);c.drawImage(imgs.floor,sx,sy,128,64,0,0,128,64);
-  const out=canvas(116,116);out.getContext('2d').drawImage(tile,6,6,116,116,0,0,116,116);return out;
-}
 function textures(){
-  function grade(id,bright,saturation){let raw=unprojectTile(id),out=canvas(116,116),g=out.getContext('2d');g.filter='brightness('+bright+') saturate('+saturation+')';g.drawImage(raw,0,0);return out}
-  floorTex=[[2,.72],[7,.74],[15,.67],[16,.69]].map(([i,b])=>grade(i,b,.67));
-  wallTex=[[2,.79],[3,1.16],[11,1.17],[16,.73]].map(([i,b])=>grade(i,b,.64));
+  // Grain runs along the plank; a fixed seed keeps every visit identical.
+  function mahogany(base,seed){
+    const out=canvas(116,116),g=out.getContext('2d'),r=seeded(seed*7919);
+    g.fillStyle=base;g.fillRect(0,0,116,116);
+    for(let i=0;i<55;i++){
+      const y=r()*116,x=r()*116-30,len=24+r()*92,bend=(r()-.5)*5;
+      g.strokeStyle=r()<.62?`rgba(38,14,6,${.08+r()*.2})`:`rgba(226,146,82,${.06+r()*.14})`;
+      g.lineWidth=1.6+r()*3.6;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+len/2,y+bend,x+len,y);g.stroke();
+    }
+    return out;
+  }
+  floorTex=['#7b4526','#86502c','#6f3d22','#804a2a'].map((col,i)=>mahogany(col,i+1));
+  wallTex=['#6b3720','#8d4f29','#955830','#5f311d'].map((col,i)=>mahogany(col,i+11));
   shadowImage=canvas(64,64);let sc=shadowImage.getContext('2d'),sg=sc.createRadialGradient(32,32,0,32,32,32);sg.addColorStop(0,'#120b06');sg.addColorStop(1,'#120b0600');dot(sc,32,32,32,sg);
   board=canvas(126,36);const b=board.getContext('2d');
   b.drawImage(floorTex[0],0,0,116,116,2,2,122,32);
@@ -363,6 +377,13 @@ function textures(){
     if(l>r)return null;let out=canvas(r-l+1,b-t+1);let g=out.getContext('2d');g.filter='brightness(1.27) sepia(.27) saturate(1.04)';g.drawImage(cc,l,t,out.width,out.height,0,0,out.width,out.height);return out
   }
   for(let ro=0;ro<6;ro++)for(let co=0;co<8;co++)propsAtlas[ro*8+co]=cell(imgs.props,co*128,ro*128,128,128)
+  // Barrels, buckets and baskets get the reddish oak of the barrels on the quay.
+  for(const id of [16,17,18,19,20,21,26,27,28,29,30,31,32,33,34,35]){
+    const im=propsAtlas[id];if(!im)continue;
+    const out=canvas(im.width,im.height),g=out.getContext('2d');
+    g.filter='brightness(1.5) sepia(.85) saturate(1.9) hue-rotate(-14deg)';g.drawImage(im,0,0);
+    propsAtlas[id]=out;
+  }
 }
 function tilePlank(c,x,y,w,h,tex,shade=0){
  c.drawImage(tex,0,0,tex.width,tex.height,x,y,w,h);
@@ -408,6 +429,7 @@ function drawRib(c,u,small=false){
 function drawLamp(c,x,y,size=1,chain=26){
  c.save();c.translate(x,y);c.scale(size,size);
  c.strokeStyle='#382a1c';c.lineWidth=2.5;for(let i=0;i<chain/5;i++){c.beginPath();c.ellipse(0,-i*5-13,2,3,0,0,7);c.stroke()}
+ if(imgs["lantern-brass"]){c.restore();return;}
  if(imgs.lantern){
    c.drawImage(imgs.lantern,-14,-29,28,58);
    c.restore();return;
@@ -583,6 +605,19 @@ function setupWorld(){
    drawRib(c,u);ribs.push(u);
    let a=railPoint(u,1);beamStroke(c,[[a[0],a[1]],[a[0]+30,a[1]+9],[a[0]+60,a[1]+27],[a[0]+74,a[1]+36]],20,'#4b321e66')
  }
+ // Gilded mouldings: one along the foot of the wall, one above the repair area.
+ for(const [z,w] of [[.02,7],[.43,9]]){
+   const line=(dy,col,size)=>{c.beginPath();for(let u=0;u<=LENGTH;u+=8){const p=railPoint(u,z);u?c.lineTo(p[0],p[1]+dy):c.moveTo(p[0],p[1]+dy)}c.strokeStyle=col;c.lineWidth=size;c.stroke()};
+   line(w*.8,'#0a050355',w+3);line(1,'#2a1606',w+2);line(0,'#7d4f14',w);line(-w*.1,'#b98428',w*.7);line(-w*.2,'#e9b44c',w*.4);line(-w*.27,'#fff0b8',w*.14);
+ }
+ for(const u of ribs)for(const z of [.045,.43]){
+   const [x,y]=railPoint(u,z);
+   ellipse(c,x+2,y+7,18,5,'#0b060388');c.drawImage(imgs["brass-plate"],x-18,y-8,36,16);
+ }
+ // Iron scuppers along the foot of the wall, where the water leaves once the hull is tight.
+ for(const u of SCUPPERS){
+   const y=scupperY(u);ellipse(c,u+2,y+4,23,11,'#0b060399');c.drawImage(imgs.scupper,u-22,y-16,44,31);
+ }
  // Stern bulkhead.
  let a=railPoint(0,0),b=railPoint(0,1);
  path(c,[[0,fore(0)],[0,far(0)],[b[0],b[1]],[-25,fore(0)-115]]);c.save();c.clip();c.fillStyle=c.createPattern(wallTex[1],'repeat');c.fillRect(-30,-100,90,800);c.fillStyle='#1d100c55';c.fillRect(-30,-100,90,800);c.restore()
@@ -711,7 +746,23 @@ function drawWater(c){
    c.strokeStyle='#b9e6db50';c.lineWidth=1.6;c.stroke();c.strokeStyle='#4eacbe40';c.lineWidth=3;c.stroke();
  }
  c.globalAlpha=1;
+ if(draining())drawWhirlpools(c,f);
  c.restore()
+}
+// Spinning vortex over each scupper, with foam being pulled into it.
+function drawWhirlpools(c,f){
+ const alpha=Math.min(1,f*9);c.save();c.lineCap='round';
+ for(const u of SCUPPERS){
+   if(u<camera.x-140||u>camera.x+SW+140)continue;
+   const y=scupperY(u), sheet=imgs.whirlpool, w=sheet.width/8, h=sheet.height;
+   const frame=Math.floor(game.t/65+u)%8;
+   c.globalAlpha=alpha;c.drawImage(sheet,frame*w,0,w,h,u-w*.45,y-h*.45,w*.9,h*.9);c.globalAlpha=1;
+   for(let i=0;i<12;i++){
+     const k=(game.t*.0011+i/12)%1,a=i*2.4+k*3.2,r=(1-k)*125;
+     ellipse(c,u+Math.cos(a)*r,y+Math.abs(Math.sin(a))*r*.45,4*(1-k)+1,1.8*(1-k)+.5,`rgba(231,255,250,${k*alpha})`);
+   }
+ }
+ c.restore();
 }
 // Forged iron nails: driven flush, folded over, or standing under the hammer.
 function nail(c,x,y,ok,waiting=false){
@@ -901,16 +952,48 @@ function render(){
  for(let h of game.holes){if(game.active===h||game.hammer?.h===h)ordered.push([Math.max(game.y+1,h.footY),()=>drawHammer(c,h)])}
  ordered.sort((a,b)=>a[0]-b[0]);ordered.forEach(x=>x[1]());
 
- // Lamp flicker on the deck, subtle and deliberately warm.
- for(let l of lamps){if(l.x<camera.x-145||l.x>camera.x+SW+145)continue;
-   c.save();let r=43+3*Math.sin(game.t*.005+l.seed*6.3);
-   let g=c.createRadialGradient(l.x,l.y+6,1,l.x,l.y+6,r);g.addColorStop(0,'#ffd88b52');g.addColorStop(.25,'#ffb44220');g.addColorStop(1,'#ffc45d00');dot(c,l.x,l.y+6,r,g);c.restore()
- }
+ drawLampLight(c);
  c.restore();
  // Vignette, no artificial timing meter.
  let v=c.createRadialGradient(SW*.51,SH*.47,SH*.26,SW*.51,SH*.47,SW*.69);v.addColorStop(0,'#100b0700');v.addColorStop(.75,'#100b071c');v.addColorStop(1,'#080a0bb5');c.fillStyle=v;c.fillRect(0,0,SW,SH);
+ if(game.t<450){c.fillStyle=`rgba(12,8,5,${1-game.t/450})`;c.fillRect(0,0,SW,SH)}
  drawGuide(c);
  hud(c);
+}
+let lightBeam=null;
+// A feathered cone of light, blurred once so it has no hard edges.
+function makeLightBeam(length){
+ const out=canvas(300,Math.ceil(length)+40),g=out.getContext('2d');g.filter='blur(9px)';
+ for(const [spread,a] of [[112,.09],[74,.1],[40,.12]]){
+   const cone=g.createLinearGradient(0,20,0,20+length);
+   cone.addColorStop(0,`rgba(255,196,104,${a*2})`);cone.addColorStop(.6,`rgba(255,180,90,${a})`);cone.addColorStop(1,'rgba(255,170,80,0)');
+   path(g,[[137,20],[163,20],[150+spread,20+length],[150-spread,20+length]]);g.fillStyle=cone;g.fill();
+ }
+ return out;
+}
+// Each lantern throws its own warm, gently flickering light down to the boards.
+function drawLampLight(c){
+ c.save();c.globalCompositeOperation='screen';
+ for(const l of lamps){
+   if(l.x<camera.x-170||l.x>camera.x+SW+170)continue;
+   const flicker=.9+.07*Math.sin(game.t*.011+l.seed*9)+.04*Math.sin(game.t*.027+l.seed*4);
+   const top=l.y+18, floor=l.groundY+55;
+   lightBeam??=makeLightBeam(floor-top);
+   c.globalAlpha=flicker;c.drawImage(lightBeam,l.x-150,top-20);c.globalAlpha=1;
+   const halo=c.createRadialGradient(l.x,l.y,6,l.x,l.y,78*flicker);
+   halo.addColorStop(0,'rgba(255,220,140,.62)');halo.addColorStop(.35,'rgba(255,170,70,.22)');halo.addColorStop(1,'rgba(255,150,50,0)');
+   dot(c,l.x,l.y,78*flicker,halo);
+   c.save();c.translate(l.x,floor-24);c.scale(1,.36);
+   const pool=c.createRadialGradient(0,0,6,0,0,135);
+   pool.addColorStop(0,`rgba(255,196,110,${.26*flicker})`);pool.addColorStop(1,'rgba(255,180,90,0)');dot(c,0,0,135,pool);c.restore();
+   // the lantern stays crisp in front of its glow; its flame breathes
+   c.globalCompositeOperation='source-over';
+   c.drawImage(imgs["lantern-brass"],l.x-41,l.y-68);
+   c.globalCompositeOperation='screen';
+   const fire=c.createRadialGradient(l.x,l.y+3,1,l.x,l.y+3,17*flicker);
+   fire.addColorStop(0,`rgba(255,226,150,${.5*flicker})`);fire.addColorStop(1,'rgba(255,170,60,0)');dot(c,l.x,l.y+3,17*flicker,fire);
+ }
+ c.restore();
 }
 function text(c,s,x,y,size=17,color='#efdab5',align='left',weight='normal'){
  c.font=weight+' '+size+'px Georgia';c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y)
@@ -926,7 +1009,8 @@ function hud(c){
    box(c,SW/2-240,SH-50,480,35,'#171713ee','#7e633c');text(c,msg,SW/2,SH-32,15,'#edd8b6','center','bold');return
  }
  let h=game.active||game.last, msg='';
- if(game.mode===CLIMB)msg='Climbing to the deck…';
+ if(draining())msg='All leaks sealed · Draining the hold…';
+ else if(game.mode===CLIMB)msg='Climbing to the deck…';
  else if(h&&game.t<h.flashUntil&&game.lastMessage)msg=game.lastMessage;
  else if(game.active)msg='Space · Strike when the spray stops     ('+game.active.count+'/3)';
  else if(exitReady()&&game.route)msg='All leaks sealed · Heading to the deck';
