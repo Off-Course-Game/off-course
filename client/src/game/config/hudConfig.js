@@ -38,7 +38,9 @@ const HUD_CONFIG = {
         {
             metricId: "lives",
             label: "Lives",
-            type: METRIC_TYPES.TEXT
+            type: METRIC_TYPES.TEXT,
+            // Each character of the value is drawn as its picture.
+            symbols: { "♥": "hud-icon-heart.png", "♡": "hud-icon-heart-empty.png" }
         },
         SHIP_INTEGRITY,
         {

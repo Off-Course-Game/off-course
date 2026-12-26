@@ -78,6 +78,8 @@ export function createDeck(scene,assets,hull){
  function publish(){
    scene.holdMetrics.setObjective(task()+' · '+count()+'/9 sails');
    scene.holdMetrics.setMetric('shipIntegrity',integrity());
+   // Hull repairs filled the first half of the bar; the nine sails fill the second.
+   scene.holdMetrics.setMetric('repairProgress',Math.round(50+count()/9*50));
  }
  function action(){
    if(finished)return;

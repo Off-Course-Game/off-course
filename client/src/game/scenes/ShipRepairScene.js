@@ -223,7 +223,7 @@ export class ShipRepairScene extends BaseScene {
     setLives(lives) {
         if (lives === this.lives) return;
         this.lives = lives;
-        this.holdMetrics?.setMetric("lives", "❤️".repeat(lives) + "🖤".repeat(LEVEL_LIVES - lives));
+        this.holdMetrics?.setMetric("lives", "♥".repeat(lives) + "♡".repeat(LEVEL_LIVES - lives));
     }
 
     publishQuayMetrics(state) {
@@ -267,7 +267,8 @@ export class ShipRepairScene extends BaseScene {
         if (final) metrics.setMetric("waterLevel", state.waterLevel);
         else metrics.setContinuousMetric("waterLevel", state.waterLevel, state.gameTimeMs);
         metrics.setMetric("planks", state.planks);
-        metrics.setMetric("repairProgress", state.sealed / state.totalLeaks * 100);
+        // Hull leaks are the first half of all repairs; the sails on deck are the second.
+        metrics.setMetric("repairProgress", Math.round(state.sealed / state.totalLeaks * 50));
         // Provisional contribution from the hull, worth 50% of final ship quality.
         // Sails supply the other 50% later. Never persist a partial result.
         metrics.setMetric("shipIntegrity", state.hullQuality / 2);
