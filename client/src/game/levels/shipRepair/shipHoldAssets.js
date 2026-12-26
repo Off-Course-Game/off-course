@@ -4,8 +4,6 @@ const PREFIX = "pirate-swordswoman-256px";
 const PLAYER_BASE = "/assets/sprites/player";
 const PLAYER_ACTIONS = ["idle", "walk", "run"];
 
-// Set to false and refresh the page to restore the original artwork.
-const USE_HOLD_ART = true;
 const HOLD_ART = [
     "anchor",
     "rope-coil",
@@ -16,7 +14,7 @@ const extraImages = Object.fromEntries(HOLD_ART.map(name => [
 ]));
 
 const OBJECT_IMAGES = Object.freeze({
-    ...(USE_HOLD_ART ? extraImages : {}),
+    ...extraImages,
     "rope-ladder": ["ship-hold-art-rope-ladder-v2", "/assets/sprites/props/ship-repair/hold/rope-ladder-v2.png"],
     "lantern-brass": ["ship-hold-lantern-brass", "/assets/sprites/props/ship-repair/hold/lantern-brass.png"],
     "scupper": ["ship-hold-scupper", "/assets/sprites/props/ship-repair/hold/scupper.png"],
@@ -30,7 +28,7 @@ const OBJECT_IMAGES = Object.freeze({
     "art-shelf": ["ship-hold-art-shelf", "/assets/sprites/props/ship-repair/hold/art/shelf.png"],
     "art-planks": ["ship-hold-art-planks", "/assets/sprites/props/ship-repair/hold/art/planks.png"],
     "art-sacks": ["ship-hold-art-sacks", "/assets/sprites/props/ship-repair/hold/art/sacks.png"],
-    "ladder-lock": ["ship-hold-ladder-lock", "/assets/sprites/props/ship-repair/hold/ladder-lock.png"],
+    "ladder-lock": ["ship-hold-ladder-lock", "/assets/ui/icons/settings-icon-lock-dark.png"],
     "nail-straight": ["ship-hold-nail-straight", "/assets/sprites/props/ship-repair/hold/nail-straight.png"],
     "nail-bent": ["ship-hold-nail-bent", "/assets/sprites/props/ship-repair/hold/nail-bent.png"],
     "nail-standing": ["ship-hold-nail-standing", "/assets/sprites/props/ship-repair/hold/nail-standing.png"],

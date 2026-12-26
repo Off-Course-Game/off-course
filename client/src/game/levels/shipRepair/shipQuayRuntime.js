@@ -106,7 +106,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
     const fresh = () => ({
         x: 130, v: 100, z: 0, dir: "E", anim: "idle", time: 0, jump: -1,
         hammer: false, planks: 0, taken: new Set(), barrels: [],
-        knock: null, flash: 0, safe: 0, hearts: HEARTS, failedAt: 0, failureSent: false, door: 0, message: "", until: 0,
+        knock: null, flash: 0, safe: 0, hearts: HEARTS, failedAt: 0, failureSent: false, door: 0,
         started: false, paused: false, boarded: false, destroyed: false
     });
     const state = fresh();
@@ -345,7 +345,6 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
     /* ---------- simulation ---------- */
     const blocks = u => craneLift(u, state.time) < WALK_UNDER;
     const ducking = () => state.z === 0 && !state.knock && Boolean(isDuckHeld?.());
-    function say(text, ms = 1600) { state.message = text; state.until = state.time + ms; }
     function allowed(u, v) {
         if (u < 60 || u > END - 120) return false;
         if (v >= 18 && v <= PIER_DEPTH - 12) return true;
@@ -353,12 +352,11 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         return Math.abs(u - DOOR_U) <= 42 && v < 18 && v >= (ready() ? BOARD_V - 4 : -42);
     }
     const blockedByCrate = (u, v = state.v) => state.z < CLEAR_HEIGHT && v > 0 && layout.crates.some(k => Math.abs(u - k - skew(v)) < 30);
-    function damage(message) {
+    function damage() {
         if (state.time < state.safe || state.failedAt) return;
         state.hearts -= 1; scene.playCue?.("hurt");
         state.safe = state.time + SAFE_MS;
         state.flash = state.time + 900;
-        say(`${message} (${state.hearts} ${state.hearts === 1 ? "heart" : "hearts"} left)`);
         if (state.hearts <= 0) state.failedAt = state.time;
     }
     function bumpBack(u) {
@@ -431,14 +429,14 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
                 const at = u + skew(state.v);
                 if (state.v > 0 && !duck && blocks(u) && Math.abs(state.x - at) < 40) {
                     bumpBack(at + (px < at ? -90 : 90));
-                    damage("The crane load hit you! Hold R");
+                    damage();
                 }
             }
         }
         // Standing up underneath a load also bumps her back.
         for (const u of layout.cranes) if (state.v > 0 && !ducking() && blocks(u) && Math.abs(state.x - u - skew(state.v)) < 40) {
             bumpBack(u + skew(state.v) - 90);
-            damage("The crane load hit you! Hold R");
+            damage();
         }
         const hit = !state.knock && state.time >= state.safe && state.v > 0 && state.z < CLEAR_HEIGHT
             && state.barrels.find(b => hop(b) < 30 && b.u - b.end > 25
@@ -446,14 +444,14 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         if (hit) {
             state.knock = { left: 750, barrel: hit };
             state.jump = -1; state.z = 0;
-            damage("A barrel hit you! Jump just before it");
+            damage();
         }
         layout.pickups.forEach((p, i) => {
             if (state.taken.has(i) || state.z > 30 || Math.hypot(state.x - p.u, state.v - p.v) > 42) return;
             state.taken.add(i); scene.playCue?.("collect");
-            if (p.kind === "hammer") { state.hammer = true; say("Hammer collected"); }
-            else { state.planks += 1; say(`Planks collected (${state.planks}/${PLANKS_NEEDED})`); }
-            if (ready()) { say("You have everything. The ship's door is open!", 2400); scene.playCue?.("success"); }
+            if (p.kind === "hammer") state.hammer = true;
+            else state.planks += 1;
+            if (ready()) scene.playCue?.("success");
             onCollect?.(snapshot());
         });
         if (state.v <= BOARD_V && ready() && !state.boarded) {

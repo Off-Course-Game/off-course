@@ -1,3 +1,4 @@
+import { GAME_EVENTS } from "../../config/gameEvents.js";
 // Deck coordinates are measured on the planks. Only projection changes screen Y.
 const base = x => 480 - .105*x;
 const PIER_SLOPE = .2;
@@ -35,7 +36,6 @@ export function createDeck(scene,assets,hull){
  const count=()=>masts.reduce((n,m)=>n+m.scores.length,0);
  const integrity=()=>Math.round((hull.hullQuality+masts.reduce((n,m)=>n+m.scores.reduce((a,b)=>a+b,0),0)/9)/2);
  const change=s=>{elapsed=0;mode=s};
- const near=(a,b,r=83)=>Math.hypot(x-a,y-b)<r;
  const stair=(a,b)=>clamp((a-2460)/132,0,1)*82*(b<28?1:0);
  const cargo=[[103,-90,36],[151,-116,27],[436,-117,18],[943,-119,36],[997,-124,0],[1570,-102,18],[1935,-130,27],[2340,-115,36],[760,132,0],[808,143,27],[1780,129,36],[110,120,18]];
  const cargoImages={};
@@ -173,8 +173,8 @@ export function createDeck(scene,assets,hull){
    if(mode==="lost"||mode==="depart"&&elapsed>=4.8){
      finished=true;
      const shipIntegrity=integrity();
-     if(mode==="lost")scene.emitGameEvent("LEVEL_FAILED",{reason:"SHIP_CRITICAL_DAMAGE"});
-     else scene.emitGameEvent("LEVEL_COMPLETED",{result:{metrics:{shipIntegrity,waterLevel:hull.waterLevel,shipReady:true},shipState:{shipIntegrity}}});
+     if(mode==="lost")scene.emitGameEvent(GAME_EVENTS.LEVEL_FAILED,{reason:"PLAYER_INJURED"});
+     else scene.emitGameEvent(GAME_EVENTS.LEVEL_COMPLETED,{result:{metrics:{shipIntegrity,waterLevel:hull.waterLevel,shipReady:true},shipState:{shipIntegrity}}});
    }
  }
  // Cached wood and water use the original isometric tiles, rectified to the deck plane.
@@ -682,7 +682,6 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
    let tip,m=masts[index];
    if(mode==="walk"){
      if(m)tip=Math.abs(x-m.x+54)<46&&y>=18&&y<76?"Press ↑ to climb mast "+(index+1):"Reach mast "+(index+1)+(x<m.x-54?"  →":"  ←");
-     else tip=anchor?(near(2700,-60,94)&&z===82?"Press Space to take the helm":(x>2460&&y>=28?"← Walk around to the foot of the stairs":"Climb the stairs to the wheel")):(near(2500,107)?"Press Space to raise the anchor":"Reach the anchor winch");
    }else if(mode==="beam"){
      tip=tier<m.scores.length?"Return to the ladder and press ↑":!atTie(m)?(x<m.x+tie(tier)?"Walk to the sail rope →":"← Walk to the sail rope"):pull===null?(!unbound?"Step 1/2 · Press Space to untie the knot":"Step 2/2 · Hold Space to pull the sail, release before it tears"):"Step 2/2 · Release Space before the sail tears";
      if(wind)tip="Wind!   ·   "+tip;

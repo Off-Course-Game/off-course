@@ -14,9 +14,7 @@ const IMPORTANT = [
     ["ladder", /climb to the deck/],
     ["mast", /climb mast/, "Press ↑ to climb the mast"],
     ["untie", /untie the knot|to the sail rope/, "At the sail rope, press Space to untie the knot"],
-    ["pull", /pull the sail|sail tears/, "Hold Space to pull the sail, release before it tears"],
-    ["anchor", /raise the anchor/],
-    ["helm", /take the helm/]
+    ["pull", /pull the sail|sail tears/, "Hold Space to pull the sail, release before it tears"]
 ];
 const SHOW_MS = 4500;
 const MIN_MS = 1500;

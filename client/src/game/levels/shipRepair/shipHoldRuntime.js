@@ -360,14 +360,6 @@ function textures(){
   b.drawImage(floorTex[0],0,0,116,116,2,2,122,32);
   b.fillStyle='#4b2b18';b.fillRect(0,31,126,5);b.fillRect(0,0,2,34);b.fillStyle='#b88a56';b.fillRect(2,1,122,2);
   for(let k=0;k<4;k++){b.strokeStyle='rgba(50,21,10,.32)';b.beginPath();b.moveTo(4,6+k*7);b.bezierCurveTo(36,4+k*7,78,10+k*7,121,6+k*7);b.stroke()}
-  if(imgs["repair-plank"]){
-    // Keep both bevelled ends and the 126x36 repair hit area.
-    const p=imgs["repair-plank"];
-    b.clearRect(0,0,126,36);
-    b.drawImage(p,0,0,44,p.height,0,0,10,36);
-    b.drawImage(p,44,0,p.width-88,p.height,10,0,106,36);
-    b.drawImage(p,p.width-44,0,44,p.height,116,0,10,36);
-  }
   const temp=canvas(256,256),hc=temp.getContext('2d');hc.drawImage(imgs.hammer,0,0,256,256);
   const a=hc.getImageData(0,0,256,256).data;let l=256,r=0,u=256,d=0;
   for(let y=0;y<256;y++)for(let x=0;x<256;x++)if(a[(y*256+x)*4+3]>20){l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);d=Math.max(d,y)}
@@ -413,18 +405,6 @@ function beamStroke(c,points,width,shade){
  c.strokeStyle=shade||'#81502c55';c.lineWidth=width;c.stroke();c.strokeStyle='#d8a46a24';c.lineWidth=width*.38;c.stroke();c.restore();
 }
 function drawRib(c,u,small=false){
- if(imgs["hull-rib"]){
-   const bottom=railPoint(u,0), top=railPoint(u,1);
-   const straight=Math.round((u-70)/221)%4===2;
-   const image=imgs[straight?"wall-beam":"hull-rib"];
-   const height=bottom[1]-top[1]+16, w=height*image.width/image.height;
-   c.save();
-   c.translate(bottom[0],bottom[1]+6);
-   c.transform(1,0,straight?-45/height:-26/height,1,0,0);
-   c.drawImage(image,-w*(straight ? .5 : .58),-height,w,height);
-   c.restore();
-   return;
- }
  const a=railPoint(u,0),b=railPoint(u,.34),d=railPoint(u,.72),e=railPoint(u,1);
  beamStroke(c,[[a[0]+10,a[1]+10],[b[0]-18,b[1]],[d[0]+7,d[1]-5],[e[0]+25,e[1]-11]],small?18:27,'#a36c3350')
  c.save();c.translate(a[0]+6,a[1]-10);c.rotate(.18);c.fillStyle='#3f3931';c.fillRect(-12,-15,26,10);dot(c,-6,-10,2,'#aaa18b');dot(c,8,-10,2,'#aaa18b');c.restore()
@@ -433,10 +413,6 @@ function drawLamp(c,x,y,size=1,chain=26){
  c.save();c.translate(x,y);c.scale(size,size);
  c.strokeStyle='#382a1c';c.lineWidth=2.5;for(let i=0;i<chain/5;i++){c.beginPath();c.ellipse(0,-i*5-13,2,3,0,0,7);c.stroke()}
  if(imgs["lantern-brass"]){c.restore();return;}
- if(imgs.lantern){
-   c.drawImage(imgs.lantern,-14,-29,28,58);
-   c.restore();return;
- }
  c.fillStyle='#271f1a';c.beginPath();c.moveTo(-14,-12);c.lineTo(0,-18);c.lineTo(14,-12);c.lineTo(12,-8);c.lineTo(-12,-8);c.closePath();c.fill();
  let g=c.createLinearGradient(-11,0,10,0);g.addColorStop(0,'#694323');g.addColorStop(.3,'#f7bd52');g.addColorStop(.5,'#fff4c0');g.addColorStop(.7,'#ffce59');g.addColorStop(1,'#725029');c.fillStyle=g;c.fillRect(-10,-7,20,26);
  c.fillStyle='#3a2b20';c.fillRect(-14,19,28,5);c.fillRect(-11,-9,3,28);c.fillRect(8,-9,3,28);c.fillRect(-1,-9,2,28);c.fillRect(-11,4,22,2);c.fillStyle='#fff6d1';c.fillRect(-2,8,4,8);c.restore()
@@ -471,7 +447,6 @@ function ropeLine(c,points,w=4){
  c.strokeStyle='#b48d56';c.lineWidth=w;c.stroke();c.strokeStyle='#dbc18a70';c.lineWidth=w*.33;c.stroke();
 }
 function drawNet(c,x,y){
- if(imgs["net"]){c.drawImage(imgs["net"],x-59,y-15,118,135);return;}
  c.save();c.translate(x,y);const W=112,H=99;
  ropeLine(c,[[-W/2,-14],[-W*.23,-7],[W*.23,-7],[W/2,-14]],6);
  let pt=(i,j)=>[-W/2+i*W/8+Math.sin(j*.43)*7, j*H/7+Math.sin(i*Math.PI/8)*18];
@@ -505,7 +480,6 @@ function drawAnchor(c,x,y,sz=1){
  c.restore();
 }
 function drawPulley(c,x,y){
- if(imgs["pulley"]){c.drawImage(imgs["pulley"],x-24,y-54,48,131);return;}
  c.save();c.translate(x,y);ropeLine(c,[[-20,-50],[-20,26],[-16,43],[0,48],[15,42],[19,25],[19,-54]],4);
  ellipse(c,0,0,24,34,'#2b2015');ellipse(c,0,0,20,30,'#946535');ellipse(c,0,0,13,21,'#55412a');ellipse(c,0,0,8,15,'#bd9a62');dot(c,0,0,5,'#38352d');
  timber(c,-24,-7,48,13,0);dot(c,0,0,4,'#b6ab91');ropeLine(c,[[15,43],[19,70],[14,92]],3);c.restore()
@@ -601,21 +575,6 @@ function setupWorld(){
  // hull rim, projecting fore and aft limits from deck plan.
  c.save();polygonHull(c,1);c.strokeStyle='#1a110d';c.lineWidth=21;c.stroke();c.strokeStyle='#8b552e';c.lineWidth=13;c.stroke();c.strokeStyle='#c28b53';c.lineWidth=2.4;c.stroke();c.restore();
  // Follow the curved hull with thin slices, alternating the two wood panels.
- if(imgs["hull-wall-01"]){
-   for(let row=0;row<2;row++){
-     const span=884;
-     for(let u=0;u<LENGTH;u+=8){
-       const du=Math.min(8,LENGTH-u), offset=u+span-70;
-       const tex=imgs[(Math.floor(offset/span)+row)%2?"hull-wall-02":"hull-wall-01"];
-       const a=railPoint(u,1-row*.5), b=railPoint(u+du,1-row*.5), d=railPoint(u,.5-row*.5);
-       const sourceX=10+(offset%span)/span*(tex.width-20);
-       c.save();
-       c.transform(1,(b[1]-a[1])/du,(d[0]-a[0])/(d[1]-a[1]),1,a[0],a[1]);
-       c.drawImage(tex,sourceX,9,(du+1)/span*(tex.width-20),tex.height-18,0,0,du+1,d[1]-a[1]+1);
-       c.restore();
-     }
-   }
- }else
  // Dark continuous wooden hull, laid in longitudinal strakes.
  for(let row=0;row<11;row++){
    let z0=row/11,z1=(row+1)/11,x=0;
@@ -822,12 +781,6 @@ function nail(c,x,y,ok,waiting=false){
 }
 function angleFor(h){let f=h.side==='back'?far:fore;return Math.atan2(f(h.u+3)-f(h.u-3),6)}
 function drawCrack(c,h){
- if(imgs["breach-01"]){
-   if(h.count>=3)return;
-   const decal=imgs["breach-0"+(1+(h.id-1)%3)];
-   c.save();c.translate(h.visualX,h.visualY);c.rotate(angleFor(h));
-   c.drawImage(decal,-60,-14,120,28);c.restore();return;
- }
  c.save();c.translate(h.visualX,h.visualY);c.rotate(angleFor(h));
  if(h.count<3){
    c.fillStyle='#140e0b';c.beginPath();
