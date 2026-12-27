@@ -1,345 +1,3 @@
-// import { BaseScene } from './BaseScene.js';
-// import { loadPlayerAssets } from '../utils/playerAssets.js';
-// import { createPlayerRuntime } from '../systems/playerRuntime.js';
-// import { GAME_EVENTS } from '../config/gameEvents.js';
-
-// const MAP_KEY = 'fortress-map';
-// const MAP_URL = '/assets/maps/fortress/fortress.json';
-// const GROUND_KEY = 'fortress-ground';
-// const DEBUG_FORTRESS_COLLISIONS = true;
-// const DEBUG_DEPTH = 1_000_000;
-// const objectKey = gid => `fortress-object-${gid}`;
-// const assetUrl = path => new URL(path, new URL(MAP_URL, window.location.origin)).pathname;
-
-// export class FortressScene extends BaseScene {
-//     constructor() {
-//         super('FortressScene');
-//         this.playerRuntime = null;
-//     }
-
-//     preload() {
-//         this.loadError = null;
-//         const onError = file => { this.loadError = `Asset failed: ${file.key}`; };
-//         const queueAssets = map => {
-//             try {
-//                 const [ground, environment] = map.tilesets;
-//                 if (!this.textures.exists(GROUND_KEY)) {
-//                     this.load.spritesheet(GROUND_KEY, assetUrl(ground.image), {
-//                         frameWidth: map.tilewidth, frameHeight: map.tileheight
-//                     });
-//                 }
-//                 for (const tile of environment.tiles) {
-//                     const key = objectKey(environment.firstgid + tile.id);
-//                     if (!this.textures.exists(key)) this.load.image(key, assetUrl(tile.image));
-//                 }
-//             } catch (error) { this.loadError = error.message; }
-//         };
-//         const onMap = (_key, _type, map) => queueAssets(map);
-//         this.load.on('loaderror', onError);
-//         this.registerCleanup(() => {
-//             this.load.off('loaderror', onError);
-//             this.load.off(`filecomplete-json-${MAP_KEY}`, onMap);
-//         });
-//         loadPlayerAssets(this);
-//         if (this.cache.json.exists(MAP_KEY)) queueAssets(this.cache.json.get(MAP_KEY));
-//         else {
-//             this.load.once(`filecomplete-json-${MAP_KEY}`, onMap);
-//             this.load.json(MAP_KEY, MAP_URL);
-//         }
-//     }
-
-//     toWorld(x, y) {
-//         return {
-//             x: (x - y) * this.map.tilewidth / 2 + this.map.height * this.map.tilewidth / 2,
-//             y: (x + y) * this.map.tileheight / 2
-//         };
-//     }
-
-//     toTile(x, y) {
-//         const a = (x - this.map.height * this.map.tilewidth / 2) / this.map.tilewidth;
-//         const b = y / this.map.tileheight;
-//         return { x: b + a, y: b - a };
-//     }
-
-//     layer(name) {
-//         const layer = this.map.layers.find(item => item.name === name);
-//         if (!layer) throw new Error(`Missing fortress layer: ${name}`);
-//         return layer;
-//     }
-
-//     create() {
-//         try {
-//             if (this.loadError) throw new Error(this.loadError);
-//             this.map = this.cache.json.get(MAP_KEY);
-//             if (!this.map || this.map.orientation !== 'isometric') throw new Error('Invalid fortress map');
-//             const { width, height, tilewidth, tileheight } = this.map;
-//             const worldWidth = (width + height) * tilewidth / 2;
-//             const worldHeight = (width + height) * tileheight / 2;
-//             this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
-//             ['Ground', 'Beach', 'Water', 'Paths'].forEach((name, index) => {
-//                 this.layer(name).data.forEach((gid, i) => {
-//                     if (!gid) return;
-//                     const p = this.toWorld(i % width, Math.floor(i / width));
-//                     this.add.image(p.x, p.y, GROUND_KEY, gid - 1).setOrigin(.5, 0).setDepth(-100 + index);
-//                 });
-//             });
-//             for (const object of this.layer('Environment').objects) {
-//                 const p = this.toWorld(object.x / tileheight, object.y / tileheight);
-//                 this.add.image(p.x, p.y, objectKey(object.gid)).setOrigin(.5, 1)
-//                     .setDisplaySize(object.width, object.height).setDepth(p.y);
-//             }
-//             this.solids = this.layer('CollisionObjects').objects.map(o => ({
-//                 x: o.x / tileheight, y: o.y / tileheight, w: o.width / tileheight, h: o.height / tileheight
-//             }));
-//             const boundary = this.layer('WalkableBoundary').objects[0];
-//             this.boundary = boundary.polygon.map(p => ({ x: (boundary.x + p.x) / tileheight, y: (boundary.y + p.y) / tileheight }));
-//             const spawn = this.layer('SpawnPoints').objects.find(o => o.name === 'Player');
-//             const p = this.toWorld(spawn.x / tileheight, spawn.y / tileheight);
-//             this.playerRuntime = createPlayerRuntime({
-//                 scene: this, x: p.x, y: p.y, scale: .4,
-//                 movementConfig: { walkSpeed: 180, runSpeed: 300, allowRunning: true }
-//             });
-//             this.registerCleanup(() => { this.playerRuntime?.destroy(); this.playerRuntime = null; });
-//             const player = this.playerRuntime.player;
-//             // this.lastPosition = { x: player.x, y: player.y };
-//             // // Use the same foot reference as the shared depth system.
-//             // this.footOffset = (player.body?.bottom ?? player.y) - player.y;
-//             this.createCollisionDebugOverlay();
-//             const camera = this.cameras.main;
-//             camera.setBackgroundColor('#203e49');
-//             camera.setBounds(0, 0, worldWidth, worldHeight);
-//             camera.setZoom(1.4);
-//             camera.startFollow(player, false, .1, .1);
-//             this.registerCleanup(() => camera.stopFollow());
-//             this.markReady();
-//         } catch (error) {
-//             this.emitGameEvent(GAME_EVENTS.LEVEL_LOAD_FAILED, { code: 'LEVEL_LOAD_FAILED', message: error.message });
-//         }
-//     }
-
-//     onLevelStart() { this.playerRuntime.start(); }
-
-//     drawDebugPolygon(graphics, points) {
-//         if (!points.length) return;
-
-//         graphics.beginPath();
-//         graphics.moveTo(points[0].x, points[0].y);
-
-//         for (let i = 1; i < points.length; i++) {
-//             graphics.lineTo(points[i].x, points[i].y);
-//         }
-
-//         graphics.closePath();
-//         graphics.strokePath();
-//     }
-
-//     createCollisionDebugOverlay() {
-//         if (!DEBUG_FORTRESS_COLLISIONS) return;
-
-//         this.debugStaticGraphics = this.add.graphics()
-//             .setDepth(DEBUG_DEPTH);
-
-//         this.debugPlayerGraphics = this.add.graphics()
-//             .setDepth(DEBUG_DEPTH + 1);
-
-//         const graphics = this.debugStaticGraphics;
-
-//         // Green: walkable boundary
-//         graphics.lineStyle(3, 0x00ff66, 0.95);
-
-//         const boundaryPoints = this.boundary.map(point =>
-//             this.toWorld(point.x, point.y)
-//         );
-
-//         this.drawDebugPolygon(graphics, boundaryPoints);
-
-//         // Red: collision objects
-//         graphics.lineStyle(2, 0xff3344, 0.9);
-
-//         for (const solid of this.solids) {
-//             const corners = [
-//                 { x: solid.x, y: solid.y },
-//                 { x: solid.x + solid.w, y: solid.y },
-//                 { x: solid.x + solid.w, y: solid.y + solid.h },
-//                 { x: solid.x, y: solid.y + solid.h }
-//             ].map(point => this.toWorld(point.x, point.y));
-
-//             this.drawDebugPolygon(graphics, corners);
-//         }
-
-//         this.registerCleanup(() => {
-//             this.debugStaticGraphics?.destroy();
-//             this.debugPlayerGraphics?.destroy();
-
-//             this.debugStaticGraphics = null;
-//             this.debugPlayerGraphics = null;
-//         });
-
-//         this.updateCollisionDebugOverlay();
-//     }
-
-//     updateCollisionDebugOverlay() {
-//         const graphics = this.debugPlayerGraphics;
-//         const player = this.playerRuntime?.player;
-//         const body = player?.body;
-
-//         if (!graphics || !body) return;
-
-//         graphics.clear();
-
-//         // Yellow: actual Phaser physics body
-//         graphics.lineStyle(3, 0xffff00, 1);
-//         graphics.strokeRect(
-//             body.x,
-//             body.y,
-//             body.width,
-//             body.height
-//         );
-
-//         // Yellow dot: bottom-center of physics body
-//         graphics.fillStyle(0xffff00, 1);
-//         graphics.fillCircle(body.center.x, body.bottom, 5);
-
-//         // Cyan: logical foot position used by canStand()
-//         const footX = body.center.x;
-//         const footY = body.bottom;
-
-//         graphics.lineStyle(2, 0x00e5ff, 1);
-//         graphics.strokeCircle(footX, footY, 7);
-
-//         graphics.lineBetween(
-//             footX - 10, footY,
-//             footX + 10, footY
-//         );
-
-//         graphics.lineBetween(
-//             footX, footY - 10,
-//             footX, footY + 10
-//         );
-//     }
-
-//     insideBoundary(x, y) {
-//         let inside = false;
-//         const points = this.boundary;
-//         for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-//             const a = points[i], b = points[j];
-//             if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
-//         }
-//         return inside;
-//     }
-
-
-//     canStandAtFoot(worldX, worldY) {
-//         const p = this.toTile(worldX, worldY);
-//         const r = 0.14;
-
-//         const corners = [
-//             [-r, -r],
-//             [-r, r],
-//             [r, -r],
-//             [r, r]
-//         ];
-
-//         const inside = corners.every(([dx, dy]) =>
-//             this.insideBoundary(p.x + dx, p.y + dy)
-//         );
-
-//         if (!inside) return false;
-
-//         const blockedByObject = this.solids.some(o =>
-//             p.x + r > o.x &&
-//             p.x - r < o.x + o.w &&
-//             p.y + r > o.y &&
-//             p.y - r < o.y + o.h
-//         );
-
-//         return !blockedByObject;
-//     }
-
-//     isWalkablePath(startX, startY, dx, dy) {
-//         const distance = Math.hypot(dx, dy);
-//         const steps = Math.max(1, Math.ceil(distance / 3));
-
-//         for (let i = 1; i <= steps; i++) {
-//             const progress = i / steps;
-
-//             const x = startX + dx * progress;
-//             const y = startY + dy * progress;
-
-//             if (!this.canStandAtFoot(x, y)) {
-//                 return false;
-//             }
-//         }
-
-//         return true;
-//     }
-
-//     constrainMovement(delta) {
-//         const player = this.playerRuntime.player;
-//         const body = player.body;
-
-//         if (!body) return;
-
-//         const vx = body.velocity.x;
-//         const vy = body.velocity.y;
-
-//         if (vx === 0 && vy === 0) return;
-
-//         // Actual foot reference: bottom-center of physics body.
-//         const footX = body.center.x;
-//         const footY = body.bottom;
-
-//         const seconds = delta / 1000;
-
-//         const dx = vx * seconds;
-//         const dy = vy * seconds;
-
-//         // Allow the complete movement if the path is clear.
-//         if (this.isWalkablePath(footX, footY, dx, dy)) {
-//             return;
-//         }
-
-//         // Try horizontal and vertical movement separately.
-//         const canMoveX = this.isWalkablePath(
-//             footX, footY, dx, 0
-//         );
-
-//         const canMoveY = this.isWalkablePath(
-//             footX, footY, 0, dy
-//         );
-
-//         // Preserve sliding along obstacles.
-//         if (canMoveX && canMoveY) {
-//             if (Math.abs(dx) >= Math.abs(dy)) {
-//                 player.setVelocity(vx, 0);
-//             } else {
-//                 player.setVelocity(0, vy);
-//             }
-//         } else if (canMoveX) {
-//             player.setVelocity(vx, 0);
-//         } else if (canMoveY) {
-//             player.setVelocity(0, vy);
-//         } else {
-//             player.setVelocity(0, 0);
-//         }
-//     }
-
-
-//     update(_time, delta) {
-//         if (!this.isLevelStarted || !this.playerRuntime) {
-//             return;
-//         }
-
-//         this.playerRuntime.update(delta);
-
-//         // Enforce map boundaries and object collision.
-//         this.constrainMovement(delta);
-
-//         this.updateCollisionDebugOverlay();
-//     }
-
-// }
-
 import { BaseScene } from './BaseScene.js';
 import { loadPlayerAssets } from '../utils/playerAssets.js';
 import { createPlayerRuntime } from '../systems/playerRuntime.js';
@@ -348,10 +6,12 @@ import { GAME_EVENTS } from '../config/gameEvents.js';
 import { footprintBoxes, referenceWidths } from '../config/fortressFootprints.js';
 import { sortStatic, actorDepth } from '../systems/isoDepth.js';
 
+import { createFortressMission } from '../systems/fortressMission.js';
+
 const MAP_KEY = 'fortress-map';
 const MAP_URL = '/assets/maps/fortress/fortress.json';
 const GROUND_KEY = 'fortress-ground';
-const DEBUG_FORTRESS_COLLISIONS = true;
+const DEBUG_FORTRESS_COLLISIONS = false;
 const DEBUG_DEPTH = 1_000_000;
 const FOOT_RADIUS = 0.16;            // tiles
 const FADE_MAX = 0.3;                // strongest fade: alpha 0.7
@@ -457,6 +117,7 @@ export class FortressScene extends BaseScene {
             camera.setZoom(1.4);
             camera.startFollow(player, false, .1, .1);
             this.registerCleanup(() => camera.stopFollow());
+            this.mission = createFortressMission(this);
             this.markReady();
         } catch (error) {
             this.emitGameEvent(GAME_EVENTS.LEVEL_LOAD_FAILED, { code: 'LEVEL_LOAD_FAILED', message: error.message });
@@ -545,7 +206,8 @@ export class FortressScene extends BaseScene {
         return strength;
     }
 
-    onLevelStart() { this.playerRuntime.start(); }
+    onLevelStart() { this.playerRuntime.start(); this.mission.start(); }
+
 
     drawDebugPolygon(graphics, points) {
         if (!points.length) return;
@@ -716,6 +378,8 @@ export class FortressScene extends BaseScene {
 
         // Enforce map boundaries and object collision.
         this.constrainMovement(delta);
+
+        this.mission.update(delta);
 
         // The shared depth system sorts by a single y value; override it here
         // (after playerRuntime.update) with this map's footprint-aware depth.
