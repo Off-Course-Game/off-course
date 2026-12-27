@@ -31,7 +31,7 @@ const METRICS = {
   2: { shipIntegrity: 85, waterLevel: 0, shipReady: true },
   3: { shipIntegrity: 80 },
   4: { mapCollected: true },
-  5: { puzzlesSolved: 1, puzzleProgress: 100, treasureReady: true },
+  5: { objectiveCompleted: true },
 };
 
 vi.mock("../game/components/GameScreen.jsx", () => ({
@@ -147,7 +147,6 @@ afterEach(cleanup);
 
 //actual tests
 describe("E06 gameplay integration", () => {
-
   it.each([
     [
       "incorrect current level",
@@ -191,9 +190,7 @@ describe("E06 gameplay integration", () => {
       "missing required metric",
       () => ({
         ...progressAfter(1),
-        levelResults: [
-          { levelId: 1, metrics: { score: 1000 } },
-        ],
+        levelResults: [{ levelId: 1, metrics: { score: 1000 } }],
       }),
     ],
     [
@@ -271,8 +268,7 @@ describe("E06 gameplay integration", () => {
       name: "Retry Save",
     });
 
-    expect(screen.getByTestId("level-2").textContent)
-      .toBe("locked");
+    expect(screen.getByTestId("level-2").textContent).toBe("locked");
 
     expect(
       screen.queryByRole("button", {
@@ -280,8 +276,9 @@ describe("E06 gameplay integration", () => {
       }),
     ).toBeNull();
 
-    expect(screen.getByRole("alert").textContent)
-      .toContain("Your progress could not be confirmed.");
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Your progress could not be confirmed.",
+    );
 
     expect(postCalls()).toHaveLength(1);
   });
@@ -419,7 +416,6 @@ describe("E06 gameplay integration", () => {
     expect(postCalls()).toHaveLength(1);
   });
 
-
   it("recovers after both save and reconciliation fail", async () => {
     mount();
 
@@ -440,15 +436,13 @@ describe("E06 gameplay integration", () => {
       name: "Retry Save",
     });
 
-    expect(screen.getByTestId("level-2").textContent)
-      .toBe("locked");
+    expect(screen.getByTestId("level-2").textContent).toBe("locked");
 
     fireEvent.click(retry);
 
     await screen.findByText("Progress saved successfully.");
 
-    expect(screen.getByTestId("level-2").textContent)
-      .toBe("available");
+    expect(screen.getByTestId("level-2").textContent).toBe("available");
 
     expect(postCalls()).toHaveLength(1);
   });
@@ -486,17 +480,14 @@ describe("E06 gameplay integration", () => {
 
     expect(postCalls()).toHaveLength(1);
 
-    expect(screen.getByTestId("level-2").textContent)
-      .toBe("locked");
+    expect(screen.getByTestId("level-2").textContent).toBe("locked");
   });
 
   it("reconciles a completion conflict without another POST", async () => {
     mount();
 
     requestProtected
-      .mockRejectedValueOnce(
-        new ApiError("LEVEL_ALREADY_COMPLETED", 409),
-      )
+      .mockRejectedValueOnce(new ApiError("LEVEL_ALREADY_COMPLETED", 409))
       .mockResolvedValueOnce({
         progress: progressAfter(1),
       });
@@ -511,8 +502,7 @@ describe("E06 gameplay integration", () => {
 
     expect(postCalls()).toHaveLength(1);
 
-    expect(screen.getByTestId("level-2").textContent)
-      .toBe("available");
+    expect(screen.getByTestId("level-2").textContent).toBe("available");
   });
 
   it.each([400, 401, 403, 429])(
@@ -521,12 +511,8 @@ describe("E06 gameplay integration", () => {
       mount();
 
       requestProtected
-        .mockRejectedValueOnce(
-          new ApiError("REQUEST_TIMEOUT"),
-        )
-        .mockRejectedValueOnce(
-          new ApiError("INVALID_RESPONSE", status),
-        );
+        .mockRejectedValueOnce(new ApiError("REQUEST_TIMEOUT"))
+        .mockRejectedValueOnce(new ApiError("INVALID_RESPONSE", status));
 
       fireEvent.click(
         await screen.findByRole("button", {
@@ -542,8 +528,7 @@ describe("E06 gameplay integration", () => {
         }),
       ).toBeNull();
 
-      expect(screen.getByTestId("level-2").textContent)
-        .toBe("locked");
+      expect(screen.getByTestId("level-2").textContent).toBe("locked");
 
       expect(postCalls()).toHaveLength(1);
     },
