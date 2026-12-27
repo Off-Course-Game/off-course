@@ -1,0 +1,11 @@
+OFF COURSE - ASSET LICENSE INFORMATION
+
+Asset: level 3 rocks, water, foam, whirlpool, mine, fire, explosion, splash, crate, chest and fort art
+Origin: original procedural art generated for this project; no third-party source material.
+Use: free to use, modify and redistribute as part of this project.
+
+Asset: parachutes (chute-*.png), golden key and light beam
+Origin: original procedural art generated for this project; no third-party source material.
+
+Asset: parachutes (chute-*.png), golden key and light beam
+Origin: original procedural art generated for this project; no third-party source material.

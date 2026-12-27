@@ -77,7 +77,7 @@ describe('C05/C06 — expanded sea route',()=>{
         assert.ok(enemyPursuitSpeed(500,100)>135&&enemyPursuitSpeed(500,100)<220);
         assert.equal(enemyPursuitSpeed(700,100),220);assert.ok(enemyPursuitSpeed(700,50)<220);
         assert.ok(SEA.enemyPursuitSpeed<SEA.maxSpeed);
-        assert.equal(index(map.enemy.y),3);assert.equal(SEA.enemyCombatHits,3);assert.equal(SEA.combatHits,5);
+        assert.equal(index(map.enemy.y),3);assert.equal(SEA.enemyCombatHits,2);assert.equal(SEA.combatHits,5);
     });
     it('preserves bridge geometry and the original successful docking location',()=>{
         assert.equal(map.goal.x,569);assert.equal(map.goal.y,492);

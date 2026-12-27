@@ -1,9 +1,11 @@
+import { pushOutOfSolids } from "./seaUnstick.js";
 import { createHarborChallenge } from "./seaHarborChallenge.js";
 import { SEA } from "../../config/seaConfig.js";
 import { createSeaShip } from "../../entities/SeaShip.js";
 import { clamp, trafficPose, wrapAngle } from "./seaRules.js";
 import { createSeaVisuals, decorationPose, loadSeaVisualAssets, underwaterRockDepth } from "./seaVisuals.js";
 import { createSeaFish, loadSeaFishAssets } from "./seaFish.js";
+import { loadSeaArt } from "./seaArt.js";
 import { createSeaVortices, loadSeaVortexAssets } from "./seaVortex.js";
 import { bridgeGeometry, createSeaHarbor, isDamagingObstacle } from "./seaHarbor.js";
 const base = `${import.meta.env?.BASE_URL ?? "/"}assets/`;
@@ -12,10 +14,11 @@ export function loadSeaWorld(scene) {
     scene.load.tilemapTiledJSON(SEA.mapKey, `${base}maps/sea/sea.json`);
     scene.load.image("sea-terrain-v3", `${base}tilesets/sea/sea-terrain.png`);
     loadSeaVortexAssets(scene, base);
-    for (let i = 1; i <= 10; i++) scene.load.image(`sea-rock-${i}`, `${base}sprites/environment/sea/rock-${i}.png`);
+    for (let i = 1; i <= 10; i++) scene.load.image(`sea-rock-${i}`, `${base}sprites/environment/sea/art/rock-${i}.png`);
     for (let i = 1; i <= 4; i++) scene.load.image(`sea-shrub-${i}`, `${base}sprites/environment/sea/shrub-${i}.png`);
     loadSeaVisualAssets(scene, base);
     loadSeaFishAssets(scene, base);
+    loadSeaArt(scene, base);
 }
 export function parseSeaMap(map) {
     if (!map || map.orientation !== "orthogonal") throw new Error("Invalid sea map");
@@ -183,7 +186,7 @@ export function createSeaWorld(scene, map, collision, depth, { harborChallenge =
     for (const o of map.rocks) {
         const key = `sea-rock-${o.variant}`;
         const source = scene.textures.get(key).getSourceImage();
-        const scale = o.width / Math.max(source.width, source.height) * 1.18;
+        const scale = o.width / Math.max(source.width, source.height) * 1.38;
         const visual = scene.add.image(o.x + o.width / 2, o.y + o.height / 2, key).setScale(scale).setOrigin(.5, .69);
         // The body covers the rock at waterline, not its tall visible projection.
         staticObstacle(o, o.width * .72, o.height * .49, visual);
@@ -278,6 +281,18 @@ export function createSeaWorld(scene, map, collision, depth, { harborChallenge =
             }
         }
     }
+    function unstick(player) {
+        const solids = [...obstacles, ...bridgeObstacles].map(r => r.target)
+            .concat(challenge?.solids() ?? [])
+            .filter(t => t.body && !t.body.moves)
+            .map(t => ({ left: t.body.x, right: t.body.x + t.body.width, top: t.body.y, bottom: t.body.y + t.body.height }));
+        const body = player.body;
+        const free = pushOutOfSolids({ x: player.x, y: player.y, width: body.width, height: body.height }, solids, map);
+        if (!free) return;
+        const { x: vx, y: vy } = body.velocity;
+        body.reset(free.x, free.y);
+        body.setVelocity(vx, vy);
+    }
     function stop() { for (const { vessel } of traffic) vessel.bodyObject.body.setVelocity(0, 0); }
     function destroy() {
         challenge?.destroy();
@@ -299,5 +314,5 @@ export function createSeaWorld(scene, map, collision, depth, { harborChallenge =
         scene.textures.remove(depthTextureKey);
         tilemap.destroy();
     }
-    return { challenge, obstacles, regionAt, effects, contact, render, updateTraffic, stop, destroy };
+    return { challenge, obstacles, regionAt, effects, contact, render, updateTraffic, unstick, stop, destroy };
 }

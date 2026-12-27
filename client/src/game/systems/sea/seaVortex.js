@@ -2,7 +2,7 @@
 const TAU = Math.PI * 2;
 const KEYS = ["sea-vortex-core-v1", "sea-vortex-outer-v1", "sea-vortex-inner-v1"];
 export function loadSeaVortexAssets(scene, base) {
-    for (let i = 0; i < KEYS.length; i++) scene.load.image(KEYS[i], `${base}sprites/environment/sea/vortex/${["core", "outer", "inner"][i]}.png`);
+    for (let i = 0; i < KEYS.length; i++) scene.load.image(KEYS[i], `${base}sprites/environment/sea/art/vortex-${["core", "outer", "inner"][i]}.png`);
 }
 export const seaVortexTextureKeys = KEYS;
 export function vortexGeometry(w) {

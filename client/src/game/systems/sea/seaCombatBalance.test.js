@@ -5,15 +5,15 @@ import { createProjectileSystem } from '../projectileSystem.js';
 
 const origin = { x: 100, y: 100 };
 describe('C06 — sea combat balance', () => {
-    it('sinks the enemy on three confirmed hits and never counts a fourth', () => {
+    it('sinks an enemy on two confirmed hits and never counts a third', () => {
         const enemy = createShipState(SEA.enemyIntegrity);
-        expect(SEA.enemyCombatHits).toBe(3);
-        for (let n = 1; n < 3; n++) {
+        expect(SEA.enemyCombatHits).toBe(2);
+        for (let n = 1; n < 2; n++) {
             expect(applyCannonHit(enemy, SEA.enemyCombatHits)).toBe(true);
             expect(enemy.destroyed).toBe(false);
         }
         expect(applyCannonHit(enemy, SEA.enemyCombatHits)).toBe(true);
-        expect(enemy).toMatchObject({ integrity: 0, cannonHits: 3, destroyed: true });
+        expect(enemy).toMatchObject({ integrity: 0, cannonHits: 2, destroyed: true });
         expect(applyCannonHit(enemy, SEA.enemyCombatHits)).toBe(false);
     });
     it('keeps the player at five hits even with saved integrity below 100', () => {
@@ -65,7 +65,7 @@ describe('C06 — sea combat balance', () => {
 import { createSeaCombat } from './seaCombat.js';
 
 // Real local combat, timing and projectile code; only Phaser display/physics are stubbed.
-function combatFixture({ moving = false, enemyX = 700, enemyY = 100, requireVictory = false, regionIndex = 3 } = {}) {
+function combatFixture({ moving = false, enemyX = 700, enemyY = 100, requireVictory = false, regionIndex = 3, fleet = [] } = {}) {
     const texts = [], shots = [], metrics = {};
     const bodies = [];
     function object(x = 0, y = 0, text = '') {
@@ -85,7 +85,7 @@ function combatFixture({ moving = false, enemyX = 700, enemyY = 100, requireVict
     const player = object(100,100); attachBody(player);
     const state = createShipState(85); state.heading = 0;
     const scene = { scale:{width:1000}, add:{rectangle:object, image:object, ellipse:object, graphics:()=>object(), text:(x,y,t)=>{const o=object(x,y,t);texts.push(o);return o;}, circle:(x,y)=>{const o=object(x,y);shots.push(o);return o;}}, physics:{add:{existing:attachBody},world:{bounds:{x:0,y:0,right:1200,bottom:1200}}},cameras:{main:{shake(){}}} };
-    const combat = createSeaCombat({scene, ship:{bodyObject:player,muzzle:()=>({x:100,y:100})},state,map:{enemy:{x:enemyX,y:enemyY}},world:{obstacles:[]},depth:{registerDynamic(){},unregister(){}},collision:{registerObstacle:()=>1,unregisterObstacle(){}},metrics:{setMetric:(k,v)=>{metrics[k]=v;}}, requireVictory});
+    const combat = createSeaCombat({scene, ship:{bodyObject:player,muzzle:()=>({x:100,y:100})},state,map:{enemy:{x:enemyX,y:enemyY}},world:{obstacles:[]},depth:{registerDynamic(){},unregister(){}},collision:{registerObstacle:()=>1,unregisterObstacle(){}},metrics:{setMetric:(k,v)=>{metrics[k]=v;}}, requireVictory, fleet});
     const region={index:regionIndex,y:0,height:1200};
     const step=(pressed=false)=>{
         if (moving) for (const o of bodies.slice(1)) {
@@ -101,11 +101,10 @@ function combatFixture({ moving = false, enemyX = 700, enemyY = 100, requireVict
     return {combat,step,advance,fire,shots,metrics,state,hitLabel:texts.find(t=>t.depth===100004)};
 }
 describe('C06 — combat integration without renderer',()=>{
-    it('shows each physical hit, sinks on three, and stops accepting new fire',()=>{
+    it('shows each physical hit, sinks on two, and stops accepting new fire',()=>{
         const f=combatFixture();
-        f.fire();expect(f.hitLabel.text).toBe('HIT! 1/3');expect(f.hitLabel.visible).toBe(true);f.advance(10);
-        f.fire();expect(f.hitLabel.text).toBe('HIT! 2/3');f.advance(10);
-        f.fire();expect(f.hitLabel.text).toBe('ENEMY SINKING! 3/3');expect(f.metrics.cannonStatus).toBe('Standby');
+        f.fire();expect(f.hitLabel.text).toBe('HIT! 1/2');expect(f.hitLabel.visible).toBe(true);f.advance(10);
+        f.fire();expect(f.hitLabel.text).toBe('ENEMY SINKING! 2/2');expect(f.metrics.cannonStatus).toBe('Standby');
         const shots=f.shots.length;f.advance(40);f.step(true);f.advance(17);f.step(true);
         expect(f.shots.length).toBe(shots);f.combat.destroy();expect(f.hitLabel.destroyed).toBe(true);
     });
@@ -133,12 +132,12 @@ describe('C06 — second tuning pass', () => {
     it('hits a moving and turning enemy from an offset with a successful timing attempt', () => {
         const f = combatFixture({ moving: true, enemyX: 600, enemyY: 390 });
         f.fire();
-        expect(f.hitLabel.text).toBe('HIT! 1/3');
+        expect(f.hitLabel.text).toBe('HIT! 1/2');
         expect(f.hitLabel.visible).toBe(true);
         f.combat.destroy();
     });
-    it('retains three enemy hits and five player hits with slower enemy fire', () => {
-        expect(SEA.enemyCombatHits).toBe(3);
+    it('needs two hits per enemy and keeps five player hits with slower enemy fire', () => {
+        expect(SEA.enemyCombatHits).toBe(2);
         expect(SEA.combatHits).toBe(5);
         expect(SEA.enemyCannonCooldown).toBeGreaterThan(3);
         expect(SEA.cannonCooldown).toBeLessThan(1);
@@ -152,11 +151,22 @@ describe('Experimental mandatory combat across harbor boundary',()=>{
         const standard=combatFixture({regionIndex:4});standard.step(true);expect(standard.metrics.cannonStatus).toBe('Standby');standard.combat.destroy();
         const trial=combatFixture({regionIndex:4,requireVictory:true});trial.step(true);expect(trial.metrics.cannonStatus).toBe('Timing');trial.combat.destroy();
     });
-    it('signals defeat after three hits and the full sinking animation, not before',()=>{
+    it('signals defeat after two hits and the full sinking animation, not before',()=>{
         const f=combatFixture({regionIndex:4,requireVictory:true});
         f.fire();f.advance(10);expect(f.combat.isEnemyDefeated()).toBe(false);
-        f.fire();f.advance(10);expect(f.combat.isEnemyDefeated()).toBe(false);
-        f.fire();expect(f.hitLabel.text).toBe('ENEMY SINKING! 3/3');expect(f.combat.isEnemyDefeated()).toBe(false);
+        f.fire();expect(f.hitLabel.text).toBe('ENEMY SINKING! 2/2');expect(f.combat.isEnemyDefeated()).toBe(false);
         f.advance(70);expect(f.combat.isEnemyDefeated()).toBe(true);f.combat.destroy();
+    });
+});
+
+describe('Pirate fleet',()=>{
+    it('needs any two of the three ships before the harbor counts as won',()=>{
+        const f=combatFixture({requireVictory:true,fleet:[[400,100],[900,100]]});
+        expect(f.combat.progress()).toEqual({sunk:0,needed:2,total:3});
+        f.fire();f.advance(10);f.fire();f.advance(70);
+        expect(f.combat.progress().sunk).toBe(1);expect(f.combat.isEnemyDefeated()).toBe(false);
+        f.fire();f.advance(10);f.fire();f.advance(70);
+        expect(f.combat.progress().sunk).toBe(2);expect(f.combat.isEnemyDefeated()).toBe(true);
+        f.combat.destroy();
     });
 });

@@ -97,11 +97,11 @@ export function drawMooringGuide(g, layout, ready) {
     }
     lantern(g,lamp,side);pennant(g,sign,ready);
 }
-export function drawMooringRopes(g,layout,player,progress){
+export function drawMooringRopes(g,layout,player,progress,count=2){
     const {side,posts}=layout;
     const w=player.body?.width??48,h=player.body?.height??96;
     const x=player.x+side*w*.40;
-    for(let i=0;i<2;i++){
+    for(let i=0;i<count;i++){
         const a={x,y:player.y+(i===0?-1:1)*h*.29},b=posts[i];
         const t=smooth((progress-i*.12)/.60);
         if(t<=0)continue;

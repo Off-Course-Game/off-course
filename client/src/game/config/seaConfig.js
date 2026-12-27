@@ -10,14 +10,17 @@ export const SEA = Object.freeze({
     turnRate: 3.8, floodedSpinRate: 1.5, hullWidth: 110, hullHeight: 48,
     wearPerSecond: 0.065, expectedPassageSeconds: 264, trafficWearMultiplier: 1.45,
     contactCooldown: 1.05, bailRate: 37,
-    criticalWater: 80, whirlPull: 105, whirlWater: 23,
-    cannonCooldown: .95, cannonMissCooldown: .25, combatHits: 5, enemyCombatHits: 3, enemyIntegrity: 100,
+    criticalWater: 80, whirlPull: 140, whirlWater: 23,
+    cannonCooldown: .95, cannonMissCooldown: .25, combatHits: 5, enemyCombatHits: 2, enemyIntegrity: 100,
+    // Two more pirates wait further north. The harbor trial asks for any two of the three.
+    enemyFleet: Object.freeze([Object.freeze([820, 5150]), Object.freeze([330, 3850])]), enemiesRequired: 2,
+    enemyWakeDistance: 750, enemySpacing: 190, fleetFireGap: 1.3,
     aimAssistAngle: 45, aimAssistRange: 720,
     cannonTimingSpeed: .82, cannonTimingStart: .25, cannonTimingEnd: .88,
     cannonHitRadius: 20, cannonAccuracyRadius: 8, cannonHitNoticeSeconds: 2.6,
     projectileSpeed: 880, projectileRange: 780,
     enemySpeed: 135, enemyPursuitSpeed: 220, enemyPursuitStart: 350, enemyPursuitFull: 650, enemyTurnRate: 2.5, enemyRange: 580, enemyInitialReload: 2.0, enemyCannonCooldown: 3.4,
-    harborTrial: Object.freeze({ catchupStart: 800, catchupFull: 1450, catchupBoost: 70, gateHeight: 42, gateOpenSeconds: .85, parachuteCount: 10, parachutePeriod: 9, parachuteDescent: 3.2, parachuteLanding: 1.2, parachuteRadius: 62, parachuteDamage: 4 }),
+    harborTrial: Object.freeze({ catchupStart: 800, catchupFull: 1450, catchupBoost: 70, gateHeight: 42, gateOpenSeconds: .85, parachuteCount: 24, parachutePeriod: 9, parachuteDescent: 3.2, parachuteLanding: 2.8, parachuteRadius: 62, parachuteHitRadius: 30, parachuteDrop: 330, parachuteDamage: 10 }),
     dockingSpeed: 32, dockingAngle: 22, dockingMargin: 2,
     directionFrames: Object.freeze([8, 1, 2, 3, 4, 5, 6, 7])
 });

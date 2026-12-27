@@ -1,4 +1,5 @@
 import { SEA } from "../../config/seaConfig.js";
+import { UPGRADE } from "../../config/seaUpgradeConfig.js";
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const bearing = (x, y, target) => (Math.atan2(target.x - x, y - target.y) * 180 / Math.PI + 360) % 360;
@@ -53,7 +54,9 @@ export function stepSteering(s, input, dt) {
         return { x: 0, y: 0 };
     }
 
-    const factor = speedFactor(s);
+    // Bailing takes hands off the sails.
+    const factor = speedFactor(s) * (input.bail ? UPGRADE.bailSpeed : 1);
+    const boost = input.boost && input.y < 0 ? UPGRADE.boostSpeed : 1;
 
     if (factor === 0) {
         s.speed = 0;
@@ -77,7 +80,7 @@ export function stepSteering(s, input, dt) {
                 s.speed + SEA.braking * dt
             );
         } else {
-            s.speed += SEA.acceleration * dt;
+            s.speed += SEA.acceleration * (boost > 1 ? UPGRADE.boostAccel : 1) * dt;
         }
     } else if (input.y > 0) {
         if (s.speed > 0) {
@@ -102,11 +105,10 @@ export function stepSteering(s, input, dt) {
         }
     }
 
-    s.speed = clamp(
-        s.speed,
-        -SEA.reverseMaxSpeed * factor,
-        SEA.maxSpeed * factor
-    );
+    const top = SEA.maxSpeed * factor * boost;
+    // Momentum from full sails fades out instead of stopping dead.
+    if (s.speed > top) s.speed = Math.max(top, Math.min(s.speed, SEA.maxSpeed * UPGRADE.boostSpeed) - SEA.braking * dt);
+    s.speed = Math.max(s.speed, -SEA.reverseMaxSpeed * factor);
 
     return {
         x: Math.cos(s.heading) * s.speed,
