@@ -14,12 +14,22 @@ import {
 import { createInteractionSystem } from "../systems/interactionSystem.js";
 import { createProjectileSystem } from "../systems/projectileSystem.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
+import { MetricSystem } from "../systems/MetricSystem.js";
+import { getHudConfig } from "../config/hudConfig.js";
+import { eventBus } from "../utils/eventBus.js";
+import {
+    calculateTownGuidance
+} from "../utils/townGuidance.js";
+import {
+    NO_TOWN_GUIDANCE_OBJECTIVE,
+    MAP_COLLECTION_OBJECTIVE
+} from "../config/townGuidancePresentation.js";
 
 const MAP_KEY = "town-map";
 const MAP_URL = "/assets/maps/town/town.json";
 const VISUAL_PADDING = 10;
 const SHOW_COLLISIONS = false;
-const SHOW_NAVIGATION = true;
+const SHOW_NAVIGATION = false;
 const STONE_TEXTURE_KEY = "town-stone";
 const STONE_TEXTURE_URL = "/assets/ui/hud/hud-icon-stones.png";
 
@@ -58,6 +68,8 @@ const MAP_COLLECTIBLE_CONFIG = Object.freeze({
 const TOWN_WIN_CONFIG = Object.freeze({
     minimumScore: 300
 });
+const GUIDANCE_UPDATE_INTERVAL_MS = 250;
+const MAP_DROPPED_ALERT_ID = "town-map-dropped";
 
 export class TownScene extends BaseScene {
     constructor() {
@@ -72,6 +84,7 @@ export class TownScene extends BaseScene {
         this.interactionSystem = null;
         this.stones = 0;
         this.score = 0;
+        this.metricSystem = null;
         this.remainingStones = 0;
         this.projectileSystem = null;
         this.townObstacles = [];
@@ -151,9 +164,6 @@ export class TownScene extends BaseScene {
         ).pathname;
     }
 
-
-
-
     create() {
         const map = this.cache.json.get(MAP_KEY);
 
@@ -172,6 +182,7 @@ export class TownScene extends BaseScene {
         this.mapCollected = false;
         this.mapDropped = false;
         this.droppedMap = null;
+        this.lastGuidanceUpdateTime = null;
 
         this.createTownInteractions();
         this.createTownStones(map);
@@ -191,9 +202,94 @@ export class TownScene extends BaseScene {
 
         this.configureCamera(map);
 
+        this.createTownMetrics();
+
         this.markReady();
     }
 
+    createTownMetrics() {
+        this.metricSystem = new MetricSystem({
+            levelId: this.levelId,
+            attemptId: this.attemptId,
+            definitions: getHudConfig(this.levelId),
+            eventBus,
+            gameEvents: GAME_EVENTS
+        });
+
+        this.registerCleanup(() => {
+            this.metricSystem?.destroy();
+            this.metricSystem = null;
+        });
+
+        this.metricSystem.setMetric("score", this.score);
+        this.metricSystem.setMetric("stones", this.stones);
+
+        this.metricSystem.setObjective(
+            "Chase the pirates and recover the stolen map."
+        );
+    }
+    updateTownGuidance(time) {
+        if (
+            !Number.isFinite(time) ||
+            !this.metricSystem ||
+            !this.townNavigation
+        ) {
+            return;
+        }
+
+        if (
+            this.lastGuidanceUpdateTime !== null &&
+            time - this.lastGuidanceUpdateTime <
+            GUIDANCE_UPDATE_INTERVAL_MS
+        ) {
+            return;
+        }
+
+        this.lastGuidanceUpdateTime = time;
+
+        const player = this.playerRuntime?.player;
+
+        if (!player?.active) {
+            return;
+        }
+
+        const playerPosition =
+            player.body?.center ?? player;
+
+        const guidance = calculateTownGuidance({
+            playerPosition,
+            activePirates: this.getActivePirates(),
+            score: this.score,
+            minimumScore: TOWN_WIN_CONFIG.minimumScore,
+            mapDropped: this.mapDropped,
+            mapCollected: this.mapCollected,
+            droppedMap: this.droppedMap,
+            navigation: this.townNavigation
+        });
+
+        if (!guidance) {
+            // Hide stale guidance through the existing
+            // objective presentation channel.
+            this.metricSystem.setObjective(
+                NO_TOWN_GUIDANCE_OBJECTIVE
+            );
+
+            return;
+        }
+
+        const objective = guidance.targetType === "map"
+            ? MAP_COLLECTION_OBJECTIVE
+            : this.mapDropped
+                ? `Chase the remaining pirates until you reach ${TOWN_WIN_CONFIG.minimumScore} points.`
+                : "Chase the pirates and recover the stolen map.";
+        this.metricSystem.setObjective(objective);
+
+        this.metricSystem.setContinuousMetric(
+            "chaseDirection",
+            guidance.heading,
+            time
+        );
+    }
 
     tileToWorld(map, tileX, tileY) {
         return {
@@ -260,7 +356,7 @@ export class TownScene extends BaseScene {
                 object.y / map.tileheight
             );
 
-            this.add.image(
+            const sprite = this.add.image(
                 position.x,
                 position.y,
                 `town-object-${object.gid}`
@@ -365,9 +461,6 @@ export class TownScene extends BaseScene {
         });
     }
 
-
-
-
     onLevelStart() {
         this.playerRuntime?.start();
         this.interactionSystem?.start();
@@ -380,9 +473,6 @@ export class TownScene extends BaseScene {
 
         this.throwInputEnabled = true;
     }
-
-
-
 
     update(time, delta) {
         if (
@@ -408,58 +498,103 @@ export class TownScene extends BaseScene {
 
         this.updatePirateHitFeedback(delta);
 
+        this.updateTownGuidance(time);
+
         this.updateNavigationDebug(time);
 
         // Evaluate the final state of this frame.
         this.evaluateLevelOutcome();
     }
 
-
-
     renderVisualPadding(map) {
-        for (
-            let tileY = -VISUAL_PADDING;
-            tileY < map.height + VISUAL_PADDING;
-            tileY++
-        ) {
-            for (
-                let tileX = -VISUAL_PADDING;
-                tileX < map.width + VISUAL_PADDING;
-                tileX++
-            ) {
-                const isInsideMap =
-                    tileX >= 0 &&
-                    tileX < map.width &&
-                    tileY >= 0 &&
-                    tileY < map.height;
+        // Render-only extension of the existing terrain. Never extend walkable
+        // bounds, collision bodies, collectible locations or navigation.
+        const ground = map.layers.find(layer => layer.name === "Ground");
+        const water = map.layers.find(layer => layer.name === "Water");
+        if (!ground || !water) return;
 
-                if (isInsideMap) {
-                    continue;
+        const atlases = map.tilesets.filter(tileset => tileset.image);
+        const batches = new Map();
+        let previousPadding = 0;
+
+        const mirror = (value, size) => {
+            const period = size * 2;
+            const index = ((value % period) + period) % period;
+            return index < size ? index : period - 1 - index;
+        };
+
+        const extend = () => {
+            // Conservative for zoom >= 1 (TownScene uses zoom 1.4).
+            const padding = Math.max(
+                VISUAL_PADDING,
+                Math.ceil(
+                    this.scale.width / (2 * map.tilewidth) +
+                    this.scale.height / (2 * map.tileheight)
+                ) + 3
+            );
+
+            if (padding <= previousPadding) return;
+
+            for (let y = -padding; y < map.height + padding; y++) {
+                for (let x = -padding; x < map.width + padding; x++) {
+                    const alreadyCovered =
+                        x >= -previousPadding &&
+                        x < map.width + previousPadding &&
+                        y >= -previousPadding &&
+                        y < map.height + previousPadding;
+
+                    if (alreadyCovered) continue;
+
+                    // Use the map's own edge tiles so the color and texture
+                    // match as closely as possible. Do not repeat docks
+                    // offshore; sample only the outermost sea columns.
+                    const sourceX = x >= map.width
+                        ? map.width - 1 - mirror(x - map.width, 2)
+                        : x < 0 ? mirror(-x - 1, 2) : x;
+
+                    const sourceY = mirror(y, map.height);
+                    const index = sourceY * map.width + sourceX;
+                    const gid = water.data[index] || ground.data[index];
+                    if (!gid) continue;
+
+                    const tileset = atlases.findLast(item =>
+                        item.firstgid <= gid &&
+                        gid < item.firstgid + item.tilecount
+                    );
+                    if (!tileset) continue;
+
+                    let batch = batches.get(tileset.firstgid);
+                    if (!batch) {
+                        batch = this.add.blitter(
+                            0,
+                            0,
+                            `town-tileset-${tileset.firstgid}`
+                        ).setDepth(-110);
+                        batches.set(tileset.firstgid, batch);
+                    }
+
+                    const position = this.tileToWorld(map, x, y);
+                    batch.create(
+                        position.x - map.tilewidth / 2,
+                        position.y,
+                        gid - tileset.firstgid
+                    );
                 }
-
-                const position = this.tileToWorld(
-                    map,
-                    tileX,
-                    tileY
-                );
-
-                // Continue the existing coastline.
-                const isWater = tileX >= 36;
-
-                const frame = isWater
-                    ? Math.abs(tileX + tileY) % 2
-                    : 3;
-
-                this.add.image(
-                    position.x,
-                    position.y,
-                    "town-tileset-73",
-                    frame
-                )
-                    .setOrigin(0.5, 0)
-                    .setDepth(-110);
             }
-        }
+
+            previousPadding = padding;
+        };
+
+        extend();
+        this.scale.on("resize", extend);
+
+        this.registerCleanup(() => {
+            this.scale.off("resize", extend);
+            for (const batch of batches.values()) {
+                batch.destroy();
+            }
+            batches.clear();
+        });
     }
 
 
@@ -635,12 +770,20 @@ export class TownScene extends BaseScene {
 
         if (!player) return;
 
-        if (this.isWalkablePosition(player.x, player.y)) {
+        // Also test the edges of the character's feet. Otherwise a player
+        // can stand visually in the sea while the center point remains on land.
+        const feet = [
+            [0, 0], [-13, -7], [13, -7], [-13, 6], [13, 6]
+        ];
+        const footSafe = feet.every(([dx, dy]) =>
+            this.isWalkablePosition(player.x + dx, player.y + dy)
+        );
+
+        if (footSafe) {
             this.lastWalkablePosition = {
                 x: player.x,
                 y: player.y
             };
-
             return;
         }
 
@@ -782,9 +925,6 @@ export class TownScene extends BaseScene {
             });
         }
     }
-
-
-
 
     createNavigation(map) {
         this.townNavigation = createTownNavigation({
@@ -944,8 +1084,6 @@ export class TownScene extends BaseScene {
         this.events.on("resume", handleResume);
     }
 
-
-
     createTownInteractions() {
         this.interactionSystem = createInteractionSystem({
             scene: this,
@@ -1042,6 +1180,8 @@ export class TownScene extends BaseScene {
                     stone.body.enable = false;
                     stone.setActive(false);
                     stone.setVisible(false);
+
+                    this.metricSystem?.setMetric("stones", this.stones);
 
                     if (import.meta.env.DEV) {
                         console.log("Stone collected", {
@@ -1161,7 +1301,6 @@ export class TownScene extends BaseScene {
         );
     }
 
-
     throwStone(direction) {
         if (
             this.isOutcomeEmitted ||
@@ -1220,6 +1359,7 @@ export class TownScene extends BaseScene {
         }
 
         this.stones -= 1;
+        this.metricSystem?.setMetric("stones", this.stones);
 
         if (import.meta.env.DEV) {
             console.log(
@@ -1230,9 +1370,6 @@ export class TownScene extends BaseScene {
 
         return true;
     }
-
-
-
 
     handleStoneHit(target) {
         if (
@@ -1263,6 +1400,7 @@ export class TownScene extends BaseScene {
         if (pirate.hitCount === 1) {
             // First hit: score and temporary slowdown.
             this.score += STONE_HIT_CONFIG.firstHitScore;
+            this.metricSystem?.setMetric("score", this.score);
 
             pirate.chaseSystem.applySlowdown(
                 STONE_HIT_CONFIG.speedMultiplier,
@@ -1284,6 +1422,7 @@ export class TownScene extends BaseScene {
         ) {
             // Second hit: score and permanent defeat.
             this.score += STONE_HIT_CONFIG.secondHitScore;
+            this.metricSystem?.setMetric("score", this.score);
 
             this.defeatPirate(pirate);
         }
@@ -1300,8 +1439,6 @@ export class TownScene extends BaseScene {
 
         return true;
     }
-
-
 
     dropMap(pirate) {
         if (
@@ -1372,6 +1509,16 @@ export class TownScene extends BaseScene {
         this.mapDropped = true;
         pirate.hasMap = false;
 
+        eventBus.emit(GAME_EVENTS.FAULT_CREATED, {
+            levelId: this.levelId,
+            attemptId: this.attemptId,
+            data: {
+                faultId: MAP_DROPPED_ALERT_ID,
+                faultType: "MAP_DROPPED",
+                message: "The map has dropped!"
+            }
+        });
+
         if (import.meta.env.DEV) {
             console.log("Map dropped", {
                 pirateId: pirate.id,
@@ -1386,9 +1533,6 @@ export class TownScene extends BaseScene {
 
         return true;
     }
-
-
-
 
     collectDroppedMap() {
         if (
@@ -1406,7 +1550,13 @@ export class TownScene extends BaseScene {
         this.droppedMap.body.enable = false;
         this.droppedMap.setActive(false);
         this.droppedMap.setVisible(false);
-
+        eventBus.emit(GAME_EVENTS.FAULT_RESOLVED, {
+            levelId: this.levelId,
+            attemptId: this.attemptId,
+            data: {
+                faultId: MAP_DROPPED_ALERT_ID
+            }
+        });
         if (import.meta.env.DEV) {
             console.log("Map collected!", {
                 score: this.score,

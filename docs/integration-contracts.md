@@ -2,7 +2,7 @@
 
 גרסה 3.0.0 | 17 בדצמבר 2026 | עדכון זרימת סיום E04 והרחבת חוזה C04 מגרסה 2.1.0
 
-סטטוס: גרסה 3.0.0 אושרה על ידי כל חמש המפתחות ומתבססת על גרסה 2.1.0, שמוזגה ל־dev במסגרת PR #73. הגרסה משמרת את החלטות C04/D03 ומעדכנת את זרימת הסיום בהתאם להחלטת הצוות להסיר את המכתב האחרון. הגרסה ממתינה להשלמת הבדיקות ולמיזוג E04 ל־dev. עד המיזוג, גרסה 2.1.0 שב־dev נשארת מקור האמת. ערכי סף הניקוד ומספר החידות עדיין פתוחים.
+סטטוס: גרסה 3.0.0 אושרה על ידי כל חמש המפתחות ומתבססת על גרסה 2.1.0, שמוזגה ל־dev במסגרת PR #73. הגרסה משמרת את החלטות C04/D03 ומעדכנת את זרימת הסיום בהתאם להחלטת הצוות להסיר את המכתב האחרון. הגרסה ממתינה להשלמת הבדיקות ולמיזוג E04 ל־dev. עד המיזוג, גרסה 2.1.0 שב־dev נשארת מקור האמת. סף הניקוד של שלב 1 אושר ל־300 נקודות בתיאום A07/C04; מספר החידות של שלב 5 עדיין כפוף להחלטת הצוות.
 
 ## 1. מטרת המסמך ומעמדו
 
@@ -277,7 +277,7 @@ HUD תחתון אחד (B03), עם יעד משימה, מדדים/התראות ו�
 
 | שלב | מזהי מדדים מוסכמים וסוגים                                                                                                                           |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | stones: counter; score: counter; chaseDistance: progress (טווח לפי סף המרדף)                                                                        |
+| 1 | stones: counter; score: counter; chaseDirection: compass (0≤value<360; 0° צפון, 90° מזרח, בכיוון השעון) |
 | 2   | shipIntegrity: progress 0–100%; waterLevel: progress 0–100%; shipReady: status; planks: counter; hasHammer: status; repairProgress: progress 0–100% |
 | 3   | shipIntegrity: progress 0–100%; compassHeading: compass; cannonStatus: text; חיווי התקדמות ליעד לפי C05, אם נדרש                                    |
 | 4   | detectionStatus: text; mapCollected: status                                                                                                         |
@@ -291,7 +291,7 @@ HUD תחתון אחד (B03), עם יעד משימה, מדדים/התראות ו�
 
 | שלב | תנאי הצלחה                           | כישלון / reason                      |
 | --- | ------------------------------------ | ------------------------------------ |
-| 1   | ניקוד נדרש ואיסוף חלק מפה            | PIRATES_ESCAPED — בריחה מעבר לסף     |
+| 1   | לפחות 300 נקודות ואיסוף חלק המפה שנפל | PIRATES_ESCAPED — בריחה מעבר לסף |
 | 2   | הכנות/תיקונים/מטען נדרש והרמת עוגן   | SHIP_FLOODED או SHIP_CRITICAL_DAMAGE |
 | 3   | אזור עגינה והטלת עוגן; קרב אופציונלי | SHIP_DESTROYED                       |
 | 4   | איסוף חלק מפה                        | PLAYER_DETECTED לפי כלל הזיהוי       |
@@ -307,7 +307,7 @@ LEVEL_COMPLETED כולל data.result מסוג LevelResult: metrics (Object חו�
   metrics: { shipIntegrity: 85, waterLevel: 10, shipReady: true },
   shipState: { shipIntegrity: 85 }
 } } }
-// Stage 1 result: { metrics: { score: 150, stones: 3 } }
+// Stage 1 result: { metrics: { score: 300, stones: 3 } }
 // Stage 3 result: { metrics: { shipIntegrity: 45 } }
 // Stage 4 result: { metrics: { mapCollected: true } }
 // Stage 5 result: { metrics: { puzzlesSolved: 4,
@@ -388,7 +388,7 @@ React מנהל מצבי שמירה נפרדים: IDLE (טרם נדרשה), SAVIN
     {
       "levelId": 1,
       "completedAt": "2026-12-03T10:30:00Z",
-      "metrics": { "score": 150, "stones": 3 }
+      "metrics": { "score": 300, "stones": 3 }
     },
     {
       "levelId": 2,
@@ -684,9 +684,9 @@ Content-Type: application/json
 }
 ```
 
-השרת מאמת מזהה נתיב מספר שלם 1–5, טיפוסי JSON ללא המרה שקטה, סופיות מספרים, מבנים ושדות מותרים. קביעת ספי משחק מדויקים ומספר חידות נדרשת לפני מימוש הולידציה התלויה בהם. אין לשכפל ספים שונים בלקוח ובשרת; תיאום בין משימת השלב ל־C04. בדיקות תקינות אינן Anti-Cheat מלא: המשחק בדפדפן ואפשר לזייף דיווח תקין לכאורה.
+השרת מאמת מזהה נתיב מספר שלם 1–5, טיפוסי JSON ללא המרה שקטה, סופיות מספרים, מבנים ושדות מותרים. סף הניקוד של שלב 1 אושר ונקבע ל־300 נקודות בתיאום A07/C04. ולידציה התלויה בערכים שטרם אושרו מחייבת החלטת צוות מפורשת לפני הפעלתה. אין לשכפל ספים שונים בלקוח ובשרת; תיאום בין משימת השלב ל־C04. בדיקות תקינות אינן Anti-Cheat מלא: המשחק בדפדפן ואפשר לזייף דיווח תקין לכאורה.
 
-קבועי הצלחה של C04 מוגדרים בצד השרת ב־`server/src/config/levelCompletionRules.js`, באובייקט `LEVEL_COMPLETION_RULES`: `level1MinimumScore` (סף מינימלי) ו־`level5RequiredPuzzles` (מספר מדויק). הערכים ייקבעו בתיאום A07/E05 מול C04; אין לקבוע ערכי ברירת מחדל במקום החלטה מאושרת. קבוע תקין הוא מספר שלם בטוח ולא שלילי (`Number.isSafeInteger`). כאשר הקבוע הנדרש לשלב חסר, `null` או לא תקין, לאחר בדיקות הבקשה והזכאות להשלמה לפי סעיף 11.3, השרת מחזיר `503 SERVICE_UNAVAILABLE` ללא כתיבה או פתיחת שלב (Fail Closed). כאשר הקבוע תקין אך התוצאה אינה עומדת בו, מוחזר `400 VALIDATION_ERROR`. אין להחיל ספים חדשים בדיעבד על תוצאות שכבר נשמרו.
+קבועי הצלחה של C04 מוגדרים בצד השרת ב־`server/src/config/levelCompletionRules.js`, באובייקט `LEVEL_COMPLETION_RULES`: `level1MinimumScore` (סף מינימלי) ו־`level5RequiredPuzzles` (מספר מדויק). סף הניקוד של שלב 1 (level1MinimumScore) אושר ונקבע ל־300 בתיאום A07/C04. מספר החידות של שלב 5 (level5RequiredPuzzles) עדיין כפוף לתיאום E05/C04; אין לקבוע ערכי ברירת מחדל במקום החלטה מאושרת. קבוע תקין הוא מספר שלם בטוח ולא שלילי (`Number.isSafeInteger`). כאשר הקבוע הנדרש לשלב חסר, `null` או לא תקין, לאחר בדיקות הבקשה והזכאות להשלמה לפי סעיף 11.3, השרת מחזיר `503 SERVICE_UNAVAILABLE` ללא כתיבה או פתיחת שלב (Fail Closed). כאשר הקבוע תקין אך התוצאה אינה עומדת בו, מוחזר `400 VALIDATION_ERROR`. אין להחיל ספים חדשים בדיעבד על תוצאות שכבר נשמרו.
 
 אלגוריתם השלמה: אמת חשבון ותקינות הבקשה; ודא רשומת התקדמות עקבית והשלב פתוח; בצע עדכון מותנה ואטומי אחד שמסנן לפי userId, currentLevel, gameCompleted=false והיעדר השלמת אותו שלב. העדכון מוסיף completedLevels ו־levelResults (completedAt לפי שרת), מעדכן currentLevel ו־updatedAt, שומר shipState רק בשלב 2, ובשלב 5 מסמן gameCompleted=true ומשאיר currentLevel=5. בדיקה מוקדמת לבדה אינה מספיקה למניעת Race Condition. אם העדכון לא הצליח להתאים רשומה, קרא מצב עדכני וסווג שגיאה. אל תדרוס תוצאה שמורה; החזר progress לאחר שמירה. במקרה אובדן תשובה/בקשה כפולה, React בודק את ההתקדמות ומקבל את התוצאה השמורה כמקור אמת, ולא מקדם שלב נוסף. אין שמירת מצב חלקי או קריאת השלמה מכישלון/יציאה.
 
@@ -903,7 +903,7 @@ export const mockInitialProgress = {
   updatedAt: "2026-12-03T10:00:00Z",
 };
 export const mockReturningUser = { ...mockNewUser, tutorialCompleted: true };
-export const mockTownResult = { metrics: { score: 150, stones: 3 } };
+export const mockTownResult = { metrics: { score: 300, stones: 3 } };
 export const mockShipRepairResult = {
   metrics: { shipIntegrity: 85, waterLevel: 10, shipReady: true },
   shipState: { shipIntegrity: 85 },

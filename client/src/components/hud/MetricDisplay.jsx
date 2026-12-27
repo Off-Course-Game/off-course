@@ -1,4 +1,4 @@
-
+import ChaseDirectionArrow from "./ChaseDirectionArrow.jsx";
 import { METRIC_TYPES } from "../../game/config/hudConfig.js";
 
 const HUD_ASSET_PATH =
@@ -129,7 +129,12 @@ function MetricStatus({ value }) {
  * Render the value according to its
  * configured metric type.
  */
-function MetricValue({ definition, value }) {
+function MetricValue({
+    definition,
+    value,
+    showChaseArrow = false,
+    chaseTarget = "pirates"
+}) {
     const {
         type,
         label,
@@ -190,6 +195,15 @@ function MetricValue({ definition, value }) {
             );
 
         case METRIC_TYPES.COMPASS:
+            if (showChaseArrow) {
+                return (
+                    <ChaseDirectionArrow
+                        heading={value}
+                        target={chaseTarget}
+                    />
+                );
+            }
+
             return (
                 <span className="hud-metric__value hud-metric__value--text">
                     {formatCompass(value)} {value}°
@@ -208,15 +222,16 @@ function MetricValue({ definition, value }) {
  */
 export function MetricDisplay({
     definition,
-    value
+    value,
+    showChaseArrow = false,
+    chaseTarget = "pirates"
 }) {
     return (
         <div
             className={
-                `hud-metric${
-                    definition.icon
-                        ? ""
-                        : " hud-metric--no-icon"
+                `hud-metric${definition.icon
+                    ? ""
+                    : " hud-metric--no-icon"
                 }`
             }
             data-metric={definition.metricId}
@@ -231,6 +246,8 @@ export function MetricDisplay({
                 <MetricValue
                     definition={definition}
                     value={value}
+                    showChaseArrow={showChaseArrow}
+                    chaseTarget={chaseTarget}
                 />
             </div>
         </div>

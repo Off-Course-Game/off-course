@@ -2,7 +2,10 @@ import { useHUD } from "../../hooks/useHUD.js";
 import { GAME_STATES } from "../../game/config/gameStates.js";
 import { MetricDisplay } from "./MetricDisplay.jsx";
 import { HUDControls } from "./HUDControls.jsx";
-
+import {
+    NO_TOWN_GUIDANCE_OBJECTIVE,
+    MAP_COLLECTION_OBJECTIVE
+} from "../../game/config/townGuidancePresentation.js";
 import "./HUD.css";
 
 /**
@@ -78,7 +81,9 @@ export function HUD({
     );
 
     const isDense = definitions.length > 3;
-
+    const chaseDirectionUnavailable =
+        levelId === 1 &&
+        objective === NO_TOWN_GUIDANCE_OBJECTIVE;
     return (
         <div className="hud-wrap" dir="ltr">
             <section
@@ -126,10 +131,9 @@ export function HUD({
                     ) : (
                         <div
                             className={
-                                `hud-metrics${
-                                    isDense
-                                        ? " hud-metrics--dense"
-                                        : ""
+                                `hud-metrics${isDense
+                                    ? " hud-metrics--dense"
+                                    : ""
                                 }`
                             }
                             style={{
@@ -141,14 +145,24 @@ export function HUD({
                                     key={definition.metricId}
                                     definition={definition}
                                     value={
-                                        Object.hasOwn(
-                                            metrics,
-                                            definition.metricId
-                                        )
-                                            ? metrics[
+                                        chaseDirectionUnavailable &&
+                                            definition.metricId === "chaseDirection"
+                                            ? undefined
+                                            : Object.hasOwn(
+                                                metrics,
                                                 definition.metricId
-                                            ]
-                                            : undefined
+                                            )
+                                                ? metrics[definition.metricId]
+                                                : undefined
+                                    }
+                                    showChaseArrow={
+                                        levelId === 1 &&
+                                        definition.metricId === "chaseDirection"
+                                    }
+                                    chaseTarget={
+                                        objective === MAP_COLLECTION_OBJECTIVE
+                                            ? "map"
+                                            : "pirates"
                                     }
                                 />
                             ))}
@@ -192,7 +206,7 @@ export function HUD({
                         ) : (
                             <li className="hud-alert-clear">
                                 {levelId === null ||
-                                configurationError ? (
+                                    configurationError ? (
                                     <span>—</span>
                                 ) : (
                                     <>

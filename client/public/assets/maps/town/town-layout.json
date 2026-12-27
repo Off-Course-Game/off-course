@@ -239,706 +239,1445 @@
   ],
   "objects": [
     [
-      6.5,
+      6.9,
+      29.0,
+      51,
+      "Buildings",
+      1.1,
+      true
+    ],
+    [
+      9.6,
+      29.0,
+      1,
+      "Buildings",
+      0.94,
+      true
+    ],
+    [
+      6.8,
+      26.2,
+      2,
+      "Buildings",
+      0.96,
+      true
+    ],
+    [
+      10.5,
       26.5,
-      0,
-      "Buildings"
+      3,
+      "Buildings",
+      0.92,
+      true
+    ],
+    [
+      10.9,
+      31.9,
+      4,
+      "Buildings",
+      0.7,
+      true
+    ],
+    [
+      14.6,
+      27.0,
+      5,
+      "Buildings",
+      0.99,
+      true
+    ],
+    [
+      17.8,
+      27.0,
+      6,
+      "Buildings",
+      1.02,
+      true
+    ],
+    [
+      21.0,
+      27.3,
+      7,
+      "Buildings",
+      0.93,
+      true
+    ],
+    [
+      25.2,
+      27.0,
+      8,
+      "Buildings",
+      1.02,
+      true
+    ],
+    [
+      28.6,
+      27.0,
+      9,
+      "Buildings",
+      0.96,
+      true
+    ],
+    [
+      5.7,
+      19.5,
+      5,
+      "Buildings",
+      0.99,
+      true
+    ],
+    [
+      8.9,
+      19.4,
+      6,
+      "Buildings",
+      0.91,
+      true
+    ],
+    [
+      5.7,
+      12.5,
+      7,
+      "Buildings",
+      0.94,
+      true
+    ],
+    [
+      9.3,
+      12.7,
+      8,
+      "Buildings",
+      0.86,
+      true
+    ],
+    [
+      6.2,
+      5.4,
+      9,
+      "Buildings",
+      1.02,
+      true
     ],
     [
       9.5,
-      29,
-      1,
-      "Buildings"
+      5.5,
+      10,
+      "Buildings",
+      0.88,
+      true
     ],
     [
-      16,
-      26,
+      15.8,
+      12.3,
+      9,
+      "Buildings",
+      1.07,
+      true
+    ],
+    [
+      19.3,
+      12.4,
+      10,
+      "Buildings",
+      0.98,
+      true
+    ],
+    [
+      25.8,
+      12.2,
+      11,
+      "Buildings",
+      0.89,
+      true
+    ],
+    [
+      29.2,
+      12.7,
+      12,
+      "Buildings",
+      0.99,
+      true
+    ],
+    [
+      14.7,
+      4.8,
       2,
-      "Buildings"
+      "Buildings",
+      1.1,
+      true
     ],
     [
-      19,
-      29,
+      18.4,
+      4.5,
       3,
-      "Buildings"
+      "Buildings",
+      0.9,
+      true
     ],
     [
-      25,
-      26,
+      21.7,
+      4.6,
       4,
-      "Buildings"
+      "Buildings",
+      1.02,
+      true
     ],
     [
-      28,
-      29,
-      5,
-      "Buildings"
-    ],
-    [
-      6,
-      19,
-      6,
-      "Buildings"
-    ],
-    [
-      9,
-      20,
-      7,
-      "Buildings"
-    ],
-    [
-      16,
-      11,
-      8,
-      "Buildings"
-    ],
-    [
-      19,
+      25.1,
+      5.1,
       13,
-      9,
-      "Buildings"
+      "Buildings",
+      0.92,
+      true
     ],
     [
-      6,
-      11,
-      10,
-      "Buildings"
-    ],
-    [
-      9,
-      13,
-      11,
-      "Buildings"
-    ],
-    [
-      6,
-      4,
-      12,
-      "Buildings"
-    ],
-    [
-      9,
-      6,
-      13,
-      "Buildings"
-    ],
-    [
-      15,
-      4,
+      29.2,
+      4.7,
       14,
-      "Buildings"
+      "Buildings",
+      1.08,
+      true
     ],
     [
-      19,
-      5,
+      15.8,
+      19.2,
+      3,
+      "Buildings",
+      0.71,
+      true
+    ],
+    [
+      21.9,
+      19.6,
+      4,
+      "Buildings",
+      0.86,
+      true
+    ],
+    [
+      24.9,
+      19.4,
+      14,
+      "Buildings",
+      0.93,
+      true
+    ],
+    [
+      27.5,
+      19.9,
       15,
-      "Buildings"
+      "Buildings",
+      0.87,
+      true
     ],
     [
-      25,
-      4,
-      16,
-      "Buildings"
-    ],
-    [
-      29,
-      5,
-      17,
-      "Buildings"
-    ],
-    [
-      26,
+      33.1,
+      12.5,
       11,
-      18,
-      "Buildings"
+      "Buildings",
+      0.99,
+      true
     ],
     [
-      28,
-      13,
-      19,
-      "Buildings"
-    ],
-    [
-      33,
-      20,
-      20,
-      "Buildings"
-    ],
-    [
-      33,
-      25,
-      21,
-      "Buildings"
-    ],
-    [
-      34,
-      4,
-      22,
-      "Buildings"
-    ],
-    [
-      34,
+      33.2,
+      19.4,
       12,
+      "Buildings",
+      1.08,
+      true
+    ],
+    [
+      33.1,
+      24.9,
+      0,
+      "Buildings",
+      0.91,
+      true
+    ],
+    [
+      32.1,
+      29.6,
+      1,
+      "Buildings",
+      0.89,
+      true
+    ],
+    [
+      6.2,
+      17.2,
+      16,
+      "Buildings",
+      0.7,
+      true
+    ],
+    [
+      10.0,
+      8.5,
+      16,
+      "Buildings",
+      0.67,
+      true
+    ],
+    [
+      23.5,
+      27.8,
+      16,
+      "Buildings",
+      0.68,
+      true
+    ],
+    [
+      29.8,
+      29.8,
+      16,
+      "Buildings",
+      0.67,
+      true
+    ],
+    [
+      16.1,
+      19.4,
+      17,
+      "Decoration",
+      0.91,
+      true
+    ],
+    [
+      18.5,
+      19.3,
+      18,
+      "Decoration",
+      1.0,
+      true
+    ],
+    [
+      20.7,
+      19.2,
+      19,
+      "Decoration",
+      0.92,
+      true
+    ],
+    [
+      16.3,
+      21.3,
+      20,
+      "Decoration",
+      0.85,
+      true
+    ],
+    [
+      20.8,
+      21.1,
+      21,
+      "Decoration",
+      0.85,
+      true
+    ],
+    [
+      15.7,
+      20.4,
       23,
-      "Buildings"
+      "Decoration",
+      0.52,
+      true
     ],
     [
-      15,
-      18,
+      16.9,
+      20.2,
+      22,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      18.1,
+      20.1,
       24,
-      "Decoration"
+      "Decoration",
+      0.5,
+      true
     ],
     [
-      18,
-      18,
-      25,
-      "Decoration"
-    ],
-    [
-      20,
-      21,
+      19.5,
+      20.1,
       26,
-      "Decoration"
+      "Decoration",
+      0.49,
+      true
     ],
     [
-      15,
-      21,
-      27,
-      "Decoration"
-    ],
-    [
-      19,
-      20,
+      21.1,
+      20.0,
       28,
-      "Decoration"
+      "Decoration",
+      0.5,
+      true
     ],
     [
-      25,
-      17,
-      29,
-      "Decoration"
-    ],
-    [
-      32,
-      10,
+      16.6,
+      21.9,
       30,
-      "Decoration"
+      "Decoration",
+      0.4,
+      true
     ],
     [
-      7,
+      20.1,
+      21.9,
+      35,
+      "Decoration",
+      0.44,
+      true
+    ],
+    [
+      21.2,
+      21.8,
+      23,
+      "Decoration",
+      0.56,
+      true
+    ],
+    [
+      7.7,
+      30.2,
+      22,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      8.3,
+      30.2,
+      23,
+      "Decoration",
+      0.5,
+      true
+    ],
+    [
+      10.0,
+      29.8,
       27,
-      31,
-      "Decoration"
+      "Decoration",
+      0.4,
+      true
     ],
     [
-      10,
+      15.4,
+      28.0,
+      24,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      16.0,
+      28.2,
+      28,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      18.5,
+      28.2,
+      35,
+      "Decoration",
+      0.42,
+      true
+    ],
+    [
+      21.4,
+      28.1,
+      23,
+      "Decoration",
+      0.5,
+      true
+    ],
+    [
+      25.9,
+      28,
+      22,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      26.5,
+      28.2,
       29,
+      "Decoration",
+      0.55,
+      true
+    ],
+    [
+      6.8,
+      20.4,
+      24,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      9.4,
+      20.1,
+      22,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      6.6,
+      13.5,
+      33,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      9.9,
+      13.6,
+      27,
+      "Decoration",
+      0.43,
+      true
+    ],
+    [
+      16.6,
+      13.5,
+      23,
+      "Decoration",
+      0.51,
+      true
+    ],
+    [
+      19.9,
+      13.4,
+      22,
+      "Decoration",
+      0.49,
+      true
+    ],
+    [
+      26.4,
+      13.1,
+      29,
+      "Decoration",
+      0.54,
+      true
+    ],
+    [
+      29.6,
+      13.6,
+      22,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      15.4,
+      5.8,
+      23,
+      "Decoration",
+      0.5,
+      true
+    ],
+    [
+      22.4,
+      5.7,
+      28,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      30.1,
+      5.9,
+      22,
+      "Decoration",
+      0.48,
+      true
+    ],
+    [
+      33.7,
+      20.4,
+      23,
+      "Decoration",
+      0.59,
+      true
+    ],
+    [
+      34.0,
+      20.7,
+      28,
+      "Decoration",
+      0.55,
+      true
+    ],
+    [
+      33.5,
+      24.3,
+      26,
+      "Decoration",
+      0.57,
+      true
+    ],
+    [
+      34.1,
+      24.5,
+      22,
+      "Decoration",
+      0.53,
+      true
+    ],
+    [
+      33.9,
+      27,
+      24,
+      "Decoration",
+      0.58,
+      true
+    ],
+    [
+      34.5,
+      27.2,
+      23,
+      "Decoration",
+      0.55,
+      true
+    ],
+    [
+      34.1,
+      5.7,
+      23,
+      "Decoration",
+      0.55,
+      true
+    ],
+    [
+      34.5,
+      5.8,
+      22,
+      "Decoration",
+      0.45,
+      true
+    ],
+    [
+      1.6,
+      4,
+      43,
+      "Decoration",
+      1.0,
+      true
+    ],
+    [
+      2.3,
+      5.0,
+      42,
+      "Decoration",
+      0.68,
+      true
+    ],
+    [
+      1.1,
+      6.5,
+      44,
+      "Decoration",
+      0.8,
+      true
+    ],
+    [
+      1.5,
+      13.5,
+      43,
+      "Decoration",
+      0.95,
+      true
+    ],
+    [
+      2.1,
+      14.8,
+      41,
+      "Decoration",
+      0.64,
+      true
+    ],
+    [
+      1.0,
+      16.0,
+      42,
+      "Decoration",
+      0.75,
+      true
+    ],
+    [
+      1.4,
+      26.6,
+      44,
+      "Decoration",
+      0.93,
+      true
+    ],
+    [
+      1.7,
+      28,
+      43,
+      "Decoration",
+      0.74,
+      true
+    ],
+    [
+      2.3,
+      32.3,
+      45,
+      "Decoration",
+      0.94,
+      true
+    ],
+    [
+      4.2,
+      32.8,
+      41,
+      "Decoration",
+      0.68,
+      true
+    ],
+    [
+      6.5,
+      32.5,
+      42,
+      "Decoration",
+      0.85,
+      true
+    ],
+    [
+      12.8,
       32,
-      "Decoration"
+      43,
+      "Decoration",
+      1.02,
+      true
+    ],
+    [
+      13.9,
+      32.7,
+      44,
+      "Decoration",
+      0.8,
+      true
+    ],
+    [
+      22.5,
+      32.3,
+      45,
+      "Decoration",
+      0.9,
+      true
+    ],
+    [
+      23.7,
+      32.8,
+      42,
+      "Decoration",
+      0.68,
+      true
+    ],
+    [
+      29.5,
+      32.5,
+      43,
+      "Decoration",
+      0.86,
+      true
+    ],
+    [
+      30.6,
+      32.8,
+      41,
+      "Decoration",
+      0.62,
+      true
+    ],
+    [
+      6,
+      1.5,
+      44,
+      "Decoration",
+      0.86,
+      true
+    ],
+    [
+      7.4,
+      1.7,
+      42,
+      "Decoration",
+      0.72,
+      true
     ],
     [
       17,
-      27,
-      33,
-      "Decoration"
-    ],
-    [
-      26,
-      28,
-      34,
-      "Decoration"
-    ],
-    [
-      7,
-      20,
-      35,
-      "Decoration"
-    ],
-    [
-      16,
-      12,
-      36,
-      "Decoration"
-    ],
-    [
-      26,
-      12,
-      37,
-      "Decoration"
-    ],
-    [
-      33,
-      22,
-      38,
-      "Decoration"
-    ],
-    [
-      34,
-      13,
-      39,
-      "Decoration"
-    ],
-    [
-      21,
-      21,
-      40,
-      "Decoration"
-    ],
-    [
-      15,
-      20,
-      41,
-      "Decoration"
-    ],
-    [
-      1.8,
-      5,
-      42,
-      "Decoration"
-    ],
-    [
-      2,
-      10,
+      1.4,
       43,
-      "Decoration"
+      "Decoration",
+      0.9,
+      true
     ],
     [
-      2,
-      15,
-      44,
-      "Decoration"
-    ],
-    [
+      18.2,
       1.8,
-      27,
+      41,
+      "Decoration",
+      0.62,
+      true
+    ],
+    [
+      26.8,
+      1.4,
       45,
-      "Decoration"
+      "Decoration",
+      0.95,
+      true
     ],
     [
-      5,
-      32,
-      46,
-      "Decoration"
+      28,
+      1.6,
+      42,
+      "Decoration",
+      0.72,
+      true
     ],
     [
-      11,
-      32,
-      47,
-      "Decoration"
+      10.4,
+      11.1,
+      41,
+      "Decoration",
+      0.66,
+      true
     ],
     [
+      15.1,
+      14.4,
+      42,
+      "Decoration",
+      0.7,
+      true
+    ],
+    [
+      24.6,
+      14.8,
+      43,
+      "Decoration",
+      0.71,
+      true
+    ],
+    [
+      28.6,
       22,
-      32,
+      41,
+      "Decoration",
+      0.62,
+      true
+    ],
+    [
+      34.5,
+      30.6,
+      46,
+      "Decoration",
+      0.83,
+      true
+    ],
+    [
+      35.2,
+      29.5,
       48,
-      "Decoration"
+      "Decoration",
+      0.68,
+      true
     ],
     [
-      29,
-      32,
-      49,
-      "Decoration"
+      35,
+      14.5,
+      47,
+      "Decoration",
+      0.83,
+      true
     ],
     [
-      31,
-      29,
-      50,
-      "Decoration"
+      34.9,
+      16,
+      48,
+      "Decoration",
+      0.63,
+      true
     ],
     [
-      11,
-      5,
-      51,
-      "Decoration"
+      35.1,
+      1.9,
+      46,
+      "Decoration",
+      0.86,
+      true
     ],
     [
-      21,
-      5,
-      52,
-      "Decoration"
-    ],
-    [
-      31,
-      2,
+      36.45,
+      3.42,
       53,
-      "Decoration"
+      "Decoration",
+      0.52,
+      true
     ],
     [
-      14,
-      15,
+      37.48,
+      3.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      38.52,
+      3.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      39.55,
+      3.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      36.45,
+      5.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      37.48,
+      5.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      38.52,
+      5.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      39.55,
+      5.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      36.45,
+      20.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      37.48,
+      20.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      38.52,
+      20.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      39.55,
+      20.42,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      36.45,
+      22.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      37.48,
+      22.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      38.52,
+      22.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      39.55,
+      22.58,
+      53,
+      "Decoration",
+      0.52,
+      true
+    ],
+    [
+      38.5,
+      8.0,
       54,
-      "Decoration"
+      "Decoration",
+      0.65,
+      false
     ],
     [
-      24,
-      24,
-      55,
-      "Decoration"
+      38.5,
+      25.0,
+      54,
+      "Decoration",
+      0.65,
+      false
     ],
     [
-      8,
-      15,
-      56,
-      "Decoration"
+      35.25,
+      3.2,
+      23,
+      "Decoration",
+      0.55,
+      true
+    ],
+    [
+      34.1,
+      6.7,
+      22,
+      "Decoration",
+      0.49,
+      true
+    ],
+    [
+      35.1,
+      20.1,
+      23,
+      "Decoration",
+      0.55,
+      true
+    ],
+    [
+      35.35,
+      23.0,
+      26,
+      "Decoration",
+      0.5,
+      true
     ]
   ],
   "tiles": [
     {
       "id": 0,
-      "image": "../../tilesets/town/preview/house-0.png",
-      "imagewidth": 313,
-      "imageheight": 313
+      "image": "../../tilesets/town/v8/house-house-04.png",
+      "imagewidth": 318,
+      "imageheight": 354
     },
     {
       "id": 1,
-      "image": "../../tilesets/town/preview/house-1.png",
-      "imagewidth": 233,
-      "imageheight": 233
+      "image": "../../tilesets/town/v8/house-house-07.png",
+      "imagewidth": 318,
+      "imageheight": 335
     },
     {
       "id": 2,
-      "image": "../../tilesets/town/preview/house-2.png",
-      "imagewidth": 253,
-      "imageheight": 253
+      "image": "../../tilesets/town/v8/house-house-10.png",
+      "imagewidth": 318,
+      "imageheight": 349
     },
     {
       "id": 3,
-      "image": "../../tilesets/town/preview/house-3.png",
-      "imagewidth": 320,
-      "imageheight": 320
+      "image": "../../tilesets/town/v8/house-house-13.png",
+      "imagewidth": 318,
+      "imageheight": 342
     },
     {
       "id": 4,
-      "image": "../../tilesets/town/preview/house-4.png",
-      "imagewidth": 240,
-      "imageheight": 240
+      "image": "../../tilesets/town/v8/house-house-00.png",
+      "imagewidth": 318,
+      "imageheight": 335
     },
     {
       "id": 5,
-      "image": "../../tilesets/town/preview/house-5.png",
-      "imagewidth": 253,
-      "imageheight": 253
+      "image": "../../tilesets/town/v8/house-house-12.png",
+      "imagewidth": 318,
+      "imageheight": 351
     },
     {
       "id": 6,
-      "image": "../../tilesets/town/preview/house-6.png",
-      "imagewidth": 253,
-      "imageheight": 253
+      "image": "../../tilesets/town/v8/house-house-15.png",
+      "imagewidth": 318,
+      "imageheight": 342
     },
     {
       "id": 7,
-      "image": "../../tilesets/town/preview/house-7.png",
-      "imagewidth": 240,
-      "imageheight": 240
+      "image": "../../tilesets/town/v8/house-house-02.png",
+      "imagewidth": 318,
+      "imageheight": 337
     },
     {
       "id": 8,
-      "image": "../../tilesets/town/preview/house-8.png",
-      "imagewidth": 313,
-      "imageheight": 313
+      "image": "../../tilesets/town/v8/house-house-05.png",
+      "imagewidth": 318,
+      "imageheight": 335
     },
     {
       "id": 9,
-      "image": "../../tilesets/town/preview/house-9.png",
-      "imagewidth": 247,
-      "imageheight": 247
+      "image": "../../tilesets/town/v8/house-house-08.png",
+      "imagewidth": 318,
+      "imageheight": 349
     },
     {
       "id": 10,
-      "image": "../../tilesets/town/preview/house-10.png",
-      "imagewidth": 240,
-      "imageheight": 240
+      "image": "../../tilesets/town/v8/house-house-11.png",
+      "imagewidth": 318,
+      "imageheight": 347
     },
     {
       "id": 11,
-      "image": "../../tilesets/town/preview/house-11.png",
-      "imagewidth": 253,
-      "imageheight": 253
+      "image": "../../tilesets/town/v8/house-house-14.png",
+      "imagewidth": 318,
+      "imageheight": 351
     },
     {
       "id": 12,
-      "image": "../../tilesets/town/preview/house-12.png",
-      "imagewidth": 320,
-      "imageheight": 320
+      "image": "../../tilesets/town/v8/house-house-01.png",
+      "imagewidth": 318,
+      "imageheight": 332
     },
     {
       "id": 13,
-      "image": "../../tilesets/town/preview/house-13.png",
-      "imagewidth": 233,
-      "imageheight": 233
+      "image": "../../tilesets/town/v8/house-house-03.png",
+      "imagewidth": 318,
+      "imageheight": 334
     },
     {
       "id": 14,
-      "image": "../../tilesets/town/preview/house-14.png",
-      "imagewidth": 253,
-      "imageheight": 253
+      "image": "../../tilesets/town/v8/house-house-06.png",
+      "imagewidth": 318,
+      "imageheight": 356
     },
     {
       "id": 15,
-      "image": "../../tilesets/town/preview/house-15.png",
-      "imagewidth": 313,
-      "imageheight": 313
+      "image": "../../tilesets/town/v8/house-house-09.png",
+      "imagewidth": 318,
+      "imageheight": 346
     },
     {
       "id": 16,
-      "image": "../../tilesets/town/preview/house-16.png",
-      "imagewidth": 240,
-      "imageheight": 240
+      "image": "../../tilesets/town/v8/house-shed-00.png",
+      "imagewidth": 244,
+      "imageheight": 204
     },
     {
       "id": 17,
-      "image": "../../tilesets/town/preview/house-17.png",
-      "imagewidth": 320,
-      "imageheight": 320
+      "image": "../../tilesets/town/v8/prop-stall-00.png",
+      "imagewidth": 226,
+      "imageheight": 189
     },
     {
       "id": 18,
-      "image": "../../tilesets/town/preview/house-18.png",
-      "imagewidth": 253,
-      "imageheight": 253
+      "image": "../../tilesets/town/v8/prop-stall-01.png",
+      "imagewidth": 226,
+      "imageheight": 189
     },
     {
       "id": 19,
-      "image": "../../tilesets/town/preview/house-19.png",
-      "imagewidth": 233,
-      "imageheight": 233
+      "image": "../../tilesets/town/v8/prop-stall-02.png",
+      "imagewidth": 226,
+      "imageheight": 189
     },
     {
       "id": 20,
-      "image": "../../tilesets/town/preview/house-20.png",
-      "imagewidth": 273,
-      "imageheight": 273
+      "image": "../../tilesets/town/v8/prop-stall-03.png",
+      "imagewidth": 226,
+      "imageheight": 189
     },
     {
       "id": 21,
-      "image": "../../tilesets/town/preview/house-21.png",
-      "imagewidth": 273,
-      "imageheight": 273
+      "image": "../../tilesets/town/v8/prop-stall-04.png",
+      "imagewidth": 226,
+      "imageheight": 189
     },
     {
       "id": 22,
-      "image": "../../tilesets/town/preview/house-22.png",
-      "imagewidth": 247,
-      "imageheight": 247
+      "image": "../../tilesets/town/v8/prop-prop-18.png",
+      "imagewidth": 136,
+      "imageheight": 156
     },
     {
       "id": 23,
-      "image": "../../tilesets/town/preview/house-23.png",
-      "imagewidth": 247,
-      "imageheight": 247
+      "image": "../../tilesets/town/v8/prop-prop-36.png",
+      "imagewidth": 136,
+      "imageheight": 85
     },
     {
       "id": 24,
-      "image": "../../tilesets/town/preview/prop-24.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-22.png",
+      "imagewidth": 136,
+      "imageheight": 136
     },
     {
       "id": 25,
-      "image": "../../tilesets/town/preview/prop-25.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-16.png",
+      "imagewidth": 136,
+      "imageheight": 216
     },
     {
       "id": 26,
-      "image": "../../tilesets/town/preview/prop-26.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-38.png",
+      "imagewidth": 136,
+      "imageheight": 85
     },
     {
       "id": 27,
-      "image": "../../tilesets/town/preview/prop-27.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-08.png",
+      "imagewidth": 136,
+      "imageheight": 147
     },
     {
       "id": 28,
-      "image": "../../tilesets/town/preview/prop-28.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-19.png",
+      "imagewidth": 136,
+      "imageheight": 126
     },
     {
       "id": 29,
-      "image": "../../tilesets/town/preview/prop-29.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-23.png",
+      "imagewidth": 136,
+      "imageheight": 107
     },
     {
       "id": 30,
-      "image": "../../tilesets/town/preview/prop-30.png",
-      "imagewidth": 167,
-      "imageheight": 167
+      "image": "../../tilesets/town/v8/prop-prop-14.png",
+      "imagewidth": 136,
+      "imageheight": 180
     },
     {
       "id": 31,
-      "image": "../../tilesets/town/preview/prop-31.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-32.png",
+      "imagewidth": 136,
+      "imageheight": 156
     },
     {
       "id": 32,
-      "image": "../../tilesets/town/preview/prop-32.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-39.png",
+      "imagewidth": 136,
+      "imageheight": 210
     },
     {
       "id": 33,
-      "image": "../../tilesets/town/preview/prop-33.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-20.png",
+      "imagewidth": 136,
+      "imageheight": 158
     },
     {
       "id": 34,
-      "image": "../../tilesets/town/preview/prop-34.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-24.png",
+      "imagewidth": 136,
+      "imageheight": 134
     },
     {
       "id": 35,
-      "image": "../../tilesets/town/preview/prop-35.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-12.png",
+      "imagewidth": 136,
+      "imageheight": 143
     },
     {
       "id": 36,
-      "image": "../../tilesets/town/preview/prop-36.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-21.png",
+      "imagewidth": 136,
+      "imageheight": 126
     },
     {
       "id": 37,
-      "image": "../../tilesets/town/preview/prop-37.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-40.png",
+      "imagewidth": 136,
+      "imageheight": 160
     },
     {
       "id": 38,
-      "image": "../../tilesets/town/preview/prop-38.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-37.png",
+      "imagewidth": 136,
+      "imageheight": 219
     },
     {
       "id": 39,
-      "image": "../../tilesets/town/preview/prop-39.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-prop-26.png",
+      "imagewidth": 136,
+      "imageheight": 191
     },
     {
       "id": 40,
-      "image": "../../tilesets/town/preview/prop-40.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/prop-fence-00.png",
+      "imagewidth": 270,
+      "imageheight": 436
     },
     {
       "id": 41,
-      "image": "../../tilesets/town/preview/prop-41.png",
-      "imagewidth": 87,
-      "imageheight": 87
+      "image": "../../tilesets/town/v8/tree-tree-00.png",
+      "imagewidth": 242,
+      "imageheight": 186
     },
     {
       "id": 42,
-      "image": "../../tilesets/town/preview/tree-42.png",
-      "imagewidth": 140,
-      "imageheight": 160
+      "image": "../../tilesets/town/v8/tree-tree-01.png",
+      "imagewidth": 242,
+      "imageheight": 197
     },
     {
       "id": 43,
-      "image": "../../tilesets/town/preview/tree-43.png",
-      "imagewidth": 120,
-      "imageheight": 135
+      "image": "../../tilesets/town/v8/tree-tree-02.png",
+      "imagewidth": 242,
+      "imageheight": 267
     },
     {
       "id": 44,
-      "image": "../../tilesets/town/preview/tree-44.png",
-      "imagewidth": 147,
-      "imageheight": 169
+      "image": "../../tilesets/town/v8/tree-tree-03.png",
+      "imagewidth": 242,
+      "imageheight": 274
     },
     {
       "id": 45,
-      "image": "../../tilesets/town/preview/tree-45.png",
-      "imagewidth": 140,
-      "imageheight": 160
+      "image": "../../tilesets/town/v8/tree-tree-04.png",
+      "imagewidth": 242,
+      "imageheight": 250
     },
     {
       "id": 46,
-      "image": "../../tilesets/town/preview/tree-46.png",
-      "imagewidth": 133,
-      "imageheight": 151
+      "image": "../../tilesets/town/v8/tree-palm-00.png",
+      "imagewidth": 258,
+      "imageheight": 375
     },
     {
       "id": 47,
-      "image": "../../tilesets/town/preview/tree-47.png",
-      "imagewidth": 153,
-      "imageheight": 176
+      "image": "../../tilesets/town/v8/tree-palm-01.png",
+      "imagewidth": 258,
+      "imageheight": 455
     },
     {
       "id": 48,
-      "image": "../../tilesets/town/preview/tree-48.png",
-      "imagewidth": 133,
-      "imageheight": 151
+      "image": "../../tilesets/town/v8/tree-palm-02.png",
+      "imagewidth": 258,
+      "imageheight": 327
     },
     {
       "id": 49,
-      "image": "../../tilesets/town/preview/tree-49.png",
-      "imagewidth": 147,
-      "imageheight": 169
+      "image": "../../tilesets/town/v8/prop-burning-house-fire.png",
+      "imagewidth": 490,
+      "imageheight": 720
     },
     {
       "id": 50,
-      "image": "../../tilesets/town/preview/tree-50.png",
-      "imagewidth": 127,
-      "imageheight": 144
+      "image": "../../tilesets/town/v8/roof-fire-and-smoke.png",
+      "imagewidth": 318,
+      "imageheight": 524
     },
     {
       "id": 51,
-      "image": "../../tilesets/town/preview/tree-51.png",
-      "imagewidth": 133,
-      "imageheight": 151
+      "image": "../../tilesets/town/v8/house-04-burning.png",
+      "imagewidth": 318,
+      "imageheight": 438,
+      "collisionBodyHeight": 97
     },
     {
       "id": 52,
-      "image": "../../tilesets/town/preview/tree-52.png",
-      "imagewidth": 140,
-      "imageheight": 160
+      "image": "../../tilesets/town/v8/courtyard-flowering-shrub.png",
+      "imagewidth": 138,
+      "imageheight": 93
     },
     {
       "id": 53,
-      "image": "../../tilesets/town/preview/tree-53.png",
-      "imagewidth": 127,
-      "imageheight": 144
+      "image": "../../tilesets/town/v8/harbor-mooring-post.png",
+      "imagewidth": 65,
+      "imageheight": 119
     },
     {
       "id": 54,
-      "image": "../../tilesets/town/preview/tree-54.png",
-      "imagewidth": 120,
-      "imageheight": 135
-    },
-    {
-      "id": 55,
-      "image": "../../tilesets/town/preview/tree-55.png",
-      "imagewidth": 127,
-      "imageheight": 144
-    },
-    {
-      "id": 56,
-      "image": "../../tilesets/town/preview/tree-56.png",
-      "imagewidth": 120,
-      "imageheight": 135
+      "image": "../../tilesets/town/v8/harbor-rowboat.png",
+      "imagewidth": 300,
+      "imageheight": 174
     }
   ],
- "stones": [
-    [3, 28],
-    [3, 24],
-    [8, 23],
-    [15, 23],
-    [22, 23],
-    [30, 20],
-    [27, 16],
-    [19, 16],
-    [12, 14],
-    [12, 9],
-    [22, 8],
-    [30, 8]
-],
+  "stones": [
+    [
+      3,
+      28
+    ],
+    [
+      3,
+      24
+    ],
+    [
+      8,
+      23
+    ],
+    [
+      15,
+      23
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      30,
+      20
+    ],
+    [
+      27,
+      16
+    ],
+    [
+      19,
+      16
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      12,
+      9
+    ],
+    [
+      22,
+      8
+    ],
+    [
+      30,
+      8
+    ]
+  ],
   "start": [
     3.5,
     30.5

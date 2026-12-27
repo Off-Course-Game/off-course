@@ -147,3 +147,20 @@ No assets were removed or replaced during this review.
 
 The potential overlap with the D04 PNG assets
 has not yet been verified.
+## A05 - Level 1 Town Assets
+
+Related issue: #18 (A05).
+
+Asset directory: `client/public/assets/tilesets/town/`
+
+- Existing project terrain, buildings, trees, roofs, stalls and props were reused and adapted for the town environment.
+- Modifications include color grading and terrain texture adaptation.
+- The integrated burning house sprite was generated using OpenAI image generation for the OFF COURSE project.
+- Fire and smoke are static graphical elements.
+- Original third-party asset licenses and attribution requirements remain applicable.
+
+AI-generated artwork is not designated as CC0.
+
+Status: SOURCE IDENTIFIED - RIGHTS REVIEW PENDING.
+
+Verify applicable usage and redistribution rights and preserve original third-party notices before public distribution.

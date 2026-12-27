@@ -17,7 +17,7 @@ export function createGameConfig(parent, scenes) {
         backgroundColor: "#1b2838",
 
         scale: {
-            mode: Phaser.Scale.FIT,
+            mode: Phaser.Scale.RESIZE,
             autoCenter: Phaser.Scale.CENTER_BOTH
         },
 
