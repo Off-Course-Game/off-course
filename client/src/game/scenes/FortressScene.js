@@ -107,9 +107,6 @@ export class FortressScene extends BaseScene {
             });
             this.registerCleanup(() => { this.playerRuntime?.destroy(); this.playerRuntime = null; });
             const player = this.playerRuntime.player;
-            // this.lastPosition = { x: player.x, y: player.y };
-            // // Use the same foot reference as the shared depth system.
-            // this.footOffset = (player.body?.bottom ?? player.y) - player.y;
             this.createCollisionDebugOverlay();
             const camera = this.cameras.main;
             camera.setBackgroundColor('#203e49');
