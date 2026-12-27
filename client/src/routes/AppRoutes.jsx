@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
 import AppLayout from "../components/layout/AppLayout.jsx";
+import OnboardingPage from "../pages/OnboardingPage.jsx";
 
 import WelcomePage from "../pages/WelcomePage.jsx";
 import RegisterPage from "../pages/RegisterPage.jsx";
@@ -13,6 +14,7 @@ import {
   GuestOnlyRoute,
   ProtectedRoute,
   TutorialCompletedRoute,
+  TutorialPendingRoute,
 } from "./RouteGuards.jsx";
 
 function RegisterRoute() {
@@ -52,18 +54,9 @@ function AppRoutes() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          {/* Future feature: onboarding screen */}
-          {/*
-          <Route
-            path="onboarding"
-            element={<PlaceholderPage title="Onboarding" />}
-          />
-          */}
-
-          <Route
-            path="onboarding"
-            element={<Navigate to="/status" replace />}
-          />
+          <Route element={<TutorialPendingRoute />}>
+            <Route path="onboarding" element={<OnboardingPage />} />
+          </Route>
 
           <Route element={<TutorialCompletedRoute />}>
             <Route path="status" element={<PlayerStatusPage />} />

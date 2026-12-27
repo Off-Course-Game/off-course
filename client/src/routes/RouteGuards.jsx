@@ -8,24 +8,13 @@ import { AuthSessionNotice } from "../components/auth/AuthSessionNotice.jsx";
 import { ProgressProvider } from "../context/ProgressProvider.jsx";
 
 export function GuestOnlyRoute({ authForm = false }) {
-  const {
-    status,
-    isAuthenticated,
-    // user,
-  } = useAuth();
+  const { status, isAuthenticated, user } = useAuth();
 
   if (isAuthenticated) {
-    // Future feature: redirect new users to onboarding.
-    /*
     const destination =
-      user?.tutorialCompleted === true
-        ? '/status'
-        : '/onboarding'
+      user?.tutorialCompleted === true ? "/status" : "/onboarding";
 
-    return <Navigate to={destination} replace />
-    */
-
-    return <Navigate to="/status" replace />;
+    return <Navigate to={destination} replace />;
   }
 
   if (status === "anonymous" || authForm) {
@@ -46,14 +35,22 @@ export function ProtectedRoute() {
 }
 
 export function TutorialCompletedRoute() {
-  // Future feature: require tutorial completion.
-  /*
-  const { user } = useAuth()
+  const { user } = useAuth();
 
   if (user?.tutorialCompleted !== true) {
-    return <Navigate to="/onboarding" replace />
+    return <Navigate to="/onboarding" replace />;
   }
-  */
+
+  return <Outlet />;
+}
+
+// The introduction is shown only until it has been completed once.
+export function TutorialPendingRoute() {
+  const { user } = useAuth();
+
+  if (user?.tutorialCompleted === true) {
+    return <Navigate to="/status" replace />;
+  }
 
   return <Outlet />;
 }

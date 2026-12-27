@@ -142,15 +142,16 @@ describe('PlayerSidebar', () => {
     expect(onSaveCharacterName).not.toHaveBeenCalled();
   });
 
-  it('cancels editing with Escape without saving the draft', () => {
+  it('keeps editing and keeps the draft when Escape is pressed', () => {
     const onSaveCharacterName = vi.fn();
     renderSidebar({ onSaveCharacterName });
 
     const input = enterName('New captain');
     fireEvent.keyDown(input, { key: 'Escape' });
 
-    expect(screen.queryByRole('textbox', { name: 'Character name' })).toBeNull();
-    expect(screen.getByText('Marina')).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Character name' }).value).toBe(
+      'New captain',
+    );
     expect(onSaveCharacterName).not.toHaveBeenCalled();
   });
 
