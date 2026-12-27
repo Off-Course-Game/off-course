@@ -1,0 +1,27 @@
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Pirate Ships - 3 Types with Multiple Angle Renders
+Creator: City Building Game Art
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/pirate-ships-3-types-with-multiple-angle-renders
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+Pirates!_Ships_sprites and sources.zip; extracted files
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Optional credit: CityBuildingKit.com. Preserve README.txt.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.
+
+Thanks for downloading our art from OpenGameArt.org
+
+Credit "CityBuildingKit.com" or "www.CityBuildingKit.com", this is not mandatory.
+
+If you're making a city building game, checkout our game kit. It'll save you a ton of time.
+
+Used source sequences: ShipCannonSmall waterTrails angle04 front and angle06 rear, frames 01–08. Modifications: proportional downsampling, runtime rotation/opacity. Plants: original procedural ribbon drawings from tools/generate-sea-visuals.py; no external imagery.
