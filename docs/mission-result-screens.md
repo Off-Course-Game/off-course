@@ -13,7 +13,6 @@ successful and failed attempts, and final game completion.
 The components support all five game levels through
 shared configuration and presentation logic.
 
-
 The components do not send HTTP requests, persist
 progress or implement Phaser gameplay mechanics.
 
@@ -44,13 +43,13 @@ See ui-components.md for shared Button and Panel usage.
 
 ## Supported levels
 
-| levelId | Mission |
-|---|---|
-| 1 | The Burning Trail |
-| 2 | Ready to Sail |
-| 3 | Into the Unknown |
-| 4 | Behind Enemy Lines |
-| 5 | More Than Gold |
+| levelId | Mission            |
+| ------- | ------------------ |
+| 1       | The Burning Trail  |
+| 2       | Ready to Sail      |
+| 3       | Into the Unknown   |
+| 4       | Behind Enemy Lines |
+| 5       | More Than Gold     |
 
 levelId must be an integer between 1 and 5.
 
@@ -66,13 +65,13 @@ Displays mission-specific information before each attempt.
 
 ### Props
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| levelId | number | - | Current level |
-| isReady | boolean | false | Whether the game is ready to start |
-| onStart | function | - | Requests starting the attempt |
-| onBack | function | - | Requests returning to the previous screen |
-| controls | array | [] | Optional mission control information |
+| Prop     | Type     | Default | Description                               |
+| -------- | -------- | ------- | ----------------------------------------- |
+| levelId  | number   | -       | Current level                             |
+| isReady  | boolean  | false   | Whether the game is ready to start        |
+| onStart  | function | -       | Requests starting the attempt             |
+| onBack   | function | -       | Requests returning to the previous screen |
+| controls | array    | []      | Optional mission control information      |
 
 ### Example
 
@@ -105,24 +104,24 @@ server-confirmed progress.
 
 ### Props
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| levelId | number | - | Completed level |
-| result | object | - | Local LevelResult from LEVEL_COMPLETED.data.result |
-| saveStatus | string | IDLE | Current save state |
-| progress | object | - | Server-confirmed GameProgressDTO |
-| canRetrySave | boolean | false | Whether retrying the save is permitted |
-| onRetrySave | function | - | Requests retrying the save |
-| onNextLevel | function | - | Requests advancing to the next level |
-| onReturnToStatus | function | - | Requests returning to Status |
+| Prop             | Type     | Default | Description                                        |
+| ---------------- | -------- | ------- | -------------------------------------------------- |
+| levelId          | number   | -       | Completed level                                    |
+| result           | object   | -       | Local LevelResult from LEVEL_COMPLETED.data.result |
+| saveStatus       | string   | IDLE    | Current save state                                 |
+| progress         | object   | -       | Server-confirmed GameProgressDTO                   |
+| canRetrySave     | boolean  | false   | Whether retrying the save is permitted             |
+| onRetrySave      | function | -       | Requests retrying the save                         |
+| onNextLevel      | function | -       | Requests advancing to the next level               |
+| onReturnToStatus | function | -       | Requests returning to Status                       |
 
 ### Save states
 
-| State | Behaviour |
-|---|---|
-| IDLE | Save has not started; navigation is blocked |
-| SAVING | Save is in progress; navigation is blocked |
-| SAVED | Server confirmation is required before progression |
+| State       | Behaviour                                            |
+| ----------- | ---------------------------------------------------- |
+| IDLE        | Save has not started; navigation is blocked          |
+| SAVING      | Save is in progress; navigation is blocked           |
+| SAVED       | Server confirmation is required before progression   |
 | SAVE_FAILED | Displays save failure and permitted recovery actions |
 
 SAVED must only be supplied after reliable server confirmation.
@@ -169,22 +168,22 @@ Displays the failure reason and recovery actions.
 
 ### Props
 
-| Prop | Type | Description |
-|---|---|---|
-| levelId | number | Failed level |
-| reason | string | Failure reason code |
-| onRetry | function | Requests a new attempt |
+| Prop             | Type     | Description                  |
+| ---------------- | -------- | ---------------------------- |
+| levelId          | number   | Failed level                 |
+| reason           | string   | Failure reason code          |
+| onRetry          | function | Requests a new attempt       |
 | onReturnToStatus | function | Requests returning to Status |
 
 ### Supported failure reasons
 
-| Reason | Level |
-|---|---|
-| PIRATES_ESCAPED | 1 |
-| SHIP_FLOODED | 2 |
-| SHIP_CRITICAL_DAMAGE | 2 |
-| SHIP_DESTROYED | 3 |
-| PLAYER_DETECTED | 4 |
+| Reason               | Level |
+| -------------------- | ----- |
+| PIRATES_ESCAPED      | 1     |
+| SHIP_FLOODED         | 2     |
+| SHIP_CRITICAL_DAMAGE | 2     |
+| SHIP_DESTROYED       | 3     |
+| PLAYER_DETECTED      | 4     |
 
 Unknown reasons use a generic failure message.
 
@@ -219,10 +218,10 @@ treasure artwork and a Return to Map action.
 
 ### Props
 
-| Prop | Type | Description |
-|---|---|---|
-| progress | object | Server-confirmed GameProgressDTO |
-| onReturnToStatus | function | Requests returning to Status |
+| Prop             | Type     | Description                      |
+| ---------------- | -------- | -------------------------------- |
+| progress         | object   | Server-confirmed GameProgressDTO |
+| onReturnToStatus | function | Requests returning to Status     |
 
 ### Completion requirements
 
@@ -240,20 +239,16 @@ and the origin of the progress data.
 ### Example
 
 ```jsx
-<VictoryScreen
-  progress={progress}
-  onReturnToStatus={handleReturnToStatus}
-/>
+<VictoryScreen progress={progress} onReturnToStatus={handleReturnToStatus} />
 ```
 
 ### Final metrics
 
-| Display | Source |
-|---|---|
-| Levels Completed | completedLevels |
-| Chase Score | Level 1 saved metrics.score |
+| Display                  | Source                              |
+| ------------------------ | ----------------------------------- |
+| Levels Completed         | completedLevels                     |
+| Chase Score              | Level 1 saved metrics.score         |
 | Ship Integrity (Level 3) | Level 3 saved metrics.shipIntegrity |
-| Puzzles Solved | Level 5 saved metrics.puzzlesSolved |
 
 The final ship integrity is not taken from shipState.
 
@@ -295,20 +290,20 @@ Reusable presentation of mission result metrics.
 
 ### Props
 
-| Prop | Type | Description |
-|---|---|---|
+| Prop    | Type   | Description                    |
+| ------- | ------ | ------------------------------ |
 | levelId | number | Level configuration identifier |
-| metrics | object | Result metrics |
+| metrics | object | Result metrics                 |
 
 ### Supported metrics
 
-| Level | Fields |
-|---|---|
-| 1 | score, stones |
-| 2 | shipIntegrity, waterLevel, shipReady |
-| 3 | shipIntegrity |
-| 4 | mapCollected |
-| 5 | puzzlesSolved, puzzleProgress, treasureReady |
+| Level | Fields                               |
+| ----- | ------------------------------------ |
+| 1     | score, stones                        |
+| 2     | shipIntegrity, waterLevel, shipReady |
+| 3     | shipIntegrity                        |
+| 4     | mapCollected                         |
+| 5     | objectiveCompleted                   |
 
 The component supports numeric values, percentages
 and boolean status values.
@@ -434,20 +429,19 @@ and licensing status.
 Verified locally after syncing with
 development baseline f077ea0:
 
-| Verification | Result |
-|---|---|
+| Verification                 | Result     |
+| ---------------------------- | ---------- |
 | E04 unit and component tests | 171 passed |
-| Full client test suite | 489 passed |
-| Client test files | 36 passed |
-| SuccessScreen tests | 38 passed |
-| ESLint | Passed |
-| Client production build | Passed |
+| Full client test suite       | 489 passed |
+| Client test files            | 36 passed  |
+| SuccessScreen tests          | 38 passed  |
+| ESLint                       | Passed     |
+| Client production build      | Passed     |
 
 The verification includes the App Shell,
 routing and HUD changes merged into dev.
 
 E04 remains a presentation-layer implementation.
-
 
 Run focused tests:
 

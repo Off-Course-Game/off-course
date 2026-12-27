@@ -314,3 +314,36 @@ test("getProgressConsistencyErrors rejects sparse level results", () => {
         ["levelResults"]
     );
 });
+
+test("Level 5 supports current and historical result formats", () => {
+    assert.equal(
+        validateLevelMetrics(5, {
+            objectiveCompleted: true
+        }),
+        true
+    );
+
+    assert.equal(
+        validateLevelMetrics(5, {
+            objectiveCompleted: false
+        }),
+        false
+    );
+
+    assert.equal(
+        validateLevelMetrics(5, {
+            puzzlesSolved: 4,
+            puzzleProgress: 100,
+            treasureReady: true
+        }),
+        true
+    );
+
+    assert.equal(
+        validateLevelMetrics(5, {
+            objectiveCompleted: true,
+            puzzlesSolved: 4
+        }),
+        false
+    );
+});

@@ -32,7 +32,14 @@ export function validateLevelCompletionInput(levelId, input) {
         invalid("body", `Request must contain only: ${expected.join(", ")}`);
         return { isValid: false, errors };
     }
-    if (!isPlainObject(input.metrics) || !validateLevelMetrics(levelId, input.metrics)) {
+    if (
+        !isPlainObject(input.metrics) ||
+        !validateLevelMetrics(levelId, input.metrics) ||
+        (
+            levelId === TOTAL_LEVELS &&
+            input.metrics.objectiveCompleted !== true
+        )
+    ) {
         invalid("metrics", "Invalid metrics for this level");
     }
     if (levelId === SHIP_STATE_LEVEL) {
@@ -65,14 +72,17 @@ export function validateCompletionRules(levelId, metrics, rules) {
             return { configured: true, errors: [{ field: "metrics.score", message: "Required score has not been reached" }] };
         }
     }
-    if (levelId === TOTAL_LEVELS) {
-        const required = rules?.level5RequiredPuzzles;
-        if (!Number.isSafeInteger(required) || required < 0) {
-            return { configured: false, errors: [] };
-        }
-        if (metrics.puzzlesSolved !== required) {
-            return { configured: true, errors: [{ field: "metrics.puzzlesSolved", message: "Required puzzle count has not been reached" }] };
-        }
+    if (
+        levelId === TOTAL_LEVELS &&
+        metrics?.objectiveCompleted !== true
+    ) {
+        return {
+            configured: true,
+            errors: [{
+                field: "metrics.objectiveCompleted",
+                message: "The final objective has not been completed"
+            }]
+        };
     }
     return { configured: true, errors: [] };
 }

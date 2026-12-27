@@ -103,11 +103,7 @@ describe("B03 - HUD configuration and store", () => {
             "detectionStatus",
             "mapCollected"
         ]],
-        [5, [
-            "puzzlesSolved",
-            "puzzleProgress",
-            "treasureReady"
-        ]]
+        [5, []]
     ])("loads Stage %i through the HUD store", (levelId, ids) => {
 
         load(levelId);

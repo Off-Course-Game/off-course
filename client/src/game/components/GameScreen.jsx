@@ -13,10 +13,13 @@ import { GAME_EVENTS } from "../config/gameEvents.js";
 
 import LevelInstructions from "../../components/mission/LevelInstructions.jsx";
 
+import { LEVEL_UI_REGISTRY } from "../config/levelUiRegistry.js";
+
 function GameScreen({ levelId, shipIntegrity, onOutcome }) {
   const navigate = useNavigate();
   const [controller, setController] = useState(null);
   const [result, setResult] = useState(null);
+  const LevelUI = LEVEL_UI_REGISTRY[levelId];
 
   const hudStore = useMemo(() => {
     if (!controller) return null;
@@ -114,6 +117,7 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
         onControllerReady={setController}
         className="game-stage-host"
       />
+
       {(!result || !result.ok) && (
         <div className="gameplay-load-state" role={result ? "alert" : "status"}>
           <p>
@@ -148,6 +152,11 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
           onNavigateHome={() => navigate("/status", { replace: true })}
           onRestartReady={() =>
             setResult({ ok: true, ...controller.getState() })
+          }
+          levelTools={
+            LevelUI ? (
+              <LevelUI controller={controller} levelId={levelId} />
+            ) : null
           }
         />
       )}
@@ -201,9 +210,7 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
                   },
                   5: {
                     metrics: {
-                      puzzlesSolved: 1,
-                      puzzleProgress: 100,
-                      treasureReady: true,
+                      objectiveCompleted: true,
                     },
                   },
                 };

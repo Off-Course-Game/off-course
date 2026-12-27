@@ -10,9 +10,33 @@ const SAVED_METRICS = {
   2: ["shipIntegrity", "waterLevel", "shipReady"],
   3: ["shipIntegrity"],
   4: ["mapCollected"],
-  5: ["puzzlesSolved", "puzzleProgress", "treasureReady"],
+  5: ["objectiveCompleted"],
 };
 
+function hasSavedMetrics(levelId, metrics) {
+  if (!metrics || typeof metrics !== "object" || Array.isArray(metrics)) {
+    return false;
+  }
+
+  if (levelId !== 5) {
+    return SAVED_METRICS[levelId].every((key) => Object.hasOwn(metrics, key));
+  }
+
+  if (Object.hasOwn(metrics, "objectiveCompleted")) {
+    return (
+      Object.keys(metrics).length === 1 && metrics.objectiveCompleted === true
+    );
+  }
+
+  // Compatibility with historical Level 5 results.
+  return (
+    Object.keys(metrics).length === 3 &&
+    Number.isInteger(metrics.puzzlesSolved) &&
+    metrics.puzzlesSolved >= 0 &&
+    metrics.puzzleProgress === 100 &&
+    metrics.treasureReady === true
+  );
+}
 
 function isConsistentProgress(progress) {
   if (
@@ -23,8 +47,13 @@ function isConsistentProgress(progress) {
     return false;
   }
 
-  const { completedLevels, levelResults, currentLevel,
-    gameCompleted, shipState } = progress;
+  const {
+    completedLevels,
+    levelResults,
+    currentLevel,
+    gameCompleted,
+    shipState,
+  } = progress;
 
   const count = completedLevels.length;
 
@@ -39,9 +68,7 @@ function isConsistentProgress(progress) {
   }
 
   for (const levelId of completedLevels) {
-    const entries = levelResults.filter(
-      (entry) => entry?.levelId === levelId
-    );
+    const entries = levelResults.filter((entry) => entry?.levelId === levelId);
 
     if (entries.length !== 1) {
       return false;
@@ -49,14 +76,7 @@ function isConsistentProgress(progress) {
 
     const { metrics } = entries[0];
 
-    if (
-      !metrics ||
-      typeof metrics !== "object" ||
-      Array.isArray(metrics) ||
-      !SAVED_METRICS[levelId].every(
-        (key) => Object.hasOwn(metrics, key)
-      )
-    ) {
+    if (!hasSavedMetrics(levelId, metrics)) {
       return false;
     }
   }
@@ -65,9 +85,7 @@ function isConsistentProgress(progress) {
     return shipState === null;
   }
 
-  const level2Result = levelResults.find(
-    (entry) => entry.levelId === 2
-  );
+  const level2Result = levelResults.find((entry) => entry.levelId === 2);
 
   return (
     shipState !== null &&
@@ -80,7 +98,6 @@ function isConsistentProgress(progress) {
     shipState.shipIntegrity === level2Result.metrics.shipIntegrity
   );
 }
-
 
 export function ProgressProvider({ children }) {
   const { requestProtected } = useAuth();
@@ -133,7 +150,6 @@ export function ProgressProvider({ children }) {
       return data.progress;
     }
 
-
     const body = {
       metrics: Object.fromEntries(
         SAVED_METRICS[levelId].map((key) => [key, result.metrics[key]]),
@@ -157,8 +173,6 @@ export function ProgressProvider({ children }) {
       return updated;
     }
 
-
-
     // Before retrying, check whether the previous save succeeded.
     if (retry) {
       const latest = await readValidatedProgress();
@@ -173,7 +187,6 @@ export function ProgressProvider({ children }) {
         throw new ApiError("LEVEL_LOCKED", 409);
       }
     }
-
 
     try {
       const data = await request(`/game/levels/${levelId}/complete`, {
