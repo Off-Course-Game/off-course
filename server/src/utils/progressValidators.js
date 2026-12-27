@@ -54,13 +54,23 @@ export function validateLevelMetrics(levelId, metrics) {
         },
 
         5: {
-            puzzlesSolved: isNonNegativeInteger,
-            puzzleProgress: value => value === 100,
-            treasureReady: value => value === true
+            objectiveCompleted: value => value === true
         }
     };
 
-    const levelRules = rules[levelId];
+    // Support historical Level 5 results saved
+    // before the MVP completion contract was updated.
+    const legacyLevel5Rules = {
+        puzzlesSolved: isNonNegativeInteger,
+        puzzleProgress: value => value === 100,
+        treasureReady: value => value === true
+    };
+
+    const levelRules =
+        levelId === TOTAL_LEVELS &&
+            !Object.hasOwn(metrics, "objectiveCompleted")
+            ? legacyLevel5Rules
+            : rules[levelId];
 
     if (!levelRules) {
         return false;

@@ -102,8 +102,7 @@ test("C04 real MongoDB + protected HTTP integration", { timeout: 120_000 }, asyn
         };
 
         const fixtureRules = {
-            level1MinimumScore: 100,
-            level5RequiredPuzzles: 3
+            level1MinimumScore: 100
         };
 
         const fixtureService = createLevelCompletionService({
@@ -143,9 +142,7 @@ test("C04 real MongoDB + protected HTTP integration", { timeout: 120_000 }, asyn
 
         const level5 = {
             metrics: {
-                puzzlesSolved: 3,
-                puzzleProgress: 100,
-                treasureReady: true
+                objectiveCompleted: true
             }
         };
 
@@ -376,21 +373,11 @@ test("C04 real MongoDB + protected HTTP integration", { timeout: 120_000 }, asyn
 
                 assert.deepEqual(await load(id), before);
 
-                // A locked level takes precedence over a missing game rule.
-                const missingRuleService = createLevelCompletionService({
-                    repository: levelCompletionRepository,
-                    rules: {
-                        ...fixtureRules,
-                        level5RequiredPuzzles: null
-                    }
-                });
-
-                await assert.rejects(
-                    () => missingRuleService(id, "5", level5),
-                    {
-                        statusCode: 409,
-                        code: "LEVEL_LOCKED"
-                    }
+                // A completed objective cannot bypass a locked level.
+                verifyError(
+                    await post(id, 5, level5),
+                    409,
+                    "LEVEL_LOCKED"
                 );
 
                 assert.deepEqual(await load(id), before);
@@ -570,42 +557,44 @@ test("C04 real MongoDB + protected HTTP integration", { timeout: 120_000 }, asyn
                     JSON.stringify(fortress.body)
                 );
 
-                if (LEVEL_COMPLETION_RULES.level5RequiredPuzzles === null) {
-                    verifyError(
-                        await post(id, 5, level5),
-                        503,
-                        "SERVICE_UNAVAILABLE"
-                    );
-
-                    assert.deepEqual(
-                        (await load(id)).completedLevels,
-                        [1, 2, 3, 4]
-                    );
-                } else {
-                    const final = await post(id, 5, {
+                verifyError(
+                    await post(id, 5, {
                         metrics: {
-                            ...level5.metrics,
-                            puzzlesSolved:
-                                LEVEL_COMPLETION_RULES.level5RequiredPuzzles
+                            objectiveCompleted: false
                         }
-                    });
+                    }),
+                    400,
+                    "VALIDATION_ERROR"
+                );
 
-                    assert.equal(
-                        final.status,
-                        200,
-                        JSON.stringify(final.body)
-                    );
+                assert.deepEqual(
+                    (await load(id)).completedLevels,
+                    [1, 2, 3, 4]
+                );
 
-                    assert.equal(
-                        final.body.data.progress.gameCompleted,
-                        true
-                    );
+                const final = await post(id, 5, level5);
 
-                    assert.equal(
-                        final.body.data.progress.currentLevel,
-                        5
-                    );
-                }
+                assert.equal(
+                    final.status,
+                    200,
+                    JSON.stringify(final.body)
+                );
+
+                assert.equal(
+                    final.body.data.progress.gameCompleted,
+                    true
+                );
+
+                assert.equal(
+                    final.body.data.progress.currentLevel,
+                    5
+                );
+
+                assert.deepEqual(
+                    final.body.data.progress.levelResults[4].metrics,
+                    { objectiveCompleted: true }
+                );
+
             }
         );
 

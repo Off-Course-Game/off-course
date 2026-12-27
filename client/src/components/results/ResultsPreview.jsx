@@ -1,9 +1,9 @@
-﻿import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
+﻿import { useState } from "react";
+import { createRoot } from "react-dom/client";
 
-import FailureScreen from './FailureScreen';
-import SuccessScreen from './SuccessScreen';
-import VictoryScreen from './VictoryScreen';
+import FailureScreen from "./FailureScreen";
+import SuccessScreen from "./SuccessScreen";
+import VictoryScreen from "./VictoryScreen";
 
 const SAMPLE_METRICS = {
   1: {
@@ -22,39 +22,28 @@ const SAMPLE_METRICS = {
     mapCollected: true,
   },
   5: {
-    puzzlesSolved: 4,
-    puzzleProgress: 100,
-    treasureReady: true,
+    objectiveCompleted: true,
   },
 };
 
-const SAVE_STATUSES = [
-  'IDLE',
-  'SAVING',
-  'SAVED',
-  'SAVE_FAILED',
-];
+const SAVE_STATUSES = ["IDLE", "SAVING", "SAVED", "SAVE_FAILED"];
 
 const FAILURE_REASONS = {
-  1: ['PIRATES_ESCAPED', 'UNKNOWN'],
+  1: ["PIRATES_ESCAPED", "UNKNOWN"],
 
-  2: [
-    'SHIP_FLOODED',
-    'SHIP_CRITICAL_DAMAGE',
-    'UNKNOWN',
-  ],
+  2: ["SHIP_FLOODED", "SHIP_CRITICAL_DAMAGE", "UNKNOWN"],
 
-  3: ['SHIP_DESTROYED', 'UNKNOWN'],
+  3: ["SHIP_DESTROYED", "UNKNOWN"],
 
-  4: ['PLAYER_DETECTED', 'UNKNOWN'],
+  4: ["PLAYER_DETECTED", "UNKNOWN"],
 
-  5: ['UNKNOWN'],
+  5: ["UNKNOWN"],
 };
 
 function createSampleProgress(levelId) {
   const completedLevels = Array.from(
     { length: levelId },
-    (_, index) => index + 1
+    (_, index) => index + 1,
   );
 
   const completedAt = new Date().toISOString();
@@ -63,10 +52,7 @@ function createSampleProgress(levelId) {
     currentLevel: Math.min(levelId + 1, 5),
     completedLevels,
 
-    shipState:
-      levelId >= 2
-        ? { shipIntegrity: 85 }
-        : null,
+    shipState: levelId >= 2 ? { shipIntegrity: 85 } : null,
 
     levelResults: completedLevels.map((id) => ({
       levelId: id,
@@ -81,74 +67,68 @@ function createSampleProgress(levelId) {
 
 export default function ResultsPreview() {
   const [levelId, setLevelId] = useState(3);
-  const [outcome, setOutcome] = useState('success');
-  const [saveStatus, setSaveStatus] = useState('SAVED');
+  const [outcome, setOutcome] = useState("success");
+  const [saveStatus, setSaveStatus] = useState("SAVED");
   const [canRetrySave, setCanRetrySave] = useState(true);
   const [validProgress, setValidProgress] = useState(true);
-  const [lastAction, setLastAction] = useState('');
+  const [lastAction, setLastAction] = useState("");
 
-  const [failureReason, setFailureReason] =
-    useState('SHIP_DESTROYED');
+  const [failureReason, setFailureReason] = useState("SHIP_DESTROYED");
 
   const result = {
     metrics: SAMPLE_METRICS[levelId],
 
-    ...(levelId === 2
-      ? { shipState: { shipIntegrity: 85 } }
-      : {}),
+    ...(levelId === 2 ? { shipState: { shipIntegrity: 85 } } : {}),
   };
 
   const progress =
-    saveStatus === 'SAVED' && validProgress
+    saveStatus === "SAVED" && validProgress
       ? createSampleProgress(levelId)
       : undefined;
 
   function handleRetrySave() {
-    setLastAction('Retry Save requested');
-    setSaveStatus('SAVING');
+    setLastAction("Retry Save requested");
+    setSaveStatus("SAVING");
   }
 
   return (
     <main
       style={{
-        height: '100dvh',
+        height: "100dvh",
         minHeight: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        background: '#102c2d',
-        color: '#f3dfb2',
-        fontFamily: 'Georgia, serif',
+        display: "flex",
+        flexDirection: "column",
+        background: "#102c2d",
+        color: "#f3dfb2",
+        fontFamily: "Georgia, serif",
       }}
     >
       <header
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexWrap: 'wrap',
-          gap: '16px',
-          padding: '14px',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: "16px",
+          padding: "14px",
           flexShrink: 0,
         }}
       >
         <strong>E04 Results Preview</strong>
 
-        {outcome !== 'victory' && (
+        {outcome !== "victory" && (
           <label>
-            Level:{' '}
+            Level:{" "}
             <select
               value={levelId}
               onChange={(event) => {
-                const nextLevelId =
-                  Number(event.target.value);
+                const nextLevelId = Number(event.target.value);
 
                 setLevelId(nextLevelId);
 
-                setFailureReason(
-                  FAILURE_REASONS[nextLevelId][0]
-                );
+                setFailureReason(FAILURE_REASONS[nextLevelId][0]);
 
-                setLastAction('');
+                setLastAction("");
               }}
             >
               {[1, 2, 3, 4, 5].map((id) => (
@@ -161,12 +141,12 @@ export default function ResultsPreview() {
         )}
 
         <label>
-          Outcome:{' '}
+          Outcome:{" "}
           <select
             value={outcome}
             onChange={(event) => {
               setOutcome(event.target.value);
-              setLastAction('');
+              setLastAction("");
             }}
           >
             <option value="success">Success</option>
@@ -175,15 +155,15 @@ export default function ResultsPreview() {
           </select>
         </label>
 
-        {outcome === 'success' && (
+        {outcome === "success" && (
           <>
             <label>
-              Save Status:{' '}
+              Save Status:{" "}
               <select
                 value={saveStatus}
                 onChange={(event) => {
                   setSaveStatus(event.target.value);
-                  setLastAction('');
+                  setLastAction("");
                 }}
               >
                 {SAVE_STATUSES.map((status) => (
@@ -218,14 +198,14 @@ export default function ResultsPreview() {
           </>
         )}
 
-        {outcome === 'failure' && (
+        {outcome === "failure" && (
           <label>
-            Failure Reason:{' '}
+            Failure Reason:{" "}
             <select
               value={failureReason}
               onChange={(event) => {
                 setFailureReason(event.target.value);
-                setLastAction('');
+                setLastAction("");
               }}
             >
               {FAILURE_REASONS[levelId].map((reason) => (
@@ -240,30 +220,30 @@ export default function ResultsPreview() {
         <span
           role="status"
           style={{
-            flexBasis: '100%',
-            textAlign: 'center',
+            flexBasis: "100%",
+            textAlign: "center",
           }}
         >
-          {lastAction || 'Development preview - mock data'}
+          {lastAction || "Development preview - mock data"}
         </span>
       </header>
 
       <div
         style={{
-          position: 'relative',
-          flex: '1 1 0',
+          position: "relative",
+          flex: "1 1 0",
           minHeight: 0,
-          background: '#214342',
+          background: "#214342",
         }}
       >
-        {outcome === 'victory' ? (
+        {outcome === "victory" ? (
           <VictoryScreen
             progress={createSampleProgress(5)}
             onReturnToStatus={() => {
-              setLastAction('Return to Map requested');
+              setLastAction("Return to Map requested");
             }}
           />
-        ) : outcome === 'success' ? (
+        ) : outcome === "success" ? (
           <SuccessScreen
             key={`${levelId}-${saveStatus}`}
             levelId={levelId}
@@ -273,12 +253,10 @@ export default function ResultsPreview() {
             canRetrySave={canRetrySave}
             onRetrySave={handleRetrySave}
             onNextLevel={() => {
-              setLastAction(
-                `Next Level requested: ${levelId + 1}`
-              );
+              setLastAction(`Next Level requested: ${levelId + 1}`);
             }}
             onReturnToStatus={() => {
-              setLastAction('Back to Map requested');
+              setLastAction("Back to Map requested");
             }}
           />
         ) : (
@@ -286,10 +264,10 @@ export default function ResultsPreview() {
             levelId={levelId}
             reason={failureReason}
             onReturnToStatus={() => {
-              setLastAction('Back to Map requested');
+              setLastAction("Back to Map requested");
             }}
             onRetry={() => {
-              setLastAction('Try Again requested');
+              setLastAction("Try Again requested");
             }}
           />
         )}
@@ -298,6 +276,4 @@ export default function ResultsPreview() {
   );
 }
 
-createRoot(
-  document.getElementById('root')
-).render(<ResultsPreview />);
+createRoot(document.getElementById("root")).render(<ResultsPreview />);

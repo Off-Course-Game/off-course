@@ -4,6 +4,12 @@ import { METRIC_TYPES } from "../../game/config/hudConfig.js";
 const HUD_ASSET_PATH =
     `${import.meta.env.BASE_URL}assets/ui/hud/`;
 
+if (typeof Image !== "undefined") {
+    ["hud-icon-heart.png", "hud-icon-heart-empty.png"].forEach((name) => {
+        new Image().src = `${HUD_ASSET_PATH}${name}`;
+    });
+}
+
 const COMPASS_DIRECTIONS = [
     "N", "NE", "E", "SE",
     "S", "SW", "W", "NW"
