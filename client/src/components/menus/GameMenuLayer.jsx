@@ -17,6 +17,7 @@ export default function GameMenuLayer({
   settingsContent,
   gameController,
   fullscreenTarget,
+  levelTools,
 }) {
   const menus = useGameMenus({
     controller,
@@ -31,7 +32,12 @@ export default function GameMenuLayer({
 
   return (
     <>
-      <HUD store={store} actions={menus.actions} showInteractionPrompt />
+      <HUD
+        store={store}
+        actions={menus.actions}
+        showInteractionPrompt
+        levelTools={levelTools}
+      />
       {menus.activeMenu === "pause" && (
         <PauseMenu
           onResume={menus.resumeGame}

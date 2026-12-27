@@ -480,3 +480,16 @@
         transition: none;
     }
 }
+
+.hud-wrap .hud-metrics-panel--with-tools .hud-well {
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hud-wrap .hud-level-tools {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
