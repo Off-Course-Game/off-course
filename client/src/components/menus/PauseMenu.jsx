@@ -17,10 +17,12 @@ export default function PauseMenu({
       <div className={styles.container}>
 
         <Panel
-          variant="pause"
+          variant="about"
           className={styles.panel}
           contentClassName={styles.content}
         >
+          <h2 className={styles.title}>Paused</h2>
+
           <div className={styles.illustration}>
 
             <img
@@ -93,6 +95,16 @@ export default function PauseMenu({
             </Button>
 
           </div>
+
+          {/* Close button - same as resume */}
+
+          <button
+            type="button"
+            className={styles.closeButton}
+            aria-label="Close pause menu"
+            onClick={onResume}
+            disabled={busy}
+          />
         </Panel>
 
         <img

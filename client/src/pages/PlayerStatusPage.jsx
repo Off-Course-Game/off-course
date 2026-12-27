@@ -2,14 +2,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth.js";
+import { useProgress } from "../hooks/useProgress.js";
 import { authErrorMessage } from "../utils/authErrors.js";
 
 import PlayerSidebar from "../components/player-status/PlayerSidebar.jsx";
 import WorldMap from "../components/player-status/WorldMap.jsx";
-// TODO: Enable after SettingsDialog is merged.
-// import SettingsDialog from "../components/menus/SettingsDialog.jsx";
+import SettingsDialog from "../components/menus/SettingsDialog.jsx";
 
-import { MOCK_LEVEL_STATUSES } from "../mocks/mockProgress.js";
+//import { MOCK_LEVEL_STATUSES } from "../mocks/mockProgress.js";
 
 function PlayerStatusPage() {
   const navigate = useNavigate();
@@ -17,18 +17,16 @@ function PlayerStatusPage() {
   const { user, requestProtected, refreshSession, logout } = useAuth();
 
   // Temporary data source until C03 integration.
-  const levelStatuses = MOCK_LEVEL_STATUSES;
+  // const levelStatuses = MOCK_LEVEL_STATUSES;
+  const { levelStatuses } = useProgress();
 
   const availableStage = Object.keys(levelStatuses).find(
     (id) => levelStatuses[id] === "available",
   );
 
-  const [selectedStage, setSelectedStage] = useState(
-    availableStage ? Number(availableStage) : null,
-  );
+  const selectedStage = availableStage ? Number(availableStage) : null;
 
-  // TODO: Enable after SettingsDialog is merged.
-  // const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Navigate only to an available stage.
   function handleStageSelect(stageId) {
@@ -36,7 +34,7 @@ function PlayerStatusPage() {
       return;
     }
 
-    setSelectedStage(stageId);
+    // setSelectedStage(stageId);
     navigate(`/gameplay/${stageId}`);
   }
 
@@ -81,8 +79,7 @@ function PlayerStatusPage() {
         onOpenInstructions={() =>
           window.alert("Game instructions are not available yet.")
         }
-        // TODO: Enable after SettingsDialog is merged.
-        // onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
         onLogout={handleLogout}
       />
 
@@ -92,14 +89,9 @@ function PlayerStatusPage() {
         onStageSelect={handleStageSelect}
       />
 
-      {/* TODO: Enable after SettingsDialog is merged. */}
-      {/*
       {isSettingsOpen && (
-        <SettingsDialog
-            onClose={() => setIsSettingsOpen(false)}
-        />
-    )}
-    */}
+        <SettingsDialog onClose={() => setIsSettingsOpen(false)} />
+      )}
     </div>
   );
 }

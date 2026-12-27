@@ -241,6 +241,9 @@
 }
 
 .hud-wrap .hud-progress__track {
+    /* One width for every bar, whatever the column padding is. */
+    width: clamp(48px, 6cqw, 104px);
+    max-width: 100%;
     height: clamp(7px, .68cqw, 12px);
     position: relative;
     margin-top: 3px;
@@ -280,11 +283,7 @@
 }
 
 .hud-wrap .hud-metrics--dense .hud-metric:nth-child(3n+1) {
-    padding-left: clamp(4px, 1.6cqw, 28px);
-}
-
-.hud-wrap .hud-metrics--dense .hud-metric:nth-child(4) {
-    padding-left: clamp(9px, 2.8cqw, 48px);
+    padding-left: clamp(4px, .6cqw, 10px);
 }
 
 .hud-wrap .hud-warnings {
@@ -299,9 +298,16 @@
     font: clamp(12px, 1.07cqw, 18px) / 1.2 Georgia, serif;
 }
 
+/* Alerts sit in the middle of their section, slightly above the waves. */
+.hud-wrap .hud-alerts .hud-well {
+    transform: translateY(-8px);
+}
+
 .hud-wrap .hud-warnings li {
     display: flex;
     align-items: center;
+    justify-content: center;
+    text-align: center;
     gap: 5px;
     overflow-wrap: anywhere;
 }
@@ -479,4 +485,27 @@
     .hud-wrap .hud-control__icon {
         transition: none;
     }
+}
+
+.hud-wrap .hud-symbols {
+    display: flex;
+    gap: 2px;
+}
+
+.hud-wrap .hud-symbols__icon {
+    width: clamp(15px, 1.75cqw, 30px);
+    height: auto;
+    filter: drop-shadow(0 1px 2px #0007);
+}
+
+/* In a game screen the prompt floats above the panel, so the panel never jumps. */
+.gameplay-screen .hud-wrap .hud-interaction {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    font: bold clamp(15px, 1.3vw, 20px) / 1.3 Georgia, serif;
+    padding: 7px 18px;
+    color: #ffe7b8;
 }

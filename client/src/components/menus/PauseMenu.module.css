@@ -3,7 +3,7 @@
 .container {
   position: relative;
 
-  width: min(900px, 88vw, 110dvh);
+  width: min(1100px, 82vw, 140dvh);
 
   box-sizing: border-box;
   padding: 0;
@@ -17,12 +17,27 @@
 }
 
 .panel .content {
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
 
-  padding: 25cqi 9cqi 10cqi;
+  padding: 13.5cqi 15cqi 13cqi;
 
-  gap: 2cqi;
+  gap: 1.5cqi;
+}
+
+/* Title - same settings as the exit dialog */
+
+.title {
+  margin: 0;
+
+  font-family: var(--font-ui);
+  font-size: clamp(18px, 3.8cqi, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+
+  color: var(--color-gold-light);
+
+  text-align: center;
 }
 
 /* Map and subtitle banner */
@@ -30,13 +45,8 @@
 .illustration {
   position: relative;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  min-height: 0;
-  flex: 1;
+  width: 50cqi;
+  flex-shrink: 0;
 
   padding-top: 3cqi;
 }
@@ -45,10 +55,7 @@
   display: block;
 
   width: 100%;
-  height: 100%;
-  min-height: 0;
-
-  object-fit: contain;
+  height: auto;
 
   user-select: none;
   pointer-events: none;
@@ -86,8 +93,8 @@
 
 .actions > button {
   --button-width: 100%;
-  --button-font-size: 22px;
   --button-content-max: 10cqi;
+  --button-font-size: clamp(13px, 2.2cqi, 20px);
 
   width: 100%;
   min-width: 0;
@@ -133,12 +140,12 @@
 .captain {
   position: absolute;
 
-  left: -19%;
-  bottom: 3%;
+  left: -11%;
+  bottom: 12%;
 
-  height: 130%;
+  height: 92%;
   width: auto;
-  max-width: 43%;
+  max-width: 36%;
   max-height: none;
 
   object-fit: contain;
@@ -148,4 +155,70 @@
 
   user-select: none;
   pointer-events: none;
+}
+/* Close button */
+
+.closeButton {
+  position: absolute;
+
+  top: 8cqi;
+  right: -4cqi;
+
+  width: 44px;
+  aspect-ratio: 1;
+
+  padding: 0;
+  border: none;
+
+  background-color: transparent;
+  background-image:
+    url("/assets/ui/buttons/exit-close-button.png");
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  cursor: pointer;
+
+  z-index: 2;
+
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
+}
+
+/* Close button interaction states */
+
+.closeButton:not(:disabled):hover {
+  filter: brightness(1.15);
+
+  transform: scale(1.06);
+}
+
+.closeButton:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.closeButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .closeButton {
+    transition: none;
+  }
+
+  .closeButton:not(:disabled):hover,
+  .closeButton:not(:disabled):active {
+    transform: none;
+  }
 }

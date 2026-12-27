@@ -171,6 +171,20 @@ function MetricValue({ definition, value }) {
             );
 
         case METRIC_TYPES.TEXT:
+            if (definition.symbols) {
+                return (
+                    <span className="hud-symbols" role="img" aria-label={value}>
+                        {[...value].map((symbol, index) => (
+                            <MetricIcon
+                                key={index}
+                                icon={definition.symbols[symbol]}
+                                className="hud-symbols__icon"
+                            />
+                        ))}
+                    </span>
+                );
+            }
+
             return (
                 <span className="hud-metric__value hud-metric__value--text">
                     {value}
