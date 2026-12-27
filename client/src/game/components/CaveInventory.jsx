@@ -12,7 +12,6 @@ const ASSET_PATH = `${import.meta.env.BASE_URL}assets/maps/cave/mountain/`;
 
 export function CaveInventory({ onSelectItem }) {
   const [collected, setCollected] = useState([]);
-  const [open, setOpen] = useState(false);
   const [active, setActive] = useState(false);
   const [selected, setSelected] = useState(null);
   const [placed, setPlaced] = useState([]);
@@ -20,15 +19,9 @@ export function CaveInventory({ onSelectItem }) {
   useEffect(() => {
     function updateInventory(event) {
       if (event.levelId !== 5) return;
-      console.log("Inventory update:", event.data);
-
       setCollected(event.data.items);
       setSelected(event.data.selectedItem ?? null);
       setPlaced(event.data.placedItems ?? []);
-
-      if (event.data.items.length === 0) {
-        setOpen(false);
-      }
     }
 
     function activate(event) {
@@ -40,7 +33,6 @@ export function CaveInventory({ onSelectItem }) {
     function deactivate(event) {
       if (event.levelId === 5) {
         setActive(false);
-        setOpen(false);
       }
     }
 
@@ -74,65 +66,47 @@ export function CaveInventory({ onSelectItem }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!active) return;
-
-    function handleKeyDown(event) {
-      if (event.code === "KeyR" && !event.repeat) {
-        setOpen((previous) => !previous);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [active]);
-
-  if (!active) return null;
+  const slots = Array.from(
+    { length: ITEMS.length },
+    (_, index) => collected[index] ?? null,
+  );
 
   return (
     <div className="cave-inventory">
-      <button
-        className="cave-inventory-toggle"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => setOpen((previous) => !previous)}
-        aria-expanded={open}
-      >
-        Pouch ({collected.length}/4)
-      </button>
+      <div className="cave-inventory-grid">
+        {slots.map((item, index) => (
+          <button
+            key={index}
+            type="button"
+            className={`cave-inventory-slot ${
+              item && selected === item ? "is-selected" : ""
+            }`}
+            disabled={!active || !item || placed.includes(item)}
+            aria-label={collected.includes(item) ? item : "Unknown clue"}
+            aria-pressed={Boolean(item && selected === item)}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onSelectItem(item)}
+          >
+            {placed.includes(item) ? (
+              <span className="cave-inventory-placed">Placed</span>
+            ) : collected.includes(item) ? (
+              <img
+                src={`${ASSET_PATH}${item}.png`}
+                alt={item}
+                draggable={false}
+              />
+            ) : (
+              <span>?</span>
+            )}
+          </button>
+        ))}
+      </div>
 
-      {open && (
-        <div className="cave-inventory-panel">
-          <div className="cave-inventory-grid">
-            {ITEMS.map((item) => (
-              <button
-                key={item}
-                className={`cave-inventory-slot ${
-                  selected === item ? "is-selected" : ""
-                }`}
-                disabled={!collected.includes(item) || placed.includes(item)}
-                aria-pressed={selected === item}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onSelectItem(item)}
-              >
-                {placed.includes(item) ? (
-                  <span className="cave-inventory-placed">Placed</span>
-                ) : collected.includes(item) ? (
-                  <img
-                    src={`${ASSET_PATH}${item}.png`}
-                    alt={item}
-                    draggable={false}
-                  />
-                ) : (
-                  <span>?</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      <span className="cave-inventory-count">
+        Collected: {collected.length}/{ITEMS.length}
+        {" · "}
+        Placed: {placed.length}/{ITEMS.length}
+      </span>
     </div>
   );
 }

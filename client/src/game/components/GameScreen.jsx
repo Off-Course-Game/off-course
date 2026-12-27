@@ -118,8 +118,6 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
         className="game-stage-host"
       />
 
-      {LevelUI && <LevelUI controller={controller} levelId={levelId} />}
-
       {(!result || !result.ok) && (
         <div className="gameplay-load-state" role={result ? "alert" : "status"}>
           <p>
@@ -154,6 +152,11 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
           onNavigateHome={() => navigate("/status", { replace: true })}
           onRestartReady={() =>
             setResult({ ok: true, ...controller.getState() })
+          }
+          levelTools={
+            LevelUI ? (
+              <LevelUI controller={controller} levelId={levelId} />
+            ) : null
           }
         />
       )}

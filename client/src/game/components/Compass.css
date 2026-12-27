@@ -103,3 +103,42 @@
 
     transform: translateX(-50%);
 }
+
+.game-compass--embedded {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 15;
+    padding-left: 8px;
+    border-left: 1px solid #ad8b5166;
+}
+
+.game-compass-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #efd5a1;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.game-compass-hint img {
+    width: clamp(30px, 4cqw, 44px);
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.game-compass-corner {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 30;
+    pointer-events: none;
+}
+
+.game-compass-corner .game-compass-face {
+    width: 160px;
+    margin: 0;
+}

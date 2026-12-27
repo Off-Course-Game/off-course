@@ -105,29 +105,7 @@ const HUD_CONFIG = {
         }
     ],
 
-    5: [
-        {
-            metricId: "puzzlesSolved",
-            label: "Puzzles Solved",
-            type: METRIC_TYPES.COUNTER,
-            icon: "hud-icon-puzzle.png"
-        },
-        {
-            metricId: "puzzleProgress",
-            label: "Puzzle Progress",
-            type: METRIC_TYPES.PROGRESS,
-            min: 0,
-            max: 100,
-            unit: "%",
-            icon: "hud-icon-puzzle.png"
-        },
-        {
-            metricId: "treasureReady",
-            label: "Treasure Ready",
-            type: METRIC_TYPES.STATUS,
-            icon: "hud-icon-treasure.png"
-        }
-    ]
+    5: []
 };
 
 /**

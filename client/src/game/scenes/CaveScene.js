@@ -90,7 +90,7 @@ export class CaveScene extends BaseScene {
         );
 
         //control the camera zoom level here if desired
-        //this.cameras.main.setZoom(0.8);
+        this.cameras.main.setZoom(0.8);
 
         this.cameras.main.startFollow(
             this.playerRuntime.player,
@@ -138,6 +138,9 @@ export class CaveScene extends BaseScene {
     onLevelStart() {
         this.playerRuntime.start();
         this.forestInteractions.start();
+        this.emitGameEvent(GAME_EVENTS.OBJECTIVE_CHANGED, {
+            text: "Explore the mountain and recover the memories of your journey."
+        });
     }
 
     update(time, delta) {

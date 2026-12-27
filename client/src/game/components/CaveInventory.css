@@ -5,66 +5,54 @@
 }
 
 .cave-inventory {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    z-index: 10;
-
+--slot-size: clamp(30px, 3.6cqw, 46px);
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
     gap: 8px;
-}
-
-.cave-inventory-toggle {
-    background: #35291d;
-    color: #e7c98d;
-    border: 2px solid #ad8b51;
-    border-radius: 6px;
-    padding: 9px 14px;
-    font-family: Georgia, serif;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.cave-inventory-panel {
-    padding: 12px;
-    background: linear-gradient(145deg, #493624, #261c14);
-    border: 2px solid #ad8b51;
-    border-radius: 10px;
-    box-shadow: 0 5px 20px #0008;
 }
 
 .cave-inventory-grid {
     display: grid;
-    grid-template-columns: repeat(2, 65px);
-    gap: 8px;
+    grid-template-columns: repeat(4, var(--slot-size));
+gap: 7px;
 }
 
 .cave-inventory-slot {
-    height: 65px;
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    height: var(--slot-size);
+    min-height: 0;
+
+    margin: 0;
+    padding: 3px;
+
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 
-    background: #201912;
-    border: 1px solid #987440;
-    border-radius: 5px;
+    background: radial-gradient(
+        circle,
+        #163e43,
+        #08272b
+    );
 
-    font-size: 24px;
-    color: #8e7854;
+    border: 1px solid #bc9b5c;
+    border-radius: 50%;
+
+    box-shadow: inset 0 0 5px #0008;
+
+    color: #bda575;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    cursor: pointer;
 }
-
 .cave-inventory-slot img {
     max-width: 80%;
     max-height: 80%;
     object-fit: contain;
-}
-
-.cave-inventory-slot {
-    width: 65px;
-    padding: 0;
-    cursor: pointer;
 }
 
 .cave-inventory-slot:disabled {
@@ -81,4 +69,27 @@
 .cave-inventory-placed {
     font-size: 12px;
     color: #b69a6c;
+}
+
+.cave-inventory-count {
+    color: #efd5a1;
+font-size: clamp(10px, 1.1cqw, 13px);
+white-space: nowrap;
+}
+
+.cave-level-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+}
+
+/* Keep the tools visible in the standalone sandbox */
+.cave-game-frame > .cave-level-tools {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    width: auto;
+    z-index: 10;
 }

@@ -281,7 +281,7 @@ HUD תחתון אחד (B03), עם יעד משימה, מדדים/התראות ו�
 | 2   | shipIntegrity: progress 0–100%; waterLevel: progress 0–100%; shipReady: status; planks: counter; hasHammer: status; repairProgress: progress 0–100% |
 | 3   | shipIntegrity: progress 0–100%; compassHeading: compass; cannonStatus: text; חיווי התקדמות ליעד לפי C05, אם נדרש                                    |
 | 4   | detectionStatus: text; mapCollected: status                                                                                                         |
-| 5   | puzzlesSolved: counter; puzzleProgress: progress 0–100%; treasureReady: status                                                                      |
+| 5   | Level-specific tools: clue pouch with collected and placed items, and a compass toggled with C.                                                     |
 
 מדדים אלה הם בסיס מוסכם; ערכי סף, טווחי מרחק, תוויות, מצבי תותח/זיהוי ומספר חידות נקבעים במשימות השלבים. לדוגמה Hidden/Exposed, Ready/Reloading הם דוגמאות טקסט בלבד, לא מנגנון זיהוי חדש. אין להוסיף מד זיהוי הדרגתי שלא אושר. הגדרות HUD ומדדי זמן אמת נשמרים בנפרד. אותו מזהה וסוג לאותה משמעות בשלבים שונים. Phaser מחשב ערכים; React מציג וממיר מילישניות לדקות ושניות. אין לחייב שעון בכל שלב. התראות FAULT_CREATED/RESOLVED לפי מזהה, ומידע אינטראקציה לפי interactionId, בנפרד ממדדים רגילים.
 
@@ -957,7 +957,7 @@ export const mockCompletedGame = {
     ...mockLevel3Progress.levelResults,
     saved(3, { shipIntegrity: 45 }),
     saved(4, { mapCollected: true }),
-    saved(5, { puzzlesSolved: 4, puzzleProgress: 100, treasureReady: true }),
+    saved(5, { objectiveCompleted: true }),
   ],
 };
 // Puzzle count 4 is illustrative; update after E05 approval.

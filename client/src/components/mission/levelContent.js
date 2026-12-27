@@ -68,9 +68,17 @@ const LEVEL_CONTENT = {
 
         instructions: [
             'Explore the mountain and its hidden paths.',
-            'Examine objects to uncover clues.',
-            'Collect the four hidden relics.',
+            'Examine objects to uncover clues and collect the four hidden relics.',
+            'Select a collected relic in the HUD.',
+            'Interact with a pillar to place or retrieve a relic.',
             'Discover how to open the cave gate.',
+        ],
+        controls: [
+            { key: 'Arrow Keys', action: 'Move' },
+            { key: 'Shift', action: 'Run' },
+            { key: 'E', action: 'Interact' },
+            { key: 'Mouse Click', action: 'Select a relic' },
+            { key: 'C', action: 'Toggle compass' },
         ],
     },
 };

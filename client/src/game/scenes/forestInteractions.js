@@ -246,6 +246,8 @@ export function createForestInteractions(
         collisionSystem: playerRuntime,
 
         emitInteractionAvailable: (data) => {
+            if (data.available && !data.prompt) return;
+
             scene.emitGameEvent(
                 GAME_EVENTS.INTERACTION_AVAILABLE,
                 data
@@ -284,6 +286,12 @@ export function createForestInteractions(
             onInteract: () => {
                 collectedItems.add(name);
                 publishInventory();
+
+                if (collectedItems.size === totalItems) {
+                    scene.emitGameEvent(GAME_EVENTS.OBJECTIVE_CHANGED, {
+                        text: "Find the cave gate and uncover the meaning of your journey."
+                    });
+                }
 
                 sprite.setVisible(false);
                 target.body.enable = false;
