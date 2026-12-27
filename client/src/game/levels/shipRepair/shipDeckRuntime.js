@@ -663,7 +663,7 @@ c.shadowColor="rgba(22,9,2,.8)";c.shadowBlur=7;c.drawImage(helm,2420,-270,360,31
    if(wind){
      const f=(time-wind.start)/wind.duration,b=base(masts[index].x)-height(tier);
      c.save();c.translate(wind.x,b);
-     c.translate(Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46),-37-125*(1-f));
+     c.translate(Math.sin(f*Math.PI)*(wind.x>masts[index].x?-46:46),-37-125*(1-f**3));
      c.scale(.65,.65);
      const halo=c.createRadialGradient(0,0,1,0,0,23);
      halo.addColorStop(0,"#86eaffce");halo.addColorStop(1,"#5289ff00");ellipse(0,0,23,23,halo);
