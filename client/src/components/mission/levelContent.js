@@ -21,11 +21,17 @@ const LEVEL_CONTENT = {
     objective:
       'Repair the ship and prepare it for departure.',
     instructions: [
-      'Collect the tools and materials needed for repairs.',
-      'Repair holes in the ship.',
-      'Pump out accumulated water.',
-      'Secure the cargo.',
-      'Raise the anchor when the ship is ready.',
+      'Collect the hammer and six planks on the pier.',
+      'Seal all six leaks before the ship floods.',
+      'Unfurl the sails on all three masts.',
+      'Once every sail is open, the ship raises anchor and sets off.',
+    ],
+    controls: [
+      { key: 'Arrow Keys', action: 'Move and climb' },
+      { key: 'Shift', action: 'Run' },
+      { key: 'Space', action: 'Jump and repair' },
+      { key: 'R', action: 'Hold to duck under the crane' },
+      { key: 'Space', action: 'Sail: tap to untie, then hold and release' },
     ],
   },
 

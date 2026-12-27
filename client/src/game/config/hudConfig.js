@@ -35,6 +35,13 @@ const HUD_CONFIG = {
     ],
 
     2: [
+        {
+            metricId: "lives",
+            label: "Lives",
+            type: METRIC_TYPES.TEXT,
+            // Each character of the value is drawn as its picture.
+            symbols: { "♥": "hud-icon-heart.png", "♡": "hud-icon-heart-empty.png" }
+        },
         SHIP_INTEGRITY,
         {
             metricId: "waterLevel",
@@ -70,7 +77,7 @@ const HUD_CONFIG = {
             min: 0,
             max: 100,
             unit: "%",
-            icon: "hud-icon-hammer.png"
+            icon: "hud-icon-repair.png"
         }
     ],
 

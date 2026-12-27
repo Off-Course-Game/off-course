@@ -6,6 +6,8 @@ import ExitConfirmation from "./ExitConfirmation.jsx";
 
 import { useGameMenus } from "../../hooks/useGameMenus.js";
 
+import LevelInstructions from "../mission/LevelInstructions.jsx";
+
 export default function GameMenuLayer({
   store,
   controller,
@@ -29,8 +31,7 @@ export default function GameMenuLayer({
 
   return (
     <>
-      <HUD store={store} actions={menus.actions} />
-
+      <HUD store={store} actions={menus.actions} showInteractionPrompt />
       {menus.activeMenu === "pause" && (
         <PauseMenu
           onResume={menus.resumeGame}
@@ -49,6 +50,15 @@ export default function GameMenuLayer({
         >
           {settingsContent}
         </SettingsDialog>
+      )}
+
+      {menus.activeMenu === "info" && (
+        <LevelInstructions
+          levelId={controller.getState().levelId}
+          readOnly={true}
+          busy={menus.busy}
+          onBack={menus.closeInfo}
+        />
       )}
 
       {(isRestartConfirmation || isHomeConfirmation) && (
