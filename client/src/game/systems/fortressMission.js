@@ -121,8 +121,7 @@ export function createFortressMission(scene) {
     scene.registerCleanup(() => metrics.destroy());
     metrics.setMetric('detectionStatus', 'Hidden');
     metrics.setMetric('mapCollected', false);
-    metrics.setObjective('Recover the map fragment without being seen');
-
+    metrics.setObjective('Recover the missing map fragment.');
     // Map fragment (placeholder art)
     const goal = scene.layer('Goal').objects[0];
     const goalTile = { x: goal.x / tile, y: goal.y / tile };
