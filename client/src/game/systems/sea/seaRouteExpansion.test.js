@@ -9,7 +9,6 @@ const root = new URL('../../../../public/assets/maps/sea/', import.meta.url);
 const raw = JSON.parse(readFileSync(new URL('sea.json', root),'utf8'));
 const author = JSON.parse(readFileSync(new URL('sea-authoring.tmj', root),'utf8'));
 const map = parseSeaMap(raw);
-const layer = (m,n) => m.layers.find(l=>l.name===n);
 const index = y => map.regions.find(r=>y>=r.y && y<r.y+r.height)?.index;
 // Conservative geometric clearance check; actual arcade physics still needs playtesting.
 function hasClearPassage(region, blocked) {

@@ -3,7 +3,7 @@ import { describe, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSeaMap } from './seaWorld.js';
-import { createSeaHarbor, playAnchorDrop } from './seaHarbor.js';
+import { playAnchorDrop } from './seaHarbor.js';
 import { mooringLayout, drawMooringGuide, drawMooringRopes } from './seaMooring.js';
 const folder=new URL('../../../../public/assets/maps/sea/',import.meta.url);
 const raw=JSON.parse(readFileSync(new URL('sea.json',folder),'utf8'));
