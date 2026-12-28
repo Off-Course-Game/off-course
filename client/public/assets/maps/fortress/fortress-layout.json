@@ -1,0 +1,4460 @@
+{
+  "spawn": {
+    "x": 7.8,
+    "y": 22.5
+  },
+  "goal": {
+    "x": 39.5,
+    "y": 7.8
+  },
+  "roads": [
+    [
+      [
+        5,
+        23
+      ],
+      [
+        7.7,
+        20
+      ],
+      [
+        10.8,
+        19.3
+      ],
+      [
+        13.8,
+        19.1
+      ],
+      [
+        13.8,
+        17.7
+      ],
+      [
+        15.4,
+        15.8
+      ],
+      [
+        19,
+        15
+      ],
+      [
+        22.1,
+        11
+      ],
+      [
+        23.5,
+        8.7
+      ]
+    ],
+    [
+      [
+        13.8,
+        17.7
+      ],
+      [
+        14.3,
+        14.6
+      ],
+      [
+        12.1,
+        11.4
+      ],
+      [
+        13,
+        10.6
+      ],
+      [
+        16.2,
+        9.8
+      ],
+      [
+        19,
+        10.2
+      ],
+      [
+        22,
+        10
+      ]
+    ],
+    [
+      [
+        19,
+        15
+      ],
+      [
+        23,
+        17
+      ],
+      [
+        25,
+        20
+      ]
+    ],
+    [
+      [
+        7,
+        20
+      ],
+      [
+        11,
+        23
+      ],
+      [
+        18,
+        22
+      ]
+    ],
+    [
+      [
+        18,
+        22
+      ],
+      [
+        24.8,
+        24.5
+      ],
+      [
+        28.7,
+        23.4
+      ],
+      [
+        31.3,
+        23.4
+      ],
+      [
+        34.4,
+        22.8
+      ],
+      [
+        36.4,
+        21.4
+      ],
+      [
+        38.9,
+        17
+      ],
+      [
+        39,
+        14.2
+      ],
+      [
+        38,
+        11.4
+      ],
+      [
+        39.5,
+        7.8
+      ]
+    ],
+    [
+      [
+        10.9,
+        9
+      ],
+      [
+        11.3,
+        11.3
+      ],
+      [
+        12.4,
+        13.7
+      ]
+    ],
+    [
+      [
+        34.4,
+        22.8
+      ],
+      [
+        35.8,
+        27.8
+      ],
+      [
+        39.5,
+        28.1
+      ]
+    ],
+    [
+      [
+        38,
+        11.4
+      ],
+      [
+        34.8,
+        12.4
+      ],
+      [
+        32.8,
+        10.5
+      ]
+    ]
+  ],
+  "paths": [
+    [
+      [
+        8,
+        17.4
+      ],
+      [
+        13.5,
+        17.4
+      ],
+      [
+        13.5,
+        14.6
+      ],
+      [
+        13.5,
+        17.4
+      ]
+    ],
+    [
+      [
+        15.7,
+        13.7
+      ],
+      [
+        19.1,
+        13.7
+      ],
+      [
+        19.1,
+        17.4
+      ],
+      [
+        19.1,
+        13.7
+      ]
+    ],
+    [
+      [
+        20.9,
+        10.5
+      ],
+      [
+        23.2,
+        10.5
+      ],
+      [
+        23.2,
+        14.1
+      ],
+      [
+        23.2,
+        10.5
+      ]
+    ],
+    [
+      [
+        15.1,
+        6.6
+      ],
+      [
+        23.1,
+        6.6
+      ],
+      [
+        23.1,
+        6.2
+      ],
+      [
+        15.1,
+        6.2
+      ]
+    ],
+    [
+      [
+        27.7,
+        20.8
+      ],
+      [
+        27.7,
+        25.7
+      ],
+      [
+        27.7,
+        20.8
+      ]
+    ],
+    [
+      [
+        34.5,
+        20.2
+      ],
+      [
+        34.5,
+        24.2
+      ],
+      [
+        34.5,
+        20.2
+      ],
+      [
+        38,
+        20.2
+      ]
+    ],
+    [
+      [
+        36.5,
+        16.1
+      ],
+      [
+        39,
+        16.1
+      ],
+      [
+        39,
+        17.4
+      ],
+      [
+        36.5,
+        17.4
+      ]
+    ],
+    [
+      [
+        34,
+        12.2
+      ],
+      [
+        36.1,
+        12.2
+      ],
+      [
+        36.1,
+        9
+      ],
+      [
+        36.1,
+        12.2
+      ]
+    ],
+    [
+      [
+        39.8,
+        9
+      ],
+      [
+        39.8,
+        5.4
+      ],
+      [
+        39.8,
+        9
+      ],
+      [
+        39.8,
+        12.4
+      ]
+    ],
+    [
+      [
+        11.6,
+        8.1
+      ],
+      [
+        11.6,
+        11.5
+      ],
+      [
+        10.7,
+        11.5
+      ],
+      [
+        10.7,
+        8.1
+      ]
+    ]
+  ],
+  "props": [
+    {
+      "key": "wallX",
+      "x": 7,
+      "y": 18,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 8.25,
+      "y": 18,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 9.5,
+      "y": 18,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 10.75,
+      "y": 18,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 12,
+      "y": 18,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 7,
+      "y": 11,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 7,
+      "y": 12.25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 7,
+      "y": 13.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 7,
+      "y": 14.75,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 7,
+      "y": 16,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 7,
+      "y": 7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 8.25,
+      "y": 7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 9.5,
+      "y": 7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 10.75,
+      "y": 7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 12,
+      "y": 7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 6,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 7.25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 8.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 9.75,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 11,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 12.25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 27,
+      "y": 13.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 18,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 19.25,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 20.5,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 21.75,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 23,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 24.25,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 25.5,
+      "y": 5,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 16,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 17.25,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 18.5,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 19.75,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 21,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 22.25,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 23.5,
+      "y": 23,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 26,
+      "y": 18,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 26,
+      "y": 19.25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 26,
+      "y": 20.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 26,
+      "y": 21.75,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "tent1",
+      "x": 8.3,
+      "y": 14.1,
+      "w": 1.7,
+      "h": 1.7,
+      "pw": 162.75,
+      "ph": 136.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent3",
+      "x": 10.8,
+      "y": 15.3,
+      "w": 1.9,
+      "h": 1.6,
+      "pw": 147.25,
+      "ph": 123.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent2",
+      "x": 12.7,
+      "y": 12.3,
+      "w": 1.9,
+      "h": 1.7,
+      "pw": 170.5,
+      "ph": 143,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent4",
+      "x": 8.4,
+      "y": 9.3,
+      "w": 1.9,
+      "h": 1.7,
+      "pw": 147.25,
+      "ph": 123.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent3",
+      "x": 15,
+      "y": 17.9,
+      "w": 2,
+      "h": 1.7,
+      "pw": 178.25,
+      "ph": 149.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent1",
+      "x": 18.2,
+      "y": 18.7,
+      "w": 2,
+      "h": 1.8,
+      "pw": 139.5,
+      "ph": 117,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent2",
+      "x": 20.3,
+      "y": 13.4,
+      "w": 2.1,
+      "h": 1.8,
+      "pw": 162.75,
+      "ph": 136.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent4",
+      "x": 24.2,
+      "y": 15.4,
+      "w": 1.9,
+      "h": 1.6,
+      "pw": 147.25,
+      "ph": 123.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "hut",
+      "x": 13.5,
+      "y": 7.6,
+      "w": 2.5,
+      "h": 2,
+      "pw": 190,
+      "ph": 152,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "house",
+      "x": 17.1,
+      "y": 7.2,
+      "w": 2.8,
+      "h": 2.4,
+      "pw": 205,
+      "ph": 235,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "hall",
+      "x": 24.1,
+      "y": 6.4,
+      "w": 2.3,
+      "h": 2.8,
+      "pw": 204,
+      "ph": 238,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "hut",
+      "x": 23.4,
+      "y": 18.6,
+      "w": 2.4,
+      "h": 2.2,
+      "pw": 177,
+      "ph": 152,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "house",
+      "x": 10.2,
+      "y": 21,
+      "w": 2.4,
+      "h": 2.1,
+      "pw": 177,
+      "ph": 202,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "fire",
+      "x": 11.1,
+      "y": 11.7,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 16.4,
+      "y": 15.3,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 22.7,
+      "y": 16.8,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 9.1,
+      "y": 20.4,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 21.2,
+      "y": 9.2,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "torch",
+      "x": 7.5,
+      "y": 17,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 13.7,
+      "y": 18,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 16.3,
+      "y": 10,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 21.4,
+      "y": 6.7,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 25.8,
+      "y": 13,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 20,
+      "y": 21.6,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 8,
+      "y": 8.1,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 23.5,
+      "y": 11.5,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "barrels",
+      "x": 8.2,
+      "y": 16.5,
+      "w": 0.85,
+      "h": 0.7,
+      "pw": 72,
+      "ph": 60,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "crate",
+      "x": 9.5,
+      "y": 16.2,
+      "w": 0.9,
+      "h": 0.8,
+      "pw": 69,
+      "ph": 60,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "sack",
+      "x": 11.1,
+      "y": 17.85,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 44,
+      "ph": 48,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "wood",
+      "x": 9.1,
+      "y": 13.3,
+      "w": 0.6,
+      "h": 0.6,
+      "pw": 57,
+      "ph": 35,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "bundle",
+      "x": 12.1,
+      "y": 10.4,
+      "w": 0.7,
+      "h": 0.7,
+      "pw": 66,
+      "ph": 37,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "tripod",
+      "x": 10.2,
+      "y": 12.1,
+      "w": 0.65,
+      "h": 0.65,
+      "pw": 68,
+      "ph": 90,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "pot",
+      "x": 10.7,
+      "y": 13.2,
+      "w": 0.45,
+      "h": 0.45,
+      "pw": 34,
+      "ph": 30,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "weapon",
+      "x": 12.5,
+      "y": 16.5,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 39,
+      "ph": 46,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crates",
+      "x": 15.3,
+      "y": 11.1,
+      "w": 0.95,
+      "h": 0.9,
+      "pw": 82,
+      "ph": 70,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 16.7,
+      "y": 12,
+      "w": 0.8,
+      "h": 0.75,
+      "pw": 76,
+      "ph": 66,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "crate",
+      "x": 18.5,
+      "y": 12,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 67,
+      "ph": 62,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "crate",
+      "x": 19.6,
+      "y": 11.9,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 62,
+      "ph": 60,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrel",
+      "x": 16.8,
+      "y": 17.4,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 44,
+      "ph": 60,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "box",
+      "x": 17.6,
+      "y": 16.5,
+      "w": 0.75,
+      "h": 0.65,
+      "pw": 60,
+      "ph": 48,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "basket",
+      "x": 16.2,
+      "y": 18,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 40,
+      "ph": 35,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crates",
+      "x": 21.6,
+      "y": 12.2,
+      "w": 0.9,
+      "h": 0.8,
+      "pw": 78,
+      "ph": 74,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 23.8,
+      "y": 13,
+      "w": 0.8,
+      "h": 0.65,
+      "pw": 68,
+      "ph": 58,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "sack",
+      "x": 25.5,
+      "y": 14,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 45,
+      "ph": 49,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "wood",
+      "x": 25.3,
+      "y": 17.7,
+      "w": 0.7,
+      "h": 0.5,
+      "pw": 60,
+      "ph": 35,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "barrel",
+      "x": 22,
+      "y": 19.1,
+      "w": 0.6,
+      "h": 0.6,
+      "pw": 47,
+      "ph": 56,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "crate",
+      "x": 20.5,
+      "y": 20.7,
+      "w": 0.85,
+      "h": 0.85,
+      "pw": 67,
+      "ph": 65,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "supply",
+      "x": 22.8,
+      "y": 20.8,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 50,
+      "ph": 48,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crates",
+      "x": 21.9,
+      "y": 7.2,
+      "w": 0.9,
+      "h": 0.8,
+      "pw": 76,
+      "ph": 70,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 20.1,
+      "y": 8.9,
+      "w": 0.7,
+      "h": 0.7,
+      "pw": 65,
+      "ph": 57,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "sack",
+      "x": 24,
+      "y": 9.8,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 48,
+      "ph": 49,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crate",
+      "x": 14.3,
+      "y": 10.2,
+      "w": 0.7,
+      "h": 0.7,
+      "pw": 61,
+      "ph": 54,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 14.7,
+      "y": 20.7,
+      "w": 0.8,
+      "h": 0.7,
+      "pw": 70,
+      "ph": 64,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "basket",
+      "x": 8,
+      "y": 19.2,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 44,
+      "ph": 47,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "wood",
+      "x": 6.1,
+      "y": 20.2,
+      "w": 0.7,
+      "h": 0.6,
+      "pw": 60,
+      "ph": 36,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "sack",
+      "x": 6.7,
+      "y": 23.5,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 47,
+      "ph": 52,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "barrel",
+      "x": 12.8,
+      "y": 22.2,
+      "w": 0.6,
+      "h": 0.6,
+      "pw": 52,
+      "ph": 56,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 4.1,
+      "y": 19.5,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.4,
+      "ph": 225.50000000000003,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 3.3,
+      "y": 16,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 144,
+      "ph": 205,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 5.2,
+      "y": 15.2,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 129.6,
+      "ph": 184.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 5.9,
+      "y": 24.2,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.4,
+      "ph": 225.50000000000003,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 8.2,
+      "y": 24.8,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 144,
+      "ph": 205,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 13.8,
+      "y": 24.8,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 129.6,
+      "ph": 184.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 4.8,
+      "y": 10.2,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 165.6,
+      "ph": 235.74999999999997,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 5.1,
+      "y": 7,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 144,
+      "ph": 205,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 12.3,
+      "y": 5,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 144,
+      "ph": 205,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 17,
+      "y": 3.4,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 172.79999999999998,
+      "ph": 246,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 25,
+      "y": 3.5,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.4,
+      "ph": 225.50000000000003,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 29,
+      "y": 8,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 144,
+      "ph": 205,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 29,
+      "y": 16,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 180,
+      "ph": 256.25,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 28.6,
+      "y": 22.5,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 172.79999999999998,
+      "ph": 246,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 2.4,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 3.65,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 4.9,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 6.15,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 7.4,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 8.65,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 9.9,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 11.15,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 12.4,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 13.65,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 14.9,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 16.15,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 17.4,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 18.65,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 19.9,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 21.15,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 24.65,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 25.9,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 27.15,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 28.4,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 29.65,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 30.9,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 32.15,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 30,
+      "y": 33.4,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 31,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 32.25,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 33.5,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 34.75,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 36,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 37.25,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 40.9,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 42.15,
+      "y": 15,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 40.6,
+      "y": 8.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 40.6,
+      "y": 9.75,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 40.6,
+      "y": 11,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 40.6,
+      "y": 12.25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 40.6,
+      "y": 13.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 32,
+      "y": 28.7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 33.25,
+      "y": 28.7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 34.5,
+      "y": 28.7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 35.75,
+      "y": 28.7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 37,
+      "y": 28.7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallX",
+      "x": 38.25,
+      "y": 28.7,
+      "w": 1.25,
+      "h": 0.4,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 35,
+      "y": 22.5,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 35,
+      "y": 23.75,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 35,
+      "y": 25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "wallY",
+      "x": 35,
+      "y": 26.25,
+      "w": 0.4,
+      "h": 1.25,
+      "pw": 69,
+      "ph": 112,
+      "solid": true,
+      "cover": true,
+      "wall": true
+    },
+    {
+      "key": "tent1",
+      "x": 32.4,
+      "y": 25.8,
+      "w": 1.9,
+      "h": 1.7,
+      "pw": 167.4,
+      "ph": 140.4,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent3",
+      "x": 37.5,
+      "y": 25.5,
+      "w": 2,
+      "h": 1.7,
+      "pw": 155,
+      "ph": 130,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent2",
+      "x": 32.2,
+      "y": 18.5,
+      "w": 1.9,
+      "h": 1.6,
+      "pw": 167.4,
+      "ph": 140.4,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "tent4",
+      "x": 39.2,
+      "y": 19.2,
+      "w": 1.9,
+      "h": 1.6,
+      "pw": 155,
+      "ph": 130,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "hut",
+      "x": 36.5,
+      "y": 29.4,
+      "w": 2.5,
+      "h": 2,
+      "pw": 185,
+      "ph": 152,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "house",
+      "x": 40.4,
+      "y": 24.5,
+      "w": 2.5,
+      "h": 2.2,
+      "pw": 186,
+      "ph": 210,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "hut",
+      "x": 32.3,
+      "y": 8,
+      "w": 2.4,
+      "h": 2,
+      "pw": 190,
+      "ph": 152,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "house",
+      "x": 35.3,
+      "y": 6,
+      "w": 2.4,
+      "h": 2.2,
+      "pw": 197,
+      "ph": 220,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "hall",
+      "x": 40.6,
+      "y": 4.4,
+      "w": 2.4,
+      "h": 2.9,
+      "pw": 218,
+      "ph": 250,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "fire",
+      "x": 33.1,
+      "y": 22.2,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 37.3,
+      "y": 18,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 36.7,
+      "y": 11.4,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "fire",
+      "x": 38.3,
+      "y": 5.1,
+      "w": 0.9,
+      "h": 0.9,
+      "pw": 72,
+      "ph": 39,
+      "solid": true,
+      "cover": false,
+      "light": 1
+    },
+    {
+      "key": "torch",
+      "x": 29.2,
+      "y": 22.3,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 31.1,
+      "y": 24,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 36.8,
+      "y": 25,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 38.8,
+      "y": 16.2,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 39.5,
+      "y": 13.1,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 34.9,
+      "y": 12,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "torch",
+      "x": 40,
+      "y": 8.6,
+      "w": 0.28,
+      "h": 0.28,
+      "pw": 24,
+      "ph": 42,
+      "solid": false,
+      "cover": false,
+      "light": 0.65
+    },
+    {
+      "key": "crates",
+      "x": 31.8,
+      "y": 23.9,
+      "w": 0.8,
+      "h": 0.75,
+      "pw": 74,
+      "ph": 65,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrel",
+      "x": 32.1,
+      "y": 21,
+      "w": 0.6,
+      "h": 0.6,
+      "pw": 49,
+      "ph": 57,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "sack",
+      "x": 33.4,
+      "y": 27.8,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 46,
+      "ph": 47,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crate",
+      "x": 36.2,
+      "y": 24.7,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 69,
+      "ph": 61,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 37,
+      "y": 27.9,
+      "w": 0.85,
+      "h": 0.75,
+      "pw": 72,
+      "ph": 65,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bundle",
+      "x": 39,
+      "y": 23,
+      "w": 0.7,
+      "h": 0.65,
+      "pw": 59,
+      "ph": 42,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crates",
+      "x": 34.1,
+      "y": 17.3,
+      "w": 0.85,
+      "h": 0.8,
+      "pw": 75,
+      "ph": 68,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 35.5,
+      "y": 16.8,
+      "w": 0.8,
+      "h": 0.7,
+      "pw": 69,
+      "ph": 57,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "crate",
+      "x": 38.6,
+      "y": 21.5,
+      "w": 0.8,
+      "h": 0.7,
+      "pw": 66,
+      "ph": 61,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "crate",
+      "x": 37.3,
+      "y": 14,
+      "w": 0.9,
+      "h": 0.8,
+      "pw": 77,
+      "ph": 71,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrel",
+      "x": 39.5,
+      "y": 13.4,
+      "w": 0.6,
+      "h": 0.6,
+      "pw": 52,
+      "ph": 59,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "wood",
+      "x": 33.5,
+      "y": 13,
+      "w": 0.7,
+      "h": 0.6,
+      "pw": 60,
+      "ph": 38,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "crates",
+      "x": 34.9,
+      "y": 10.4,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 73,
+      "ph": 66,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrels",
+      "x": 37.8,
+      "y": 9.6,
+      "w": 0.8,
+      "h": 0.65,
+      "pw": 67,
+      "ph": 58,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "sack",
+      "x": 38.9,
+      "y": 6.1,
+      "w": 0.5,
+      "h": 0.5,
+      "pw": 45,
+      "ph": 43,
+      "solid": true,
+      "cover": false
+    },
+    {
+      "key": "box",
+      "x": 32.1,
+      "y": 5.6,
+      "w": 0.65,
+      "h": 0.6,
+      "pw": 60,
+      "ph": 54,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "barrel",
+      "x": 40,
+      "y": 10.7,
+      "w": 0.6,
+      "h": 0.6,
+      "pw": 52,
+      "ph": 58,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 32.5,
+      "y": 31.6,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.4,
+      "ph": 225.50000000000003,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 34,
+      "y": 30.5,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 129.6,
+      "ph": 184.5,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 40.5,
+      "y": 32.1,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 172.79999999999998,
+      "ph": 246,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 42.5,
+      "y": 20,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.4,
+      "ph": 225.50000000000003,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 32.4,
+      "y": 5,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 144,
+      "ph": 205,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 28.5,
+      "y": 4,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 172.79999999999998,
+      "ph": 246,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 42.5,
+      "y": 10,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 151.20000000000002,
+      "ph": 215.25,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 0.33092192573240026,
+      "y": 19.3309219257324,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 82.0450188574614,
+      "ph": 50.924494463251904,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 0.33525315191363914,
+      "y": 27.33525315191364,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 82.51155379184057,
+      "ph": 51.21406787079759,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 1.3090799915720708,
+      "y": 2.309079991572071,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 1.3116461845464074,
+      "y": 8.311646184546408,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 1.32908493996365,
+      "y": 11.32908493996365,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 154.95797869116066,
+      "ph": 220.59990022005513,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 1.3477546151494608,
+      "y": 16.347754615149462,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.8581399746705,
+      "ph": 52.049879984278235,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 1.3460271141259,
+      "y": 25.3460271141259,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.67206343584695,
+      "ph": 51.93438420156017,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 1.311013387714047,
+      "y": 30.31101338771405,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm3",
+      "x": 1.334584123978857,
+      "y": 34.33458412397886,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.86298726052044,
+      "ph": 221.88828047504649,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 1.299113413959276,
+      "y": 36.299113413959276,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 1.3262740856735036,
+      "y": 37.326274085673504,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 2.3425527243758553,
+      "y": 1.3425527243758553,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.17439121156931,
+      "ph": 223.75520971091467,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 2.3289070867816917,
+      "y": 3.3289070867816917,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 2.3248929841211066,
+      "y": 34.32489298412111,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 2.288640676101204,
+      "y": 37.2886406761012,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 3.2991969441529365,
+      "y": 1.2991969441529363,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 3.3292762042372486,
+      "y": 10.32927620423725,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 81.86775114212651,
+      "ph": 50.81446622614749,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 3.3423519251169638,
+      "y": 26.342351925116965,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.27619307688438,
+      "ph": 51.68867156496272,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 3.345380472508259,
+      "y": 31.34538047250826,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.60241089588963,
+      "ph": 51.891151590552184,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 4.310380583791994,
+      "y": 1.3103805837919935,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 4.30268064592965,
+      "y": 35.30268064592965,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 4.289328698301688,
+      "y": 37.28932869830169,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 5.325472881982568,
+      "y": 3.3254728819825687,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 6.339197535673156,
+      "y": 0.33919753567315636,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.62222301363946,
+      "ph": 222.96913692913952,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 6.325135272915941,
+      "y": 34.325135272915944,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 7.345022227463778,
+      "y": 8.345022227463778,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.56382278681268,
+      "ph": 51.86720035043545,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 7.315161964495201,
+      "y": 35.3151619644952,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 8.29104253903497,
+      "y": 1.29104253903497,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 8.33161848327145,
+      "y": 36.33161848327145,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.3749275326729,
+      "ph": 221.1934732235968,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 9.326860944146755,
+      "y": 35.32686094414676,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 9.34524388720747,
+      "y": 38.345243887207474,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.61727972328663,
+      "ph": 224.38571071717888,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 10.349147003493272,
+      "y": 34.34914700349327,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.25962114632128,
+      "ph": 225.30015510413796,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 11.298541310930158,
+      "y": 3.298541310930159,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 11.346464890614152,
+      "y": 27.34646489061415,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.7192182175815,
+      "ph": 51.96365268677473,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 11.34913111027563,
+      "y": 29.34913111027563,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 84.00640816397498,
+      "ph": 52.141908515570684,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 11.310060206591151,
+      "y": 36.31006020659115,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 11.293278426793403,
+      "y": 37.29327842679341,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 12.321607052430045,
+      "y": 0.32160705243004484,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 12.345530702779069,
+      "y": 26.34553070277907,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.61859284220264,
+      "ph": 51.90119555722922,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 12.287308682082221,
+      "y": 37.28730868208222,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 13.325346845574677,
+      "y": 0.32534684557467697,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 14.337207445700187,
+      "y": 0.33720744570018724,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.29471106380223,
+      "ph": 222.50288727832958,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 14.343314493400976,
+      "y": 3.343314493400976,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.29975662827493,
+      "ph": 223.93368131108582,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 14.34026012958493,
+      "y": 33.340260129584934,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.79709561169147,
+      "ph": 223.21808750275522,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 14.29252429100452,
+      "y": 38.29252429100452,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 16.315591625729574,
+      "y": 33.315591625729574,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 16.32874259147793,
+      "y": 34.32874259147793,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 17.34903903643135,
+      "y": 13.34903903643135,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.9964904956054,
+      "ph": 52.13575272141025,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 17.307042274752167,
+      "y": 33.30704227475216,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 17.29377219490707,
+      "y": 34.29377219490707,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 17.342351999925448,
+      "y": 37.34235199992545,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.14135770201685,
+      "ph": 223.70818283967674,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 18.34554562935373,
+      "y": 24.34554562935373,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.62020064753015,
+      "ph": 51.90219350536354,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 18.327310671901795,
+      "y": 35.3273106719018,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 19.346967583266085,
+      "y": 0.34696758326608684,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.90095084607603,
+      "ph": 224.7895480794832,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 19.342857964674476,
+      "y": 2.3428579646744767,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.224625043571,
+      "ph": 223.82672315230593,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 19.341836763895117,
+      "y": 4.341836763895117,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.05656457245348,
+      "ph": 223.5874703982845,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 19.348664025892504,
+      "y": 8.348664025892504,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.95609650327825,
+      "ph": 52.11068058824167,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 19.33222253302811,
+      "y": 34.33222253302811,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.4743368640542,
+      "ph": 221.33499345229941,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 19.32358334879391,
+      "y": 36.32358334879391,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 19.3152015618165,
+      "y": 37.3152015618165,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 20.320508485415484,
+      "y": 33.32050848541549,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 20.332342516386415,
+      "y": 34.33234251638642,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.49408269673586,
+      "ph": 221.36310383910313,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 20.33424041296821,
+      "y": 35.334240412968214,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.8064222484827,
+      "ph": 221.8077538954094,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 21.315600937430283,
+      "y": 0.31560093743028117,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 21.314200035424438,
+      "y": 36.314200035424435,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 22.289428049186245,
+      "y": 3.2894280491862444,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 23.297351277421694,
+      "y": 3.2973512774216944,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm3",
+      "x": 23.346223460079635,
+      "y": 34.346223460079635,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.77848943024875,
+      "ph": 224.6152106472291,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 23.30803689651657,
+      "y": 37.30803689651657,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 25.346323523519096,
+      "y": 8.346323523519095,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.70399096191396,
+      "ph": 51.954201286705214,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 26.300688350573182,
+      "y": 0.3006883505731821,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 27.34805053486489,
+      "y": 16.34805053486489,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.89001475544647,
+      "ph": 52.06966433096677,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 28.324409550824203,
+      "y": 0.3244095508242026,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 28.34888208733173,
+      "y": 3.348882087331731,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.97958483544645,
+      "ph": 52.125259553035725,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 28.349807315750514,
+      "y": 28.349807315750514,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 84.07924515369814,
+      "ph": 52.18711768160574,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 28.34887889737729,
+      "y": 29.34887889737729,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.97924123178237,
+      "ph": 52.12504628179595,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm3",
+      "x": 28.343906589772086,
+      "y": 35.34390658977209,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.39719877392054,
+      "ph": 224.07240103231743,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 29.34877057338599,
+      "y": 2.348770573385991,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.1976715058088,
+      "ph": 225.21196290757507,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 29.32482594284229,
+      "y": 15.32482594284229,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 81.38839441472663,
+      "ph": 50.51693446431309,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm",
+      "x": 29.336854220565876,
+      "y": 35.336854220565876,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.236580298841,
+      "ph": 222.4201316754334,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 29.319341089134106,
+      "y": 37.319341089134106,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 30.303199145908003,
+      "y": 0.3031991459080018,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 30.321014563355128,
+      "y": 1.3210145633551291,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 30.29906558672665,
+      "y": 34.29906558672665,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 32.3168865305488,
+      "y": 2.3168865305488,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 32.32581544943387,
+      "y": 38.32581544943387,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 33.336584152642175,
+      "y": 2.336584152642172,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.192134834826,
+      "ph": 222.35685861902311,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 33.29800382646499,
+      "y": 3.298003826464992,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 33.34539381734794,
+      "y": 29.34539381734794,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.60384832576383,
+      "ph": 51.89204378840514,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 33.32722913407488,
+      "y": 38.32722913407488,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 35.339977733499836,
+      "y": 1.3399777334998362,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.75062128454445,
+      "ph": 223.15192613424733,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 35.309887009789236,
+      "y": 32.309887009789236,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 35.2978069318342,
+      "y": 34.2978069318342,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 35.3023156562238,
+      "y": 35.3023156562238,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm3",
+      "x": 35.344212771370074,
+      "y": 36.344212771370074,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.4475875169039,
+      "ph": 224.14413500670344,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 35.28718794729794,
+      "y": 38.28718794729794,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 36.29752238626825,
+      "y": 4.297522386268247,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 36.345360182458535,
+      "y": 30.345360182458535,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.60022536767647,
+      "ph": 51.88979505579919,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 37.34209699116182,
+      "y": 0.3420969911618158,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.0993905454874,
+      "ph": 223.64843792933974,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 37.3491316315718,
+      "y": 7.349131631571799,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 84.00646431501956,
+      "ph": 52.14194336794317,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 37.32204363581259,
+      "y": 35.32204363581259,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 38.34129186817445,
+      "y": 2.341291868174449,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.96689030528069,
+      "ph": 223.45980911515653,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 38.30522330006352,
+      "y": 3.305223300063517,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 38.3425035311142,
+      "y": 4.342503531114199,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.16629540622236,
+      "ph": 223.7436844324693,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 38.325225139746905,
+      "y": 37.325225139746905,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 39.34605751301861,
+      "y": 4.3460575130186045,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.67533783086111,
+      "ph": 51.93641658467241,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm",
+      "x": 39.348492360953244,
+      "y": 34.348492360953244,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.1518856883049,
+      "ph": 225.14678170904517,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 39.34407032818999,
+      "y": 35.34407032818999,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.42414543926716,
+      "ph": 224.1107626045123,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 40.30600822557462,
+      "y": 33.30600822557462,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm",
+      "x": 40.33873628252186,
+      "y": 36.33873628252186,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.54631392359735,
+      "ph": 222.8610719051212,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 41.33725475611864,
+      "y": 1.3372547561186365,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.30249700695276,
+      "ph": 222.51397143350914,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush",
+      "x": 41.34543853693176,
+      "y": 28.34543853693176,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 83.60866526379249,
+      "ph": 51.89503361200914,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 41.34282430093735,
+      "y": 35.34282430093735,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.21908495426177,
+      "ph": 223.81883621960876,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 42.30497100290377,
+      "y": 1.3049710029037669,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 42.30079949805513,
+      "y": 28.30079949805513,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 43.29379903632216,
+      "y": 0.29379903632216153,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush",
+      "x": 43.32421981409425,
+      "y": 4.324219814094249,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 81.32310568958056,
+      "ph": 50.47641042801552,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 43.32303109706845,
+      "y": 13.323031097068451,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 43.30021029289346,
+      "y": 14.300210292893462,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 43.29837586870417,
+      "y": 15.29837586870417,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 43.29491721505765,
+      "y": 26.294917215057648,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 43.34076267938362,
+      "y": 27.340762679383623,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.87980094999077,
+      "ph": 223.33582774130628,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 43.31055242825532,
+      "y": 29.310552428255324,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 43.307800069719086,
+      "y": 31.307800069719086,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm",
+      "x": 43.33606549171964,
+      "y": 32.33606549171964,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.10677806586025,
+      "ph": 222.23534377431497,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 43.30310239579994,
+      "y": 35.30310239579994,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm",
+      "x": 44.348105708323416,
+      "y": 8.34810570832342,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.0882537126541,
+      "ph": 225.05619452148673,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 44.31166345837992,
+      "y": 21.31166345837992,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 44.33116500270553,
+      "y": 25.33116500270553,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.30029758810997,
+      "ph": 221.08722920529544,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 45.346621215576306,
+      "y": 2.346621215576306,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.84394862055777,
+      "ph": 224.7083990778774,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 45.32319757618243,
+      "y": 5.323197576182428,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 45.33087558407569,
+      "y": 10.330875584075693,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.25266755074264,
+      "ph": 221.01942255487666,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 45.29083715380402,
+      "y": 18.290837153804024,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 45.33171816753456,
+      "y": 26.331718167534564,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.39133271425962,
+      "ph": 221.21682782238346,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 45.34605542864883,
+      "y": 29.34605542864883,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.75083625763656,
+      "ph": 224.57584328344092,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 45.326675927604086,
+      "y": 31.326675927604082,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 45.340382680878974,
+      "y": 35.340382680878974,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.8172640532255,
+      "ph": 223.24679952021688,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 46.29968608742347,
+      "y": 2.2996860874234697,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm",
+      "x": 46.348521614982744,
+      "y": 6.348521614982746,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 158.156700065732,
+      "ph": 225.15363551024345,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm3",
+      "x": 46.33519014124759,
+      "y": 11.335190141247585,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.96272038817406,
+      "ph": 222.03026166372004,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 46.32133482565405,
+      "y": 12.321334825654048,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 46.33102208606433,
+      "y": 16.33102208606433,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.27677759230139,
+      "ph": 221.05374587792903,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 46.30126183234388,
+      "y": 20.30126183234388,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 46.28851018166169,
+      "y": 22.288510181661696,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 46.323147795209664,
+      "y": 28.32314779520966,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 46.29339321471052,
+      "y": 31.293393214710523,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 46.299028622044716,
+      "y": 38.299028622044716,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "bush2",
+      "x": 47.30623521921225,
+      "y": 1.3062352192122488,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 47.31180187135469,
+      "y": 13.311801871354692,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm",
+      "x": 47.33630215708399,
+      "y": 22.336302157083992,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 156.1457264229655,
+      "ph": 222.29079108824953,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "palm2",
+      "x": 47.332073636271524,
+      "y": 31.332073636271524,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.44983271211387,
+      "ph": 221.30010906932876,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 47.32251180157764,
+      "y": 35.32251180157764,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 47.30628967889352,
+      "y": 38.30628967889352,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "rock",
+      "x": 48.3196873609093,
+      "y": 10.319687360909302,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 48.30341345950728,
+      "y": 11.303413459507283,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm2",
+      "x": 48.34267949159257,
+      "y": 18.34267949159257,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 157.1952534735203,
+      "ph": 223.78490945883095,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "rock",
+      "x": 48.3154961779248,
+      "y": 22.315496177924796,
+      "w": 0.75,
+      "h": 0.75,
+      "pw": 68,
+      "ph": 78,
+      "solid": true,
+      "cover": true
+    },
+    {
+      "key": "bush2",
+      "x": 48.31048018843867,
+      "y": 25.310480188438667,
+      "w": 0.55,
+      "h": 0.55,
+      "pw": 69.6,
+      "ph": 43.199999999999996,
+      "solid": false,
+      "cover": false
+    },
+    {
+      "key": "palm3",
+      "x": 48.33467715819133,
+      "y": 34.33467715819133,
+      "w": 0.8,
+      "h": 0.8,
+      "pw": 155.87829803377392,
+      "ph": 221.9100770619698,
+      "solid": true,
+      "cover": true
+    }
+  ],
+  "width": 54,
+  "height": 43,
+  "offsetX": 5,
+  "offsetY": 2,
+  "tilewidth": 128,
+  "tileheight": 64
+}

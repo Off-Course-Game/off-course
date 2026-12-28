@@ -99,6 +99,18 @@ const HUD_CONFIG = {
 
     4: [
         {
+            metricId: "lives",
+            label: "Lives",
+            type: METRIC_TYPES.TEXT,
+            symbols: { "\u2665": "hud-icon-heart.png", "\u2661": "hud-icon-heart-empty.png" }
+        },
+        {
+            metricId: "mapDirection",
+            label: "Map",
+            type: METRIC_TYPES.TEXT,
+            icon: "hud-icon-compass.png"
+        },
+        {
             metricId: "detectionStatus",
             label: "Detection Status",
             type: METRIC_TYPES.TEXT,

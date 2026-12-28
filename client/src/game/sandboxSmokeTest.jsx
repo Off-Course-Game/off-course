@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { GameHost } from "./components/GameHost.jsx";
 import { PlayerRuntimeDemoScene } from "./scenes/PlayerRuntimeDemoScene.js";
 import { SeaScene } from "./scenes/SeaScene.js";
+import { FortressScene } from "./scenes/FortressScene.js";
 import { createHUDStore, useHUD } from "../hooks/useHUD.js";
 import { HUD } from "../components/hud/HUD.jsx";
 import { GAME_EVENTS } from "./config/gameEvents.js";
@@ -13,7 +14,7 @@ import { eventBus } from "./utils/eventBus.js";
 class SandboxShipRepairScene extends PlayerRuntimeDemoScene {
     constructor() { super("ShipRepairScene"); }
 }
-const scenes = { TownScene: PlayerRuntimeDemoScene, ShipRepairScene: SandboxShipRepairScene, SeaScene };
+const scenes = { TownScene: PlayerRuntimeDemoScene, ShipRepairScene: SandboxShipRepairScene, SeaScene, FortressScene };
 
 function SandboxHud({ store, actions }) {
     const snapshot = useHUD(store);
@@ -71,7 +72,7 @@ export function SandboxTestApp() {
     const validIntegrity = integrity.trim() !== "" && Number.isFinite(Number(integrity)) && Number(integrity) > 0 && Number(integrity) <= 100;
     const actions = { pause: () => executeCommand(() => controller.pauseLevel()), resume: () => executeCommand(() => controller.resumeLevel()), exit: () => executeCommand(() => controller.destroyLevel()) };
     return <main>
-        <h1>OFF COURSE — Level 3 V0.3 Integration Check</h1>
+        <h1>OFF COURSE — Levels Integration Check</h1>
         <p>Status: {status}</p>
         <p>Arrows: steer and sail · R: bail water · SPACE: timed cannon (combat zone only) · E: anchor in berth · P: pause/resume</p>
         <GameHost scenes={scenes} onControllerReady={handleControllerReady} className="game-container" />
@@ -81,6 +82,7 @@ export function SandboxTestApp() {
             <button disabled={!controller} onClick={() => loadLevel(1)}>Load Level 1</button>
             <button disabled={!controller} onClick={() => loadLevel(2)}>Load Level 2</button>
             <button disabled={!controller || !validIntegrity} onClick={() => loadLevel(3)}>Load Level 3</button>
+            <button disabled={!controller} onClick={() => loadLevel(4)}>Load Level 4</button>
             <button disabled={!controller} onClick={() => executeCommand(() => controller.startLevel())}>Start</button>
             <button disabled={!controller} onClick={actions.pause}>Pause</button>
             <button disabled={!controller} onClick={actions.resume}>Resume</button>
