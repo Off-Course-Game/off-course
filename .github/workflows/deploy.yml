@@ -1,0 +1,72 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci && npm test
+        working-directory: server
+      - run: npm ci && npm run lint && npm test && npm run build
+        working-directory: client
+      - uses: actions/upload-artifact@v7
+        with:
+          name: client-dist
+          path: client/dist
+
+  deploy:
+    needs: test
+    # Stays off until AWS is ready: set the repository variable DEPLOY_ENABLED to "true"
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy server to Elastic Beanstalk
+        env:
+          APP: ${{ vars.EB_APPLICATION }}
+          ENVIRONMENT: ${{ vars.EB_ENVIRONMENT }}
+          BUCKET: ${{ vars.EB_ARTIFACT_BUCKET }}
+          VERSION: ${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
+        run: |
+          (cd server && zip -qr ../server.zip . -x "node_modules/*" "tests/*" ".env*")
+          aws s3 cp server.zip "s3://$BUCKET/$VERSION.zip"
+          aws elasticbeanstalk create-application-version \
+            --application-name "$APP" --version-label "$VERSION" \
+            --source-bundle S3Bucket="$BUCKET",S3Key="$VERSION.zip"
+          aws elasticbeanstalk update-environment \
+            --environment-name "$ENVIRONMENT" --version-label "$VERSION"
+          aws elasticbeanstalk wait environment-updated --environment-names "$ENVIRONMENT"
+          DEPLOYED=$(aws elasticbeanstalk describe-environments --environment-names "$ENVIRONMENT" \
+            --query 'Environments[0].VersionLabel' --output text)
+          test "$DEPLOYED" = "$VERSION"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-dist
+          path: client-dist
+
+      - name: Deploy client to S3 and CloudFront
+        run: |
+          aws s3 sync client-dist "s3://${{ vars.CLIENT_BUCKET }}" --delete
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_ID }}" --paths "/*"
