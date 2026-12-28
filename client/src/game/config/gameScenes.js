@@ -1,5 +1,6 @@
 import { BaseScene } from "../scenes/BaseScene.js";
 import { ShipRepairScene } from "../scenes/ShipRepairScene.js";
+import { SeaScene } from "../scenes/SeaScene.js";
 import { FortressScene } from "../scenes/FortressScene.js";
 import { LEVEL_REGISTRY } from "./levelRegistry.js";
 import { CaveScene } from "../scenes/CaveScene.js";
@@ -27,6 +28,7 @@ const PLACEHOLDER_SCENES = Object.fromEntries(
 export const GAME_SCENES = {
     ...PLACEHOLDER_SCENES,
     ShipRepairScene,
+    SeaScene,
     FortressScene,
     CaveScene,
 };

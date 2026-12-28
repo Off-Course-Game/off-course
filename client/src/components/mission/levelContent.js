@@ -39,15 +39,16 @@ const LEVEL_CONTENT = {
     3: {
         title: 'Into the Unknown',
         briefing:
-            'The ship is ready. Navigate through the dangers, reach the island and drop anchor.',
+            'The ship is ready. Fight past the pirates, unlock the harbor gate and drop anchor.',
         objective:
-            'Reach the island safely.',
+            'Sink 2 pirate ships, find 3 golden keys and reach the harbor.',
         instructions: [
-            'Navigate the ship through open waters.',
-            'Avoid rocks, whirlpools and shipwrecks.',
-            'Evade enemy attacks or defend your ship.',
-            'Protect the ship from damage.',
-            'Reach the island and drop anchor.',
+            'Arrows steer. Hold Shift for full sails.',
+            'Avoid rocks, mines and parachutes.',
+            'Face the giant waves. Hold R to bail.',
+            'Space fires. Pirates sink after 2 hits.',
+            'Find 3 golden keys to open the gate.',
+            'In the berth, press E to drop anchor.',
         ],
     },
 
