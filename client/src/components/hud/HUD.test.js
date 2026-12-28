@@ -98,6 +98,8 @@ describe("B03 - HUD configuration and store", () => {
             "cannonStatus"
         ]],
         [4, [
+            "lives",
+            "mapDirection",
             "detectionStatus",
             "mapCollected"
         ]],

@@ -4,15 +4,17 @@ import { createRoot } from "react-dom/client";
 import { GameHost } from "./components/GameHost.jsx";
 
 import { PlayerRuntimeDemoScene } from "./scenes/PlayerRuntimeDemoScene.js";
+import { FortressScene } from "./scenes/FortressScene.js";
 
 class SandboxShipRepairScene extends PlayerRuntimeDemoScene {
-    constructor() {
-        super("ShipRepairScene");
-    }
+  constructor() {
+    super("ShipRepairScene");
+  }
 }
 const scenes = {
   TownScene: PlayerRuntimeDemoScene,
   ShipRepairScene: SandboxShipRepairScene,
+  FortressScene: FortressScene,
 };
 
 export function SandboxTestApp() {
@@ -114,6 +116,19 @@ export function SandboxTestApp() {
           }
         >
           Load Level 2
+        </button>
+        <button
+          disabled={!controller}
+          onClick={() =>
+            executeCommand(() =>
+              controller.loadLevel({
+                levelId: 4,
+                initialData: {},
+              }),
+            )
+          }
+        >
+          Load Level 4
         </button>
 
         <button

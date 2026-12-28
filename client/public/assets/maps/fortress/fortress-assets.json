@@ -1,0 +1,389 @@
+{
+  "grass": {
+    "image": "../../tilesets/fortress/terrain/grass.png",
+    "width": 128,
+    "height": 64,
+    "source": "01-Terrain/SBS-Floor-Tiles/SBS - Isometric Floor Tiles - Small 128x64/Small 128x64/Exterior/Grass/Floor_Grass_01-128x64.png",
+    "crop": [
+      0,
+      0,
+      128,
+      64
+    ]
+  },
+  "dirt": {
+    "image": "../../tilesets/fortress/terrain/dirt.png",
+    "width": 128,
+    "height": 64,
+    "source": "01-Terrain/SBS-Floor-Tiles/SBS - Isometric Floor Tiles - Small 128x64/Small 128x64/Exterior/Dry/Floor_Dry_01-128x64.png",
+    "crop": [
+      0,
+      0,
+      128,
+      64
+    ]
+  },
+  "sand": {
+    "image": "../../tilesets/fortress/terrain/sand.png",
+    "width": 128,
+    "height": 64,
+    "source": "01-Terrain/SBS-Floor-Tiles/SBS - Isometric Floor Tiles - Small 128x64/Small 128x64/Exterior/Dry/Floor_Dry_01-128x64.png",
+    "crop": [
+      256,
+      0,
+      128,
+      64
+    ]
+  },
+  "grass2": {
+    "image": "../../tilesets/fortress/terrain/grass2.png",
+    "width": 128,
+    "height": 64,
+    "source": "01-Terrain/SBS-Floor-Tiles/SBS - Isometric Floor Tiles - Small 128x64/Small 128x64/Exterior/Grass/Floor_Grass_01-128x64.png",
+    "crop": [
+      0,
+      64,
+      128,
+      64
+    ]
+  },
+  "dirt2": {
+    "image": "../../tilesets/fortress/terrain/dirt2.png",
+    "width": 128,
+    "height": 64,
+    "source": "01-Terrain/SBS-Floor-Tiles/SBS - Isometric Floor Tiles - Small 128x64/Small 128x64/Exterior/Dry/Floor_Dry_01-128x64.png",
+    "crop": [
+      0,
+      64,
+      128,
+      64
+    ]
+  },
+  "water": {
+    "image": "../../tilesets/fortress/terrain/water.png",
+    "width": 128,
+    "height": 64,
+    "source": "01-Terrain/Grassland/water_v01.png",
+    "crop": null
+  },
+  "house": {
+    "image": "../../tilesets/fortress/environment/house.png",
+    "width": 398,
+    "height": 420,
+    "source": "02-Buildings/Building-Pack-02/building_pack_02_single/building_1/128x64_no_shadow/building1_128x64_no_shadow_00.png",
+    "crop": null
+  },
+  "hut": {
+    "image": "../../tilesets/fortress/environment/hut.png",
+    "width": 357,
+    "height": 296,
+    "source": "02-Buildings/Building-Pack-03/building_pack_03_single/building_3/128x64_no_shadow/b3_128x64_no_shadow_00.png",
+    "crop": null
+  },
+  "hall": {
+    "image": "../../tilesets/fortress/environment/hall.png",
+    "width": 377,
+    "height": 420,
+    "source": "02-Buildings/Building-Pack-02/building_pack_02_single/building_2/128x64_no_shadow/building2_128x64_no_shadow_00.png",
+    "crop": null
+  },
+  "palm": {
+    "image": "../../tilesets/fortress/environment/palm.png",
+    "width": 289,
+    "height": 420,
+    "source": "03-Nature/PalmTrees/PalmTrees/Pirates!_PalmTree_sprites and source/Pirates!_PalmTree_sprites/Pirates!_PalmTree01/Pirates!_PalmTree01_sprite01.png",
+    "crop": null
+  },
+  "palm2": {
+    "image": "../../tilesets/fortress/environment/palm2.png",
+    "width": 238,
+    "height": 420,
+    "source": "03-Nature/PalmTrees/PalmTrees/Pirates!_PalmTree_sprites and source/Pirates!_PalmTree_sprites/Pirates!_PalmTree02/Pirates!_PalmTree02_sprite01.png",
+    "crop": null
+  },
+  "palm3": {
+    "image": "../../tilesets/fortress/environment/palm3.png",
+    "width": 331,
+    "height": 420,
+    "source": "03-Nature/PalmTrees/PalmTrees/Pirates!_PalmTree_sprites and source/Pirates!_PalmTree_sprites/Pirates!_PalmTree03/Pirates!_PalmTree03_sprite01.png",
+    "crop": null
+  },
+  "tent1": {
+    "image": "../../tilesets/fortress/environment/tent1.png",
+    "width": 256,
+    "height": 218,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_2x2.png",
+    "crop": [
+      0,
+      0,
+      256,
+      256
+    ]
+  },
+  "tent2": {
+    "image": "../../tilesets/fortress/environment/tent2.png",
+    "width": 256,
+    "height": 222,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_2x2.png",
+    "crop": [
+      512,
+      256,
+      256,
+      256
+    ]
+  },
+  "tent3": {
+    "image": "../../tilesets/fortress/environment/tent3.png",
+    "width": 256,
+    "height": 185,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_2x2.png",
+    "crop": [
+      256,
+      512,
+      256,
+      256
+    ]
+  },
+  "tent4": {
+    "image": "../../tilesets/fortress/environment/tent4.png",
+    "width": 256,
+    "height": 233,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_2x2.png",
+    "crop": [
+      1024,
+      256,
+      256,
+      256
+    ]
+  },
+  "fire": {
+    "image": "../../tilesets/fortress/environment/fire.png",
+    "width": 159,
+    "height": 104,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_2x2.png",
+    "crop": [
+      512,
+      768,
+      256,
+      256
+    ]
+  },
+  "tripod": {
+    "image": "../../tilesets/fortress/environment/tripod.png",
+    "width": 256,
+    "height": 253,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_2x2.png",
+    "crop": [
+      0,
+      1024,
+      256,
+      256
+    ]
+  },
+  "barrels": {
+    "image": "../../tilesets/fortress/environment/barrels.png",
+    "width": 73,
+    "height": 84,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      256,
+      256,
+      128,
+      128
+    ]
+  },
+  "barrel": {
+    "image": "../../tilesets/fortress/environment/barrel.png",
+    "width": 54,
+    "height": 77,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      384,
+      384,
+      128,
+      128
+    ]
+  },
+  "crate": {
+    "image": "../../tilesets/fortress/environment/crate.png",
+    "width": 59,
+    "height": 95,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      640,
+      512,
+      128,
+      128
+    ]
+  },
+  "crates": {
+    "image": "../../tilesets/fortress/environment/crates.png",
+    "width": 110,
+    "height": 69,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      512,
+      512,
+      128,
+      128
+    ]
+  },
+  "sack": {
+    "image": "../../tilesets/fortress/environment/sack.png",
+    "width": 52,
+    "height": 49,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      128,
+      0,
+      128,
+      128
+    ]
+  },
+  "pot": {
+    "image": "../../tilesets/fortress/environment/pot.png",
+    "width": 25,
+    "height": 28,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      256,
+      128,
+      128,
+      128
+    ]
+  },
+  "box": {
+    "image": "../../tilesets/fortress/environment/box.png",
+    "width": 62,
+    "height": 61,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      0,
+      384,
+      128,
+      128
+    ]
+  },
+  "basket": {
+    "image": "../../tilesets/fortress/environment/basket.png",
+    "width": 42,
+    "height": 48,
+    "source": "04-Props/Medieval-Props/medieval_props_sheets/medieval_props_128x64_no_shadow.png",
+    "crop": [
+      256,
+      512,
+      128,
+      128
+    ]
+  },
+  "weapon": {
+    "image": "../../tilesets/fortress/environment/weapon.png",
+    "width": 128,
+    "height": 107,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_1x1.png",
+    "crop": [
+      640,
+      0,
+      128,
+      256
+    ]
+  },
+  "torch": {
+    "image": "../../tilesets/fortress/environment/torch.png",
+    "width": 127,
+    "height": 90,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_1x1.png",
+    "crop": [
+      1152,
+      512,
+      128,
+      256
+    ]
+  },
+  "wood": {
+    "image": "../../tilesets/fortress/environment/wood.png",
+    "width": 128,
+    "height": 189,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_1x1.png",
+    "crop": [
+      1664,
+      768,
+      128,
+      256
+    ]
+  },
+  "supply": {
+    "image": "../../tilesets/fortress/environment/supply.png",
+    "width": 121,
+    "height": 222,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_1x1.png",
+    "crop": [
+      768,
+      1280,
+      128,
+      256
+    ]
+  },
+  "bundle": {
+    "image": "../../tilesets/fortress/environment/bundle.png",
+    "width": 128,
+    "height": 74,
+    "source": "04-Props/Props-Tilesets/props_tilesets/props_1x1.png",
+    "crop": [
+      0,
+      1536,
+      128,
+      256
+    ]
+  },
+  "bush": {
+    "image": "../../tilesets/fortress/environment/bush.png",
+    "width": 58,
+    "height": 44,
+    "source": "01-Terrain/Grassland/grassland_1x1.png",
+    "crop": [
+      896,
+      1792,
+      128,
+      256
+    ]
+  },
+  "bush2": {
+    "image": "../../tilesets/fortress/environment/bush2.png",
+    "width": 91,
+    "height": 50,
+    "source": "01-Terrain/Grassland/grassland_1x1.png",
+    "crop": [
+      256,
+      2048,
+      128,
+      256
+    ]
+  },
+  "rock": {
+    "image": "../../tilesets/fortress/environment/rock.png",
+    "width": 128,
+    "height": 222,
+    "source": "01-Terrain/Grassland/grassland_1x1.png",
+    "crop": [
+      256,
+      1536,
+      128,
+      256
+    ]
+  },
+  "wallX": {
+    "image": "../../tilesets/fortress/environment/wallX.png",
+    "width": 260,
+    "height": 420,
+    "source": "04-Props/Pirate-WoodWalls/Pirates!_WoodWalls_sprites and source/Pirates!_WoodWalls_sprites/Pirates!_WoodWalls_straight_sprite02.png",
+    "crop": null
+  },
+  "wallY": {
+    "image": "../../tilesets/fortress/environment/wallY.png",
+    "width": 260,
+    "height": 420,
+    "source": "04-Props/Pirate-WoodWalls/Pirates!_WoodWalls_sprites and source/Pirates!_WoodWalls_sprites/Pirates!_WoodWalls_straight_sprite01.png",
+    "crop": null
+  }
+}
