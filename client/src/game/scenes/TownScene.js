@@ -2,6 +2,10 @@ import { loadPlayerAssets } from "../utils/playerAssets.js";
 import { createPlayerRuntime } from "../systems/playerRuntime.js";
 import { BaseScene } from "./BaseScene.js";
 import {
+    loadTownVisualAssets, getTownPaddingGid,
+    renderTownDressing, resolveTownVisualAsset
+} from "../visuals/townVisualsV11.js";
+import {
     loadPirateAssets,
     createPirateAnimations
 } from "../utils/pirateAssets.js";
@@ -96,6 +100,7 @@ export class TownScene extends BaseScene {
 
 
     preload() {
+        loadTownVisualAssets(this);
         loadPlayerAssets(this);
         loadPirateAssets(this);
 
@@ -159,7 +164,7 @@ export class TownScene extends BaseScene {
 
     resolveAssetUrl(relativePath) {
         return new URL(
-            relativePath,
+            resolveTownVisualAsset(relativePath),
             new URL(MAP_URL, window.location.origin)
         ).pathname;
     }
@@ -172,6 +177,7 @@ export class TownScene extends BaseScene {
         this.renderVisualPadding(map);
         this.renderGround(map);
         this.renderEnvironment(map);
+        renderTownDressing(this, map);
 
         this.createTownPlayer(map);
 
@@ -554,7 +560,8 @@ export class TownScene extends BaseScene {
 
                     const sourceY = mirror(y, map.height);
                     const index = sourceY * map.width + sourceX;
-                    const gid = water.data[index] || ground.data[index];
+                    const fallbackGid = water.data[index] || ground.data[index];
+                    const gid = getTownPaddingGid(map, x, y, fallbackGid);
                     if (!gid) continue;
 
                     const tileset = atlases.findLast(item =>
