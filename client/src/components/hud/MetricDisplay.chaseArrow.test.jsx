@@ -44,8 +44,11 @@ describe("MetricDisplay chase arrow", () => {
     it("preserves the existing compass display by default", () => {
         render(
             <MetricDisplay
-                definition={compassDefinition}
-                value={90}
+                definition={{
+                    metricId: "chaseDirection",
+                    type: "compass",
+                    label: "Compass"
+                }} value={90}
             />
         );
 

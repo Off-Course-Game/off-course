@@ -40,6 +40,13 @@ const HUD_CONFIG = {
     ],
 
     2: [
+        {
+            metricId: "lives",
+            label: "Lives",
+            type: METRIC_TYPES.TEXT,
+            // Each character of the value is drawn as its picture.
+            symbols: { "♥": "hud-icon-heart.png", "♡": "hud-icon-heart-empty.png" }
+        },
         SHIP_INTEGRITY,
         {
             metricId: "waterLevel",
@@ -75,7 +82,7 @@ const HUD_CONFIG = {
             min: 0,
             max: 100,
             unit: "%",
-            icon: "hud-icon-hammer.png"
+            icon: "hud-icon-repair.png"
         }
     ],
 
@@ -97,6 +104,18 @@ const HUD_CONFIG = {
 
     4: [
         {
+            metricId: "lives",
+            label: "Lives",
+            type: METRIC_TYPES.TEXT,
+            symbols: { "\u2665": "hud-icon-heart.png", "\u2661": "hud-icon-heart-empty.png" }
+        },
+        {
+            metricId: "mapDirection",
+            label: "Map",
+            type: METRIC_TYPES.TEXT,
+            icon: "hud-icon-compass.png"
+        },
+        {
             metricId: "detectionStatus",
             label: "Detection Status",
             type: METRIC_TYPES.TEXT,
@@ -110,29 +129,7 @@ const HUD_CONFIG = {
         }
     ],
 
-    5: [
-        {
-            metricId: "puzzlesSolved",
-            label: "Puzzles Solved",
-            type: METRIC_TYPES.COUNTER,
-            icon: "hud-icon-puzzle.png"
-        },
-        {
-            metricId: "puzzleProgress",
-            label: "Puzzle Progress",
-            type: METRIC_TYPES.PROGRESS,
-            min: 0,
-            max: 100,
-            unit: "%",
-            icon: "hud-icon-puzzle.png"
-        },
-        {
-            metricId: "treasureReady",
-            label: "Treasure Ready",
-            type: METRIC_TYPES.STATUS,
-            icon: "hud-icon-treasure.png"
-        }
-    ]
+    5: []
 };
 
 /**

@@ -16,7 +16,7 @@ import {
     createPirateChaseSystem
 } from "../systems/pirateChaseSystem.js";
 import { createInteractionSystem } from "../systems/interactionSystem.js";
-import { createProjectileSystem } from "../systems/projectileSystem.js";
+import { createProjectileSystem } from "../systems/townProjectileSystem.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 import { MetricSystem } from "../systems/MetricSystem.js";
 import { getHudConfig } from "../config/hudConfig.js";
@@ -362,7 +362,7 @@ export class TownScene extends BaseScene {
                 object.y / map.tileheight
             );
 
-            const sprite = this.add.image(
+            this.add.image(
                 position.x,
                 position.y,
                 `town-object-${object.gid}`

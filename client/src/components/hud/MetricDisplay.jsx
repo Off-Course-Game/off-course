@@ -4,6 +4,12 @@ import { METRIC_TYPES } from "../../game/config/hudConfig.js";
 const HUD_ASSET_PATH =
     `${import.meta.env.BASE_URL}assets/ui/hud/`;
 
+if (typeof Image !== "undefined") {
+    ["hud-icon-heart.png", "hud-icon-heart-empty.png"].forEach((name) => {
+        new Image().src = `${HUD_ASSET_PATH}${name}`;
+    });
+}
+
 const COMPASS_DIRECTIONS = [
     "N", "NE", "E", "SE",
     "S", "SW", "W", "NW"
@@ -176,6 +182,20 @@ function MetricValue({
             );
 
         case METRIC_TYPES.TEXT:
+            if (definition.symbols) {
+                return (
+                    <span className="hud-symbols" role="img" aria-label={value}>
+                        {[...value].map((symbol, index) => (
+                            <MetricIcon
+                                key={index}
+                                icon={definition.symbols[symbol]}
+                                className="hud-symbols__icon"
+                            />
+                        ))}
+                    </span>
+                );
+            }
+
             return (
                 <span className="hud-metric__value hud-metric__value--text">
                     {value}
@@ -204,6 +224,26 @@ function MetricValue({
                 );
             }
 
+            // The Level 3 compass is a navigation arrow, not a raw angle readout.
+            // Keep the numeric compass contract and the legacy rendering for other metrics.
+            if (definition.metricId === "compassHeading") {
+                return (
+                    <svg
+                        viewBox="0 0 44 44"
+                        width="38"
+                        height="38"
+                        role="img"
+                        aria-label="Direction to the destination"
+                        style={{ display: "block", maxWidth: "100%" }}
+                    >
+                        <circle cx="22" cy="22" r="20" fill="#143d43" stroke="#c8a663" strokeWidth="1.5" />
+                        <g transform={`rotate(${value} 22 22)`}>
+                            <path d="M22 4 L32 34 L22 28 L12 34 Z" fill="#f8d58b" stroke="#76542c" strokeWidth="1.2" />
+                            <path d="M22 4 L22 28 L12 34 Z" fill="#b98949" />
+                        </g>
+                    </svg>
+                );
+            }
             return (
                 <span className="hud-metric__value hud-metric__value--text">
                     {formatCompass(value)} {value}°
@@ -229,14 +269,15 @@ export function MetricDisplay({
     return (
         <div
             className={
-                `hud-metric${definition.icon
-                    ? ""
-                    : " hud-metric--no-icon"
+                `hud-metric${
+                    definition.icon && definition.metricId !== "compassHeading"
+                        ? ""
+                        : " hud-metric--no-icon"
                 }`
             }
             data-metric={definition.metricId}
         >
-            <MetricIcon icon={definition.icon} />
+            {definition.metricId !== "compassHeading" && <MetricIcon icon={definition.icon} />}
 
             <div className="hud-metric__info">
                 <span className="hud-metric__label">

@@ -26,6 +26,13 @@ const FAILURE_MESSAGES = new Map([
     },
   ],
   [
+    'PLAYER_INJURED',
+    {
+      levelId: 2,
+      message: 'You were too badly injured to carry on!',
+    },
+  ],
+  [
     'SHIP_DESTROYED',
     {
       levelId: 3,

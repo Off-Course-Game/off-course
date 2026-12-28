@@ -7,11 +7,13 @@ export default function LevelInstructions({
   isReady = false,
   onStart,
   onBack,
-  controls = [],
+  controls,
   readOnly = false,
   busy = false,
 }) {
   const content = getLevelContent(levelId);
+  // Each level lists its own keys; a caller may still pass a different set.
+  const keys = controls ?? content?.controls ?? [];
 
   return (
     <div className={styles.overlay}>
@@ -61,12 +63,12 @@ export default function LevelInstructions({
               </ol>
             </section>
 
-            {controls.length > 0 && (
+            {keys.length > 0 && (
               <section className={styles.controls}>
                 <h2>Controls</h2>
 
                 <dl>
-                  {controls.map(({ key, action }) => (
+                  {keys.map(({ key, action }) => (
                     <div key={`${key}-${action}`} className={styles.controlRow}>
                       <dt className={styles.keys}>
                         {key === "Arrow Keys" ? (

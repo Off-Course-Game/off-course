@@ -80,6 +80,7 @@ describe("B03 - HUD configuration and store", () => {
             "chaseDirection"
         ]],
         [2, [
+            "lives",
             "shipIntegrity",
             "waterLevel",
             "shipReady",
@@ -93,14 +94,12 @@ describe("B03 - HUD configuration and store", () => {
             "cannonStatus"
         ]],
         [4, [
+            "lives",
+            "mapDirection",
             "detectionStatus",
             "mapCollected"
         ]],
-        [5, [
-            "puzzlesSolved",
-            "puzzleProgress",
-            "treasureReady"
-        ]]
+        [5, []]
     ])("loads Stage %i through the HUD store", (levelId, ids) => {
 
         load(levelId);

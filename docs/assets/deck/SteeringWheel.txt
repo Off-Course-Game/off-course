@@ -1,0 +1,19 @@
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Ship Steering Helm (Vector+Sprite)
+Creator: hc
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/ship-steering-helm-vectorsprite
+Source checked: 2026-12-02
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+steerwheel.svg; steerwheel.png; steerwheel32.png; steerwheel64.png
+
+Permissions: Use, modification and redistribution, including a shared/public GitHub repository and browser-game deployment, subject to the selected license terms.
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Optional credit: hackcraft.de and OpenGameArt.org.
+
+This is project documentation of the original license, not a new license or a grant of rights. Keep all original LICENSE, README, CREDITS and copyright notices. Verify that local files match the source and reconcile any conflicting notices before distribution. Do not extend this license to unrelated files in this folder. Record future changes in ASSET_CREDITS.md.

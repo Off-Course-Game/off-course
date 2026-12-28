@@ -7,7 +7,9 @@ import { toGameProgressDTO } from "../src/utils/gameProgressDto.js";
 import { LEVEL_COMPLETION_RULES } from "../src/config/levelCompletionRules.js";
 
 // Test-only data: not the approved gameplay thresholds.
-const RULES = Object.freeze({ level1MinimumScore: 100, level5RequiredPuzzles: 3 });
+const RULES = Object.freeze({
+    level1MinimumScore: 100
+});
 const USER_A = "000000000000000000000001";
 const USER_B = "000000000000000000000002";
 const INPUTS = {
@@ -15,7 +17,7 @@ const INPUTS = {
     2: { metrics: { shipIntegrity: 85.5, waterLevel: 10, shipReady: true }, shipState: { shipIntegrity: 85.5 } },
     3: { metrics: { shipIntegrity: 40 } },
     4: { metrics: { mapCollected: true } },
-    5: { metrics: { puzzlesSolved: 3, puzzleProgress: 100, treasureReady: true } }
+    5: { metrics: { objectiveCompleted: true } }
 };
 
 function initial(userId) {
@@ -84,19 +86,55 @@ test("rejects wrong types, out-of-range values, unsuccessful flags", () => {
     for (const [id, key, value] of [[1, "score", "100"], [1, "stones", -1], [1, "score", NaN],
     [2, "shipReady", false], [2, "waterLevel", 101], [2, "shipIntegrity", 0], [3, "shipIntegrity", 0],
     [3, "shipIntegrity", Infinity], [4, "mapCollected", 1], [4, "mapCollected", false],
-    [5, "puzzlesSolved", 1.5], [5, "puzzleProgress", 99], [5, "treasureReady", false]]) {
+    [5, "objectiveCompleted", false],
+    [5, "objectiveCompleted", 1],
+    [5, "objectiveCompleted", "true"]]) {
         assert.equal(validateLevelCompletionInput(id, { ...INPUTS[id], metrics: { ...INPUTS[id].metrics, [key]: value } }).isValid, false);
     }
 });
-test("rule validation enforces score minimum and exact puzzle count", () => {
-    assert.equal(validateCompletionRules(1, { score: 99 }, RULES).errors.length, 1);
-    assert.equal(validateCompletionRules(1, { score: 100 }, RULES).errors.length, 0);
-    assert.equal(validateCompletionRules(1, { score: 101 }, RULES).errors.length, 0);
-    for (const n of [2, 4]) assert.equal(validateCompletionRules(5, { puzzlesSolved: n }, RULES).errors.length, 1);
-    assert.equal(validateCompletionRules(5, { puzzlesSolved: 3 }, RULES).errors.length, 0);
+test("rule validation enforces score minimum and objective completion", () => {
+    assert.equal(
+        validateCompletionRules(1, { score: 99 }, RULES).errors.length,
+        1
+    );
+
+    assert.equal(
+        validateCompletionRules(1, { score: 100 }, RULES).errors.length,
+        0
+    );
+
+    assert.equal(
+        validateCompletionRules(1, { score: 101 }, RULES).errors.length,
+        0
+    );
+
+    assert.equal(
+        validateCompletionRules(
+            5,
+            { objectiveCompleted: false },
+            RULES
+        ).errors.length,
+        1
+    );
+
+    assert.equal(
+        validateCompletionRules(
+            5,
+            { objectiveCompleted: true },
+            RULES
+        ).errors.length,
+        0
+    );
+
     for (const invalid of [null, undefined, "100", -1, 1.5, Infinity]) {
-        assert.equal(validateCompletionRules(1, { score: 100 }, { level1MinimumScore: invalid }).configured, false);
-        assert.equal(validateCompletionRules(5, { puzzlesSolved: 3 }, { level5RequiredPuzzles: invalid }).configured, false);
+        assert.equal(
+            validateCompletionRules(
+                1,
+                { score: 100 },
+                { level1MinimumScore: invalid }
+            ).configured,
+            false
+        );
     }
 });
 test("production stage 1 requires at least 300 points", () => {
@@ -138,10 +176,6 @@ test("pending production rules fail closed; no write", async () => {
     } else {
         assert.equal(validateCompletionRules(1, { score: LEVEL_COMPLETION_RULES.level1MinimumScore }, LEVEL_COMPLETION_RULES).configured, true);
     }
-    const fixture = setup({ ...RULES, level5RequiredPuzzles: null });
-    for (let id = 1; id < 5; id++) await fixture.complete(USER_A, String(id), INPUTS[id]);
-    await rejectCode(fixture.complete(USER_A, "5", INPUTS[5]), "SERVICE_UNAVAILABLE", 503);
-    assert.equal(fixture.count(), 4);
 });
 
 const invalidRuleValues = [
@@ -167,10 +201,7 @@ test("stage 1 missing or invalid rules fail closed before any write", async () =
         const before = structuredClone(fixture.rows);
 
         const complete = createLevelCompletionService({
-            rules: {
-                level5RequiredPuzzles: RULES.level5RequiredPuzzles,
-                ...config
-            },
+            rules: config,
             repository: {
                 ...fixture.repository,
                 async commitCompletion() {
@@ -190,61 +221,34 @@ test("stage 1 missing or invalid rules fail closed before any write", async () =
     }
 });
 
-test("stage 5 missing or invalid rules fail closed before any write", async () => {
+test("stage 5 completes without a numeric completion rule", async () => {
     const fixture = setup();
 
     for (let id = 1; id < 5; id++) {
         await fixture.complete(USER_A, String(id), INPUTS[id]);
     }
 
-    assert.equal(fixture.rows.get(USER_A).currentLevel, 5);
-    assert.equal(fixture.rows.get(USER_A).gameCompleted, false);
     assert.equal(fixture.count(), 4);
 
-    const before = structuredClone(fixture.rows);
+    const complete = createLevelCompletionService({
+        rules: {},
+        repository: fixture.repository
+    });
 
-    const invalidConfigs = [
-        {},
-        ...invalidRuleValues.map(value => ({
-            level5RequiredPuzzles: value
-        }))
-    ];
+    const progress = await complete(USER_A, "5", INPUTS[5]);
 
-    for (const config of invalidConfigs) {
-        const complete = createLevelCompletionService({
-            rules: {
-                level1MinimumScore: RULES.level1MinimumScore,
-                ...config
-            },
-            repository: {
-                ...fixture.repository,
-                async commitCompletion() {
-                    assert.fail("Invalid stage 5 rule must not attempt a write");
-                }
-            }
-        });
-
-        await rejectCode(
-            complete(USER_A, "5", INPUTS[5]),
-            "SERVICE_UNAVAILABLE",
-            503
-        );
-
-        assert.equal(fixture.count(), 4);
-        assert.deepEqual(fixture.rows, before);
-    }
+    assert.equal(progress.gameCompleted, true);
+    assert.equal(progress.currentLevel, 5);
+    assert.deepEqual(progress.completedLevels, [1, 2, 3, 4, 5]);
+    assert.equal(fixture.count(), 5);
 });
 
-test("stage 5 rejects incorrect puzzle counts before any write", async () => {
+test("stage 5 rejects an invalid or incomplete objective before any write", async () => {
     const fixture = setup();
 
     for (let id = 1; id < 5; id++) {
         await fixture.complete(USER_A, String(id), INPUTS[id]);
     }
-
-    assert.equal(fixture.rows.get(USER_A).currentLevel, 5);
-    assert.equal(fixture.rows.get(USER_A).gameCompleted, false);
-    assert.equal(fixture.count(), 4);
 
     const before = structuredClone(fixture.rows);
 
@@ -252,24 +256,34 @@ test("stage 5 rejects incorrect puzzle counts before any write", async () => {
         rules: RULES,
         repository: {
             ...fixture.repository,
+
             async commitCompletion() {
-                assert.fail("Incorrect puzzle count must not attempt a write");
+                assert.fail(
+                    "Invalid objective must not attempt a write"
+                );
             }
         }
     });
 
-    for (const puzzlesSolved of [
-        RULES.level5RequiredPuzzles - 1,
-        RULES.level5RequiredPuzzles + 1
-    ]) {
+    const invalidMetrics = [
+        {},
+        { objectiveCompleted: false },
+        { objectiveCompleted: 1 },
+        { objectiveCompleted: "true" },
+        {
+            puzzlesSolved: 3,
+            puzzleProgress: 100,
+            treasureReady: true
+        },
+        {
+            objectiveCompleted: true,
+            puzzlesSolved: 4
+        }
+    ];
+
+    for (const metrics of invalidMetrics) {
         await rejectCode(
-            complete(USER_A, "5", {
-                ...INPUTS[5],
-                metrics: {
-                    ...INPUTS[5].metrics,
-                    puzzlesSolved
-                }
-            }),
+            complete(USER_A, "5", { metrics }),
             "VALIDATION_ERROR",
             400
         );
