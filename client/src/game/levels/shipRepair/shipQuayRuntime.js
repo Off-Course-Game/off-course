@@ -263,13 +263,6 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         c.drawImage(duck ? crouchSheet : im[anim], a.x, a.y, a.w, a.h, -size * f.pivot.x, -size * f.pivot.y, size, size);
         c.restore();
     }
-    function box(text, y = H - 34 - (scene.view?.bottom ?? 0)) {
-        c.font = "bold 16px Georgia"; c.textAlign = "center"; c.textBaseline = "middle";
-        const w = c.measureText(text).width + 40;
-        c.fillStyle = "#10222bf0"; c.beginPath(); c.roundRect((W - w) / 2, y - 18, w, 36, 10); c.fill();
-        c.strokeStyle = "#dfb575"; c.lineWidth = 1; c.stroke();
-        c.fillStyle = "#ffe7b8"; c.fillText(text, W / 2, y + 1);
-    }
     function hint() {
         const ahead = (u, d = 320) => u - state.x > -20 && u - state.x < d;
         if (layout.crates.some(u => ahead(u))) return "Press Space to jump over the crates";
@@ -296,10 +289,6 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         c.beginPath(); c.moveTo(-8, -20); c.lineTo(8, -20); c.lineTo(8, -4); c.lineTo(17, -4); c.lineTo(0, 16); c.lineTo(-17, -4); c.lineTo(-8, -4); c.closePath();
         c.fillStyle = gold; c.strokeStyle = ink; c.lineWidth = 3; c.stroke(); c.fill();
         c.restore();
-    }
-    function drawFailure() {
-        c.fillStyle = "#06141acc"; c.fillRect(0, 0, W, H);
-        box("Out of hearts!", H / 2);
     }
     const ocean = c.createPattern(rectified(sea, 768, 384, 0, 0, 480), "repeat");
     function render() {
@@ -337,7 +326,7 @@ export function createQuayRuntime({ scene, context: c, images: im, atlas, input,
         for (let u = 70; u < END; u += 430) if (visible(u)) sprite(c, "bollard", u + skew(PIER_DEPTH), ground(u + skew(PIER_DEPTH), PIER_DEPTH - 2), .8);
         c.restore();
         if (state.started && !state.boarded) {
-            if (state.failedAt) drawFailure(); else drawGuide();
+            if (!state.failedAt) drawGuide();
             scene.setHint?.(state.failedAt ? null : hint());
         }
     }
