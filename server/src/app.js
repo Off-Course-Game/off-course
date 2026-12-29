@@ -11,6 +11,7 @@ import levelCompletionRoutes from "./routes/levelCompletionRoutes.js";
 import gameProgressRoutes from "./routes/gameProgressRoutes.js";
 
 const app = express();
+app.disable("x-powered-by");
 
 app.use(cors({
     origin: (requestOrigin, callback) => {
