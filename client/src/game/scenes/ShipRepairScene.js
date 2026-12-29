@@ -202,7 +202,6 @@ export class ShipRepairScene extends BaseScene {
                 isDuckHeld: () => duckKey.isDown && isGameFocused(),
                 onCollect: state => this.publishQuayMetrics(state),
                 onBoard: () => { this.boardPending = true; },
-                // Out of hearts: the game's failure screen offers a new attempt.
                 onFail: () => this.emitGameEvent(GAME_EVENTS.LEVEL_FAILED, { reason: "PLAYER_INJURED" })
             });
             metrics.setMetric("shipReady", false); // sails and departure still pending
