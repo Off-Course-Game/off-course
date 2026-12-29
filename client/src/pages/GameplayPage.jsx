@@ -30,6 +30,7 @@ function GameplayLevel({ levelId }) {
 
   const savingRef = useRef(false);
   const handledAttempt = useRef(null);
+  const introSeen = useRef(false);
 
   const { progress, levelStatuses, saveCompletedLevel } = useProgress();
 
@@ -155,6 +156,7 @@ function GameplayLevel({ levelId }) {
       levelId={stage.id}
       shipIntegrity={progress.shipState?.shipIntegrity}
       onOutcome={handleOutcome}
+      introSeenRef={introSeen}
     />
   );
 }

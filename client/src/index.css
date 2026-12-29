@@ -51,3 +51,8 @@ textarea,
 select {
   font: inherit;
 }
+
+/* Level cinematics: only the world, the captions and Skip stay on screen. */
+.gameplay-screen.is-cinematic > :not(.game-stage-host):not(.cinematic-overlay) {
+  visibility: hidden;
+}

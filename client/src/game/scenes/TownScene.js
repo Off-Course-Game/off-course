@@ -29,6 +29,8 @@ import {
     MAP_COLLECTION_OBJECTIVE
 } from "../config/townGuidancePresentation.js";
 
+import { playTownIntro, playTownOutro } from "../cinematics/townCinematics.js";
+
 const MAP_KEY = "town-map";
 const MAP_URL = "/assets/maps/town/town.json";
 const VISUAL_PADDING = 10;
@@ -96,6 +98,7 @@ export class TownScene extends BaseScene {
         this.mapCollected = false;
         this.mapDropped = false;
         this.droppedMap = null;
+        this.outroPlaying = false;
     }
 
 
@@ -188,6 +191,7 @@ export class TownScene extends BaseScene {
         this.mapCollected = false;
         this.mapDropped = false;
         this.droppedMap = null;
+        this.outroPlaying = false;
         this.lastGuidanceUpdateTime = null;
 
         this.createTownInteractions();
@@ -467,6 +471,11 @@ export class TownScene extends BaseScene {
         });
     }
 
+    /** Opening cinematic; runs while the level is READY, before startLevel. */
+    playIntro() {
+        return playTownIntro(this);
+    }
+
     onLevelStart() {
         this.playerRuntime?.start();
         this.interactionSystem?.start();
@@ -483,7 +492,8 @@ export class TownScene extends BaseScene {
     update(time, delta) {
         if (
             !this.isLevelStarted ||
-            this.isOutcomeEmitted
+            this.isOutcomeEmitted ||
+            this.outroPlaying
         ) {
             return;
         }
@@ -1788,6 +1798,9 @@ export class TownScene extends BaseScene {
             return false;
         }
 
+        if (this.outroPlaying) return false;
+
+        this.outroPlaying = true;
         this.throwInputEnabled = false;
 
         if (import.meta.env.DEV) {
@@ -1798,19 +1811,43 @@ export class TownScene extends BaseScene {
             });
         }
 
-        this.emitGameEvent(
-            GAME_EVENTS.LEVEL_COMPLETED,
-            {
-                result: {
-                    metrics: {
-                        score: this.score,
-                        stones: this.stones
-                    }
-                }
+        // The result is fixed now; it is reported after the ending has played.
+        const result = {
+            metrics: {
+                score: this.score,
+                stones: this.stones
             }
-        );
+        };
+
+        void this.finishTownLevel(result);
 
         return true;
+    }
+
+    async finishTownLevel(result) {
+        this.freezeChase();
+
+        try {
+            if (!await playTownOutro(this)) return;
+        } catch (error) {
+            // A broken cinematic must never cost the player the win.
+            console.error("Town outro failed", error);
+        }
+
+        this.emitGameEvent(GAME_EVENTS.LEVEL_COMPLETED, { result });
+    }
+
+    freezeChase() {
+        this.playerRuntime?.pause();
+        this.playerRuntime?.player?.setVelocity(0, 0);
+        this.interactionSystem?.pause();
+        this.projectileSystem?.pause();
+
+        for (const pirate of this.pirates) {
+            pirate.chaseSystem?.pause();
+            pirate.sprite?.setVelocity?.(0, 0);
+            pirate.sprite?.anims?.pause();
+        }
     }
 
     failTownLevel(reason) {

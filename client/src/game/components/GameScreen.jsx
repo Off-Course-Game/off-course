@@ -12,11 +12,14 @@ import { eventBus } from "../utils/eventBus.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 
 import LevelInstructions from "../../components/mission/LevelInstructions.jsx";
+import CinematicOverlay from "../cinematics/CinematicOverlay.jsx";
 import { captureGameFrame } from "../utils/captureGameFrame.js";
 
 import { LEVEL_UI_REGISTRY } from "../config/levelUiRegistry.js";
 
-function GameScreen({ levelId, shipIntegrity, onOutcome }) {
+function GameScreen({ levelId, shipIntegrity, onOutcome, introSeenRef }) {
+  const [cinematic, setCinematic] = useState(false);
+  const [starting, setStarting] = useState(false);
   const navigate = useNavigate();
   const [controller, setController] = useState(null);
   const [result, setResult] = useState(null);
@@ -125,7 +128,9 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
   }, [controller, hudStore, levelId, shipIntegrity]);
 
   return (
-    <section className="gameplay-screen">
+    <section
+      className={`gameplay-screen${cinematic ? " is-cinematic" : ""}`}
+    >
       <GameHost
         scenes={GAME_SCENES}
         onControllerReady={setController}
@@ -148,12 +153,38 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
           </Button>
         </div>
       )}
-      {result?.ok && result.state === GAME_STATES.READY && (
+      {controller && (
+        <CinematicOverlay
+          controller={controller}
+          onActiveChange={setCinematic}
+        />
+      )}
+      {result?.ok && result.state === GAME_STATES.READY && !starting && (
         <LevelInstructions
           levelId={levelId}
           isReady={true}
           onStart={async () => {
+            setStarting(true);
+            const scene = controller.game?.scene.getScene(
+              controller.activeSceneKey,
+            );
+
+            // Plays once per visit: a retry goes straight back to the game.
+            if (scene?.playIntro && !introSeenRef?.current) {
+              const { attemptId } = controller.getState();
+              if (introSeenRef) introSeenRef.current = true;
+
+              try {
+                await scene.playIntro();
+              } catch (error) {
+                console.error("Level intro failed", error);
+              }
+
+              if (controller.getState().attemptId !== attemptId) return;
+            }
+
             setResult(await controller.startLevel());
+            setStarting(false);
           }}
           onBack={() => navigate("/status", { replace: true })}
         />
@@ -232,6 +263,14 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
                 const scene = controller.game.scene.getScene(
                   controller.activeSceneKey,
                 );
+
+                // Town: go through the real win path so the ending plays.
+                if (scene.completeTownLevel) {
+                  scene.score = results[1].metrics.score;
+                  scene.mapCollected = true;
+                  scene.completeTownLevel();
+                  return;
+                }
 
                 scene.emitGameEvent(GAME_EVENTS.LEVEL_COMPLETED, {
                   result: results[levelId],
