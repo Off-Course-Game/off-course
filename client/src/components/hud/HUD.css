@@ -452,9 +452,6 @@
         transform: translateY(8px);
     }
 
-    .hud-wrap .hud-metric[data-metric="chaseDistance"] {
-        transform: translateX(-8px);
-    }
 }
 
 /* Narrow-container fallback, beyond V2's desktop target. */

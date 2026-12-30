@@ -30,3 +30,11 @@ Keep this file in the shared repository. Include the applicable required entries
 - Stylized Low Poly Tools — [zisongbr](https://opengameart.org/content/stylized-low-poly-tools) (uploader; original source notice: fmoreira), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 Original asset licenses apply independently of the project code license. Preserve supplied copyright and attribution notices. See ASSET_LICENSES.md for the complete register.
+### Pirate Gunner
+
+- Creator: vinish.dev
+- Source: https://vinish.dev/free-3d-models/pirates
+- License: Creative Commons Attribution 4.0 International
+- License URL: https://creativecommons.org/licenses/by/4.0/
+- Modifications: Original 3D model rendered into 2D sprite sheets and animation metadata.
+- Usage: Level 1 enemy pirates (idle, walk and run animations).

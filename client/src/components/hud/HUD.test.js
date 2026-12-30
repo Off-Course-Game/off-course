@@ -7,9 +7,6 @@ import { getHudConfig, METRIC_TYPES } from "../../game/config/hudConfig.js";
 import { createHUDStore } from "../../hooks/useHUD.js";
 import { createHUDActions } from "./createHUDActions.js";
 
-// Test fixture only; not an approved gameplay range.
-const chaseDistanceRange = { min: 0, max: 240 };
-
 let eventBus, active, store;
 
 function emit(name, data = {}, attempt = active) {
@@ -69,7 +66,6 @@ describe("B03 - HUD configuration and store", () => {
             controller: {
                 getState: () => ({ ...active })
             },
-            hudOptions: { chaseDistanceRange }
         });
 
         store.connect();
@@ -81,7 +77,7 @@ describe("B03 - HUD configuration and store", () => {
         [1, [
             "stones",
             "score",
-            "chaseDistance"
+            "chaseDirection"
         ]],
         [2, [
             "lives",
@@ -118,10 +114,11 @@ describe("B03 - HUD configuration and store", () => {
         ).toEqual(ids);
     });
 
-    it("uses the supplied Stage 1 range and accepts an initial distance", () => {
-
+    it("accepts the Stage 1 chase direction as a compass", () => {
         load(1);
-        metric("chaseDistance", 150);
+
+        metric("chaseDirection", 90);
+
         ready();
 
         const state = store.getSnapshot();
@@ -130,21 +127,32 @@ describe("B03 - HUD configuration and store", () => {
 
         expect(
             state.definitions.find(
-                item => item.metricId === "chaseDistance"
+                item => item.metricId === "chaseDirection"
             )
         ).toMatchObject({
-            type: METRIC_TYPES.PROGRESS,
-            ...chaseDistanceRange
+            type: METRIC_TYPES.COMPASS
         });
 
-        expect(state.metrics.chaseDistance).toBe(150);
+        expect(state.metrics.chaseDirection).toBe(90);
+
+        expect(
+            state.definitions.some(
+                item => item.metricId === "chaseDistance"
+            )
+        ).toBe(false);
     });
 
-    it("requires a Stage 1 chase range", () => {
-
-        expect(() => getHudConfig(1)).toThrow(RangeError);
+    it("does not require a Stage 1 chase range", () => {
+        expect(
+            getHudConfig(1).map(
+                item => item.metricId
+            )
+        ).toEqual([
+            "stones",
+            "score",
+            "chaseDirection"
+        ]);
     });
-
     it("receives initial and updated metrics and objectives", () => {
 
         load(2);
@@ -300,6 +308,35 @@ describe("B03 - HUD configuration and store", () => {
             objective: "New objective",
             faults: []
         });
+    });
+    it("shows and clears the dropped map alert", () => {
+        load(1);
+        ready();
+
+        const alert = {
+            faultId: "town-map-dropped",
+            faultType: "MAP_DROPPED",
+            message: "The map has dropped!"
+        };
+
+        emit(GAME_EVENTS.FAULT_CREATED, alert);
+
+        expect(store.getSnapshot().faults).toEqual([
+            alert
+        ]);
+
+        // Repeating the same alert must not create
+        // duplicate messages in the HUD.
+        emit(GAME_EVENTS.FAULT_CREATED, alert);
+
+        expect(store.getSnapshot().faults).toHaveLength(1);
+
+        // Collecting the map clears the alert.
+        emit(GAME_EVENTS.FAULT_RESOLVED, {
+            faultId: "town-map-dropped"
+        });
+
+        expect(store.getSnapshot().faults).toEqual([]);
     });
 });
 

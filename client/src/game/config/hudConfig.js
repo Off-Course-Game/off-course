@@ -31,6 +31,11 @@ const HUD_CONFIG = {
             label: "Score",
             type: METRIC_TYPES.COUNTER,
             icon: "hud-icon-score.png"
+        },
+        {
+            metricId: "chaseDirection",
+            label: "Chase Direction",
+            type: METRIC_TYPES.COMPASS,
         }
     ],
 
@@ -129,10 +134,8 @@ const HUD_CONFIG = {
 
 /**
  * Returns independent metric definitions for a level.
- * Gameplay-specific ranges must come from approved
- * level configuration.
  */
-export function getHudConfig(levelId, options = {}) {
+export function getHudConfig(levelId) {
     if (
         !Number.isInteger(levelId) ||
         !Object.hasOwn(HUD_CONFIG, levelId)
@@ -140,33 +143,7 @@ export function getHudConfig(levelId, options = {}) {
         throw new RangeError("Invalid level ID");
     }
 
-    const metrics = HUD_CONFIG[levelId].map(
+    return HUD_CONFIG[levelId].map(
         metric => ({ ...metric })
     );
-
-    if (levelId === 1) {
-        const { chaseDistanceRange } = options;
-
-        if (
-            !chaseDistanceRange ||
-            !Number.isFinite(chaseDistanceRange.min) ||
-            !Number.isFinite(chaseDistanceRange.max) ||
-            chaseDistanceRange.max <= chaseDistanceRange.min
-        ) {
-            throw new RangeError(
-                "A valid chase distance range is required"
-            );
-        }
-
-        metrics.push({
-            metricId: "chaseDistance",
-            label: "Chase Distance",
-            type: METRIC_TYPES.PROGRESS,
-            min: chaseDistanceRange.min,
-            max: chaseDistanceRange.max,
-            icon: "hud-icon-chase-distance.png"
-        });
-    }
-
-    return metrics;
 }

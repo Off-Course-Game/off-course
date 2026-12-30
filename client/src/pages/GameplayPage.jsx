@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import FailureScreen from "../components/results/FailureScreen.jsx";
 import SuccessScreen from "../components/results/SuccessScreen.jsx";
 import VictoryScreen from "../components/results/VictoryScreen.jsx";
+import GameplayResultBackdrop from "../components/results/GameplayResultBackdrop.jsx";
 
 function GameplayPage() {
   const { levelId } = useParams();
@@ -80,17 +81,23 @@ function GameplayLevel({ levelId }) {
   if (outcome?.type === "success" && outcome.levelId === stage?.id) {
     if (saveStatus === "SAVED" && progress.gameCompleted) {
       return (
-        <VictoryScreen
-          progress={progress}
-          onReturnToStatus={() => navigate("/status", { replace: true })}
-        />
+        <section className="gameplay-result">
+          <GameplayResultBackdrop imageSrc={outcome.backgroundImage} />
+          <VictoryScreen
+            progress={progress}
+            onReturnToStatus={() => navigate("/status", { replace: true })}
+          />
+        </section>
       );
     }
 
     if (stage.id === 5 && (saveStatus === "IDLE" || saveStatus === "SAVING")) {
       return (
-        <section className="placeholder-page" role="status">
-          <h1>Saving your journey...</h1>
+        <section className="gameplay-result">
+          <GameplayResultBackdrop imageSrc={outcome.backgroundImage} />
+          <section className="placeholder-page" role="status">
+            <h1>Saving your journey...</h1>
+          </section>
         </section>
       );
     }
@@ -101,6 +108,7 @@ function GameplayLevel({ levelId }) {
 
     return (
       <section className="gameplay-result">
+        <GameplayResultBackdrop imageSrc={outcome.backgroundImage} />
         <SuccessScreen
           levelId={stage.id}
           result={outcome.result}
@@ -130,6 +138,7 @@ function GameplayLevel({ levelId }) {
   if (outcome?.type === "failure" && outcome.levelId === stage?.id) {
     return (
       <section className="gameplay-result">
+        <GameplayResultBackdrop imageSrc={outcome.backgroundImage} />
         <FailureScreen
           levelId={stage.id}
           reason={outcome.reason}

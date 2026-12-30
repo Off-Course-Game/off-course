@@ -17,7 +17,7 @@ const PREVIEWS = [
     {
         id: 1, name: "Pursuit",
         objective: "Catch the fleeing pirates and recover the stolen map fragment.",
-        metrics: { stones: 12, score: 450, chaseDistance: 36 },
+        metrics: { stones: 12, score: 450, chaseDirection: 90 },
         faults: [["Pirates are getting away!", "PREVIEW_WARNING"]]
     },
     {
@@ -81,9 +81,7 @@ function createPreviewHarness() {
     let sequence = 0;
     let faultSequence = 0;
     let metricSystem = null;
-    const getPreviewConfig = levelId => getHudConfig(levelId, levelId === 1
-        ? { chaseDistanceRange: { min: 0, max: 100 } }
-        : {});
+    const getPreviewConfig = levelId => getHudConfig(levelId);
     const controller = {
         getState: () => ({ ...current }),
 
@@ -232,70 +230,168 @@ function createPreviewHarness() {
     };
 }
 
-// Isolated development check: real publisher and store, synthetic game time.
+// Isolated development check: real publisher and store,
+// synthetic metrics and game time.
 function testContinuousPublishing() {
     const eventBus = createMockBus();
-    const active = { levelId: 1, attemptId: "rate-test", state: GAME_STATES.RUNNING };
-    const definitions = getHudConfig(1, { chaseDistanceRange: { min: 0, max: 100 } });
-    // Timer is a test-only metric, not a new gameplay definition.
-    definitions.push({ metricId: "testTimer", label: "Test Timer", type: METRIC_TYPES.TIMER });
+
+    const active = {
+        levelId: 1,
+        attemptId: "rate-test",
+        state: GAME_STATES.RUNNING
+    };
+
+    // Test-only metrics, independent of level configuration.
+    const definitions = [
+        {
+            metricId: "testProgress",
+            label: "Test Progress",
+            type: METRIC_TYPES.PROGRESS,
+            min: 0,
+            max: 100
+        },
+        {
+            metricId: "testTimer",
+            label: "Test Timer",
+            type: METRIC_TYPES.TIMER
+        }
+    ];
+
     const store = createHUDStore({
-        eventBus, gameEvents: MOCK_EVENTS,
-        controller: { getState: () => ({ ...active }) },
+        eventBus,
+        gameEvents: MOCK_EVENTS,
+        controller: {
+            getState: () => ({ ...active })
+        },
         getConfig: () => definitions
     });
+
     const system = new MetricSystem({
-        levelId: active.levelId, attemptId: active.attemptId,
-        definitions, eventBus, gameEvents: MOCK_EVENTS
+        levelId: active.levelId,
+        attemptId: active.attemptId,
+        definitions,
+        eventBus,
+        gameEvents: MOCK_EVENTS
     });
+
     let metricEvents = 0;
     let timerEvents = 0;
+
     const countMetric = event => {
-        if (event.data.metricId === "chaseDistance") metricEvents++;
+        if (event.data.metricId === "testProgress") {
+            metricEvents++;
+        }
     };
+
     const countTimer = event => {
-        if (event.data.timerId === "testTimer") timerEvents++;
+        if (event.data.timerId === "testTimer") {
+            timerEvents++;
+        }
     };
+
     const disconnect = store.connect();
+
     eventBus.on(MOCK_EVENTS.METRIC_CHANGED, countMetric);
     eventBus.on(MOCK_EVENTS.TIMER_UPDATED, countTimer);
+
     try {
         let accepted = true;
+
         for (let i = 0; i < 100; i++) {
             const timeMs = i * 10;
-            if (!system.setContinuousMetric("chaseDistance", i, timeMs)) accepted = false;
-            if (!system.setContinuousMetric("testTimer", 5000 - timeMs, timeMs)) accepted = false;
+
+            if (!system.setContinuousMetric(
+                "testProgress",
+                i,
+                timeMs
+            )) {
+                accepted = false;
+            }
+
+            if (!system.setContinuousMetric(
+                "testTimer",
+                5000 - timeMs,
+                timeMs
+            )) {
+                accepted = false;
+            }
         }
-        const ratePassed = accepted && metricEvents === 10 && timerEvents === 1 &&
-            system.getMetric("chaseDistance") === 99 &&
-            store.getSnapshot().metrics.chaseDistance === 90 &&
+
+        const ratePassed =
+            accepted &&
+            metricEvents === 10 &&
+            timerEvents === 1 &&
+            system.getMetric("testProgress") === 99 &&
+            store.getSnapshot().metrics.testProgress === 90 &&
             system.getMetric("testTimer") === 4010 &&
             store.getSnapshot().metrics.testTimer === 5000;
-        const rateMessage = `${metricEvents}/100 metric events, ${timerEvents}/100 timer events`;
 
-        const finalAccepted = system.setMetric("chaseDistance", 99) &&
+        const rateMessage =
+            `${metricEvents}/100 metric events, ` +
+            `${timerEvents}/100 timer events`;
+
+        const finalAccepted =
+            system.setMetric("testProgress", 99) &&
             system.setMetric("testTimer", 4010);
-        const finalPassed = finalAccepted && metricEvents === 11 && timerEvents === 2 &&
-            store.getSnapshot().metrics.chaseDistance === 99 &&
+
+        const finalPassed =
+            finalAccepted &&
+            metricEvents === 11 &&
+            timerEvents === 2 &&
+            store.getSnapshot().metrics.testProgress === 99 &&
             store.getSnapshot().metrics.testTimer === 4010;
 
-        system.setMetric("chaseDistance", 99);
+        system.setMetric("testProgress", 99);
+
         const duplicatePassed = metricEvents === 11;
-        const invalidTimePassed = !system.setContinuousMetric("chaseDistance", 98, 980) &&
-            system.getMetric("chaseDistance") === 99;
+
+        const invalidTimePassed =
+            !system.setContinuousMetric(
+                "testProgress",
+                98,
+                980
+            ) &&
+            system.getMetric("testProgress") === 99;
+
         system.destroy();
-        const destroyedPassed = !system.setContinuousMetric("chaseDistance", 98, 1000) &&
-            !system.setMetric("chaseDistance", 98) && system.getMetric("chaseDistance") === undefined &&
+
+        const destroyedPassed =
+            !system.setContinuousMetric(
+                "testProgress",
+                98,
+                1000
+            ) &&
+            !system.setMetric("testProgress", 98) &&
+            system.getMetric("testProgress") === undefined &&
             metricEvents === 11;
 
-        const passed = ratePassed && finalPassed && duplicatePassed && invalidTimePassed && destroyedPassed;
-        return `${passed ? "PASS" : "FAIL"}: ${rateMessage}; final: ${finalPassed ? "OK" : "FAIL"}; ` +
-            `duplicate: ${duplicatePassed ? "OK" : "FAIL"}; time: ${invalidTimePassed ? "OK" : "FAIL"}; ` +
-            `destroy: ${destroyedPassed ? "OK" : "FAIL"}`;
+        const passed =
+            ratePassed &&
+            finalPassed &&
+            duplicatePassed &&
+            invalidTimePassed &&
+            destroyedPassed;
+
+        return (
+            `${passed ? "PASS" : "FAIL"}: ${rateMessage}; ` +
+            `final: ${finalPassed ? "OK" : "FAIL"}; ` +
+            `duplicate: ${duplicatePassed ? "OK" : "FAIL"}; ` +
+            `time: ${invalidTimePassed ? "OK" : "FAIL"}; ` +
+            `destroy: ${destroyedPassed ? "OK" : "FAIL"}`
+        );
     } finally {
         system.destroy();
-        eventBus.off(MOCK_EVENTS.METRIC_CHANGED, countMetric);
-        eventBus.off(MOCK_EVENTS.TIMER_UPDATED, countTimer);
+
+        eventBus.off(
+            MOCK_EVENTS.METRIC_CHANGED,
+            countMetric
+        );
+
+        eventBus.off(
+            MOCK_EVENTS.TIMER_UPDATED,
+            countTimer
+        );
+
         disconnect();
     }
 }

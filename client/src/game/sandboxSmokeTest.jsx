@@ -1,5 +1,6 @@
 import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { TownScene } from "./scenes/TownScene.js";
 import { GameHost } from "./components/GameHost.jsx";
 import { PlayerRuntimeDemoScene } from "./scenes/PlayerRuntimeDemoScene.js";
 import { SeaScene } from "./scenes/SeaScene.js";
@@ -14,13 +15,20 @@ import { eventBus } from "./utils/eventBus.js";
 class SandboxShipRepairScene extends PlayerRuntimeDemoScene {
     constructor() { super("ShipRepairScene"); }
 }
-const scenes = { TownScene: PlayerRuntimeDemoScene, ShipRepairScene: SandboxShipRepairScene, SeaScene, FortressScene };
+const scenes = {
+    TownScene,
+    ShipRepairScene: SandboxShipRepairScene,
+    SeaScene,
+    FortressScene,
+};
 
 function SandboxHud({ store, actions }) {
     const snapshot = useHUD(store);
     return <>
         <p role="status">Lifecycle: {snapshot.phase}</p>
-        {snapshot.levelId === 3 && <HUD store={store} actions={actions} />}
+        {(snapshot.levelId === 1 || snapshot.levelId === 3) && (
+    <HUD store={store} actions={actions} />
+)}
         {snapshot.phase === GAME_STATES.COMPLETED && <p role="status">Local completion verified. No server save was made.</p>}
         {snapshot.phase === GAME_STATES.FAILED && <p role="status">Attempt failed. Restart to retry.</p>}
     </>;
@@ -36,7 +44,7 @@ export function SandboxTestApp() {
     }, []);
     const store = useMemo(() => controller ? createHUDStore({
         controller, eventBus, gameEvents: GAME_EVENTS,
-        getConfig: levelId => getHudConfig(levelId, levelId === 1 ? { chaseDistanceRange: { min: 0, max: 100 } } : {})
+        getConfig: levelId => getHudConfig(levelId)
     }) : null, [controller]);
     useEffect(() => store?.connect(), [store]);
     const executeCommand = useCallback(async command => {

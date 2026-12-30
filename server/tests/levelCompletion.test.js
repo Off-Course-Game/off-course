@@ -137,6 +137,37 @@ test("rule validation enforces score minimum and objective completion", () => {
         );
     }
 });
+test("production stage 1 requires at least 300 points", () => {
+    assert.equal(LEVEL_COMPLETION_RULES.level1MinimumScore, 300);
+
+    const belowMinimum = validateCompletionRules(
+        1,
+        { score: 299 },
+        LEVEL_COMPLETION_RULES
+    );
+
+    assert.equal(belowMinimum.configured, true);
+    assert.equal(belowMinimum.errors.length, 1);
+    assert.equal(belowMinimum.errors[0].field, "metrics.score");
+
+    const atMinimum = validateCompletionRules(
+        1,
+        { score: 300 },
+        LEVEL_COMPLETION_RULES
+    );
+
+    assert.equal(atMinimum.configured, true);
+    assert.deepEqual(atMinimum.errors, []);
+
+    const aboveMinimum = validateCompletionRules(
+        1,
+        { score: 301 },
+        LEVEL_COMPLETION_RULES
+    );
+
+    assert.equal(aboveMinimum.configured, true);
+    assert.deepEqual(aboveMinimum.errors, []);
+});
 test("pending production rules fail closed; no write", async () => {
     const { complete, count } = setup(LEVEL_COMPLETION_RULES);
     if (LEVEL_COMPLETION_RULES.level1MinimumScore === null) {
@@ -145,7 +176,6 @@ test("pending production rules fail closed; no write", async () => {
     } else {
         assert.equal(validateCompletionRules(1, { score: LEVEL_COMPLETION_RULES.level1MinimumScore }, LEVEL_COMPLETION_RULES).configured, true);
     }
-
 });
 
 const invalidRuleValues = [

@@ -2,7 +2,10 @@ import { useHUD } from "../../hooks/useHUD.js";
 import { GAME_STATES } from "../../game/config/gameStates.js";
 import { MetricDisplay } from "./MetricDisplay.jsx";
 import { HUDControls } from "./HUDControls.jsx";
-
+import {
+  NO_TOWN_GUIDANCE_OBJECTIVE,
+  MAP_COLLECTION_OBJECTIVE
+} from "../../game/config/townGuidancePresentation.js";
 import "./HUD.css";
 
 /**
@@ -72,7 +75,9 @@ export function HUD({
   const metricColumns = Math.max(1, Math.min(3, definitions.length));
 
   const isDense = definitions.length > 3;
-
+  const chaseDirectionUnavailable =
+    levelId === 1 &&
+    objective === NO_TOWN_GUIDANCE_OBJECTIVE;
   return (
     <div className="hud-wrap" dir="ltr">
       <section className="game-hud" aria-label="Game HUD">
@@ -115,15 +120,29 @@ export function HUD({
               }}
             >
               {definitions.map((definition) => (
+
                 <MetricDisplay
                   key={definition.metricId}
                   definition={definition}
                   value={
-                    Object.hasOwn(metrics, definition.metricId)
-                      ? metrics[definition.metricId]
-                      : undefined
+                    chaseDirectionUnavailable &&
+                      definition.metricId === "chaseDirection"
+                      ? undefined
+                      : Object.hasOwn(metrics, definition.metricId)
+                        ? metrics[definition.metricId]
+                        : undefined
+                  }
+                  showChaseArrow={
+                    levelId === 1 &&
+                    definition.metricId === "chaseDirection"
+                  }
+                  chaseTarget={
+                    objective === MAP_COLLECTION_OBJECTIVE
+                      ? "map"
+                      : "pirates"
                   }
                 />
+
               ))}
             </div>
           )}

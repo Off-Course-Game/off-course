@@ -12,6 +12,7 @@ import { eventBus } from "../utils/eventBus.js";
 import { GAME_EVENTS } from "../config/gameEvents.js";
 
 import LevelInstructions from "../../components/mission/LevelInstructions.jsx";
+import { captureGameFrame } from "../utils/captureGameFrame.js";
 
 import { LEVEL_UI_REGISTRY } from "../config/levelUiRegistry.js";
 
@@ -28,9 +29,6 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
       controller,
       eventBus,
       gameEvents: GAME_EVENTS,
-      hudOptions: {
-        chaseDistanceRange: { min: 0, max: 100 },
-      },
     });
   }, [controller]);
   useEffect(() => {
@@ -56,12 +54,28 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
 
         handledAttemptId = event.attemptId;
 
-        onOutcome({
+        const completedOutcome = {
           type,
           levelId,
           attemptId: event.attemptId,
           reason: event.data.reason,
           result: event.data.result,
+        };
+
+        // Phaser renders paused scenes. Capture that final frame
+        // before React unmounts GameScreen and destroys the canvas.
+        void captureGameFrame(controller.game).then((backgroundImage) => {
+          if (!active) return;
+
+          const latest = controller.getState();
+          if (
+            latest.attemptId !== event.attemptId ||
+            latest.state !== expectedState
+          ) {
+            return;
+          }
+
+          onOutcome({ ...completedOutcome, backgroundImage });
         });
       });
     }
@@ -113,6 +127,7 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
   return (
     <section className="gameplay-screen">
       <GameHost
+        levelId={levelId}
         scenes={GAME_SCENES}
         onControllerReady={setController}
         className="game-stage-host"

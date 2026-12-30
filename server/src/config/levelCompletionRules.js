@@ -3,5 +3,5 @@
 // to their approved gameplay completion rules.
 
 export const LEVEL_COMPLETION_RULES = Object.freeze({
-    level1MinimumScore: 100,
+    level1MinimumScore: 300,
 });
