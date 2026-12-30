@@ -95,12 +95,6 @@ export function AuthForm({
     submitting.current = true;
     setLoading(true);
 
-    const enteredFullscreen = !document.fullscreenElement;
-
-    if (enteredFullscreen) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    }
-
     let user;
 
     try {
@@ -132,8 +126,8 @@ export function AuthForm({
       setLoading(false);
     }
 
-    if (!user && enteredFullscreen && document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
+    if (user && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
     }
 
     if (user) onAuthenticated?.(user);
