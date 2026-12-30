@@ -25,7 +25,7 @@ const SCENE_SHUTDOWN_TIMEOUT_MS = 5000;
  * React communicates with Phaser through this controller.
  */
 export class GameController {
-    constructor({ parent, scenes }) {
+    constructor({ parent, scenes, displayLevelId }) {
         if (!parent) {
             throw new Error("A game parent element is required");
         }
@@ -36,6 +36,7 @@ export class GameController {
 
         this.parent = parent;
         this.scenes = scenes;
+        this.displayLevelId = displayLevelId;
 
         this.game = null;
         this.gameReadyPromise = null;
@@ -362,7 +363,7 @@ export class GameController {
                 createGameConfig(this.parent, [
                     BootScene,
                     PreloadScene
-                ])
+                ], this.displayLevelId)
             );
 
             this.game = game;

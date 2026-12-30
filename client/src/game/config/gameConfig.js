@@ -5,8 +5,9 @@ import Phaser from "phaser";
  *
  * @param {HTMLElement} parent - The game host container.
  * @param {Array} scenes - The scenes registered for this game.
+ * @param {number} [levelId] - The active level ID.
  */
-export function createGameConfig(parent, scenes) {
+export function createGameConfig(parent, scenes, levelId) {
     return {
         type: Phaser.AUTO,
         parent,
@@ -17,7 +18,10 @@ export function createGameConfig(parent, scenes) {
         backgroundColor: "#1b2838",
 
         scale: {
-            mode: Phaser.Scale.RESIZE,
+            mode: levelId === 3
+                ? Phaser.Scale.FIT
+                : Phaser.Scale.RESIZE,
+
             autoCenter: Phaser.Scale.CENTER_BOTH
         },
 

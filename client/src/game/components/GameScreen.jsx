@@ -127,6 +127,7 @@ function GameScreen({ levelId, shipIntegrity, onOutcome }) {
   return (
     <section className="gameplay-screen">
       <GameHost
+        levelId={levelId}
         scenes={GAME_SCENES}
         onControllerReady={setController}
         className="game-stage-host"

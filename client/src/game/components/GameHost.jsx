@@ -21,6 +21,7 @@ function enqueueLifecycle(operation) {
  */
 export function GameHost({
     scenes,
+    levelId,
     onControllerReady,
     className = ""
 }) {
@@ -45,7 +46,8 @@ export function GameHost({
 
             controller = new GameController({
                 parent: parentRef.current,
-                scenes
+                scenes,
+                displayLevelId: levelId
             });
 
             currentController = controller;
@@ -96,7 +98,7 @@ export function GameHost({
                 );
             });
         };
-    }, [scenes, onControllerReady]);
+    }, [scenes, onControllerReady, levelId]);
 
     return (
         <div
