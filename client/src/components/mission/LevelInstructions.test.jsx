@@ -186,7 +186,7 @@ describe('LevelInstructions', () => {
   });
 
   it('does not display an empty controls section', () => {
-    render(<LevelInstructions levelId={1} />);
+    render(<LevelInstructions levelId={1} controls={[]} />);
 
     expect(
       screen.queryByRole('heading', {
