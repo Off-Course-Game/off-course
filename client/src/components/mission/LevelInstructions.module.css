@@ -12,7 +12,7 @@
   justify-content: safe center;
 
   box-sizing: border-box;
-  padding: 16px;
+  padding: 8px;
   overflow: auto;
 
   background: rgba(8, 22, 23, 0.55);
@@ -23,26 +23,21 @@
 
 /* ========================================
    Main graphical frame
+   All sizes are in cqi (1% of the frame width),
+   so the layout scales as one piece.
 ======================================== */
 
 .panel {
   position: relative;
   box-sizing: border-box;
 
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-
-  width: min(1120px, 100cqw, 145cqh);
+  width: min(1320px, 100cqw, 149cqh);
   aspect-ratio: 3 / 2;
 
   min-width: 0;
   flex-shrink: 0;
 
   container-type: inline-size;
-
-  padding: 0;
-  gap: 0;
 
   background-image:
     url('/assets/ui/mission/mission-briefing-frame.png');
@@ -55,36 +50,53 @@
   text-align: center;
 }
 
-.panel>* {
-  flex-shrink: 0;
-  margin-inline: 10%;
-}
-
 /* ========================================
-   Header
+   Fixed zones: every level uses the same ones,
+   and each zone centres its own content.
 ======================================== */
 
-.panel>.header {
-  margin-top: 11.5cqi;
-  margin-bottom: 1cqi;
+.panel:has(> .header) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Percentages of the frame height. cqi cannot be used here:
+     on .panel itself it would measure the overlay instead. */
+  grid-template-rows:
+    [ornament] 16.3%
+    [header] 12.2%
+    [objective] 4.2%
+    [map] 33%
+    [controls] 10.8%
+    [actions] 8.4%;
+  row-gap: 0.5%;
+  align-content: start;
+}
+
+.panel>.header,
+.panel>.objective,
+.panel>.controls {
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 0 10cqi;
 }
 
 .header {
-  padding: 0;
-  text-align: center;
+  grid-row: header;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Mission counter is no longer displayed */
-
-.levelNumber {
-  display: none;
+.panel>.header {
+  margin: 0 7cqi;
 }
 
 .title {
   margin: 0;
 
   color: #edc477;
-  font-size: 3.5cqi;
+  font-size: 3.2cqi;
   font-weight: 700;
   line-height: 1.15;
 
@@ -92,36 +104,34 @@
 }
 
 .briefing {
-  margin: 0.5em 0 0;
+  margin: 0.25em 0 0;
 
-  font-size: 1.55cqi;
-  line-height: 1.35;
+  font-size: 1.3cqi;
+  line-height: 1.2;
 }
 
 /* ========================================
    Mission objective
 ======================================== */
 
-.panel>.objective {
-  margin-bottom: 0.7cqi;
-}
-
 .objective {
+  grid-row: objective;
+
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
 
-  gap: 0.35em 0.75em;
-  padding: 0.45em 0.8em;
+  gap: 0 0.75em;
+  padding: 0 0.8em;
 
   border: 1px solid #b99556;
   border-radius: 6px;
 
   background: rgba(6, 28, 29, 0.55);
 
-  font-size: 1.45cqi;
-  line-height: 1.3;
+  font-size: 1.35cqi;
+  line-height: 1.25;
 }
 
 .objective h2 {
@@ -139,27 +149,28 @@
 }
 
 /* ========================================
-   Illustrated parchment
+   Illustrated parchment (map)
+   The box has the image's own 2112 x 744 ratio,
+   so the picture is never stretched.
 ======================================== */
 
-.panel>.instructions {
-  margin-inline: 8%;
-  margin-bottom: 0;
-}
-
 .instructions {
+  grid-row: map;
+  justify-self: center;
+
   box-sizing: border-box;
 
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
 
-  aspect-ratio: 3.5 / 1;
+  height: 22cqi;
+  aspect-ratio: 2112 / 744;
 
-  min-width: 0;
   min-height: 0;
 
-  padding: 1.2cqi 19cqi 1.2cqi 19cqi;
+  padding: 1.6cqi 13cqi;
 
   background-image:
     url('/assets/ui/mission/mission-parchment-map.png');
@@ -174,7 +185,7 @@
   margin: 0 0 0.35em;
 
   color: #30251d;
-  font-size: 2.4cqi;
+  font-size: 2cqi;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -187,16 +198,15 @@
   display: flex;
   flex-direction: column;
 
-  gap: 0.25em;
+  gap: 0.15em;
 
   list-style: none;
   padding: 0;
-  padding-left: 2.5cqi;
   margin: 0;
 
-  font-size: 1.55cqi;
+  font-size: 1.25cqi;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
 
   text-align: left;
 }
@@ -242,25 +252,23 @@
    Keyboard controls
 ======================================== */
 
-.panel>.controls {
-  margin-bottom: 0.4cqi;
-}
-
 .controls {
+  grid-row: controls;
+
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
 
-  gap: 0.5em 1em;
-  padding: 0.4em 0.7em;
+  gap: 0.25em;
+  padding: 0 0.7em;
 
   border: 1px solid #b99556;
   border-radius: 6px;
 
   background: rgba(6, 28, 29, 0.55);
 
-  font-size: 1.4cqi;
+  font-size: 1.3cqi;
   line-height: 1.2;
 }
 
@@ -281,7 +289,7 @@
   justify-content: center;
   flex-wrap: wrap;
 
-  gap: 0.5em 1.2em;
+  gap: 0.3em 1.4em;
   margin: 0;
 }
 
@@ -309,8 +317,8 @@
 
   box-sizing: border-box;
 
-  min-width: 1.7em;
-  height: 1.7em;
+  min-width: 1.55em;
+  height: 1.55em;
 
   padding-inline: 0.2em;
 
@@ -334,11 +342,14 @@
   justify-content: center;
 
   gap: 2cqi;
-  margin-top: 0;
+}
+
+.panel:has(> .header)>.actions {
+  grid-row: actions;
 }
 
 .actions button {
-  width: min(320px, 30cqi);
+  width: min(320px, 28cqi);
   max-width: 46%;
 }
 
@@ -347,14 +358,17 @@
 ======================================== */
 
 .loadingMessage {
-  margin-top: 0.3cqi;
-  margin-bottom: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5cqi;
+
+  margin: 0;
 
   color: #edc477;
 
   font-size: 1.15cqi;
   line-height: 1.2;
-  text-align: center;
 }
 
 /* ========================================
@@ -362,7 +376,8 @@
 ======================================== */
 
 .panel>.title:first-child {
-  margin-top: 16cqi;
+  margin: 0;
+  padding-top: 18cqi;
 }
 
 .panel>[role='alert'] {
@@ -387,91 +402,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* ========================================
-   Smaller desktop windows
-======================================== */
-
-@media (max-width: 900px),
-(max-height: 650px) {
-  .overlay {
-    padding: 10px;
-  }
-
-  .panel {
-    width: min(900px, 100cqw, 145cqh);
-  }
-
-  .panel>.header {
-    margin-top: 11.5cqi;
-    margin-bottom: 0.8cqi;
-  }
-
-  .title {
-    font-size: 3.7cqi;
-  }
-
-  .briefing {
-    font-size: 1.65cqi;
-  }
-
-  .panel>.instructions {
-    margin-inline: 6%;
-  }
-
-  .instructions {
-    padding-inline: 19cqi;
-  }
-
-  .instructions h2 {
-    font-size: 2.6cqi;
-  }
-
-  .instructionList {
-    font-size: 1.65cqi;
-    line-height: 1.2;
-    gap: 0.2em;
-  }
-
-  .objective {
-    font-size: 1.5cqi;
-  }
-
-  .controls {
-    font-size: 1.5cqi;
-  }
-
-  .actions {
-    gap: 2cqi;
-  }
-
-  .actions button {
-    width: 33cqi;
-    max-width: 47%;
-  }
-}
-
-/* ========================================
-   Very narrow windows
-   Keep graphical styling and readability
-======================================== */
-
-@media (max-width: 650px) {
-  .overlay {
-    padding: 12px;
-  }
-
-  .panel {
-    width: min(100cqw, 145cqh);
-    aspect-ratio: 3 / 2;
-  }
-
-  .panel>.header {
-    margin-top: 11.5cqi;
-  }
-
-  .actions button {
-    width: 34cqi;
-  }
 }

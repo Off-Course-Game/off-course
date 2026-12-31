@@ -12,6 +12,11 @@ const LEVEL_CONTENT = {
             'Collect stones and throw them at the pirates.',
             'Recover the map.',
         ],
+        controls: [
+            { key: 'Arrow Keys', action: 'Move' },
+            { key: 'Shift', action: 'Run' },
+            { key: 'R', action: 'Throw a stone' },
+        ],
     },
 
 
@@ -50,6 +55,13 @@ const LEVEL_CONTENT = {
             'Find 3 golden keys to open the gate.',
             'In the berth, press E to drop anchor.',
         ],
+        controls: [
+            { key: 'Arrow Keys', action: 'Steer and speed' },
+            { key: 'Shift', action: 'Full sails' },
+            { key: 'Space', action: 'Fire cannon' },
+            { key: 'R', action: 'Hold to bail water' },
+            { key: 'E', action: 'Drop anchor' },
+        ],
     },
 
     4: {
@@ -64,6 +76,11 @@ const LEVEL_CONTENT = {
             'Use obstacles and walls for cover.',
             'Time your movements carefully.',
             'Collect the missing map fragment.',
+        ],
+        controls: [
+            { key: 'Arrow Keys', action: 'Move' },
+            { key: 'Shift', action: 'Run' },
+            { key: 'E', action: 'Take the map fragment' },
         ],
     },
 
