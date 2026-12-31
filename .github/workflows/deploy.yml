@@ -1,0 +1,72 @@
+name: Deploy client
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Use the project's npm version
+        run: npm install -g npm@11.19.1
+      - run: npm ci && npm test
+        working-directory: server
+      - run: npm ci && npm run lint && npm test && npm run build
+        working-directory: client
+      - uses: actions/upload-artifact@v7
+        with:
+          name: client-dist
+          path: client/dist
+
+  deploy:
+    needs: test
+    # Stays off until AWS is ready: set the repository variable DEPLOY_ENABLED to "true"
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Holds the AWS key; restrict this environment to the main branch
+    environment: production
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-dist
+          path: client-dist
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload client to S3 and refresh CloudFront
+        env:
+          BUCKET: ${{ vars.CLIENT_BUCKET }}
+          DISTRIBUTION: ${{ vars.CLOUDFRONT_ID }}
+        run: |
+          test -f client-dist/index.html
+          aws s3 sync client-dist "s3://$BUCKET" --delete
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*"
+
+      - name: Check that the live site serves the new version
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          test -n "$SITE_URL"
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$SITE_URL/" | cmp -s - client-dist/index.html; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The live index.html does not match this build"
+          exit 1
