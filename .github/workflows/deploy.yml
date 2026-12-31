@@ -1,4 +1,4 @@
-name: Deploy
+name: Deploy client
 
 on:
   push:
@@ -33,50 +33,40 @@ jobs:
     # Stays off until AWS is ready: set the repository variable DEPLOY_ENABLED to "true"
     if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
+    # Holds the AWS key; restrict this environment to the main branch
+    environment: production
+    permissions: {}
     steps:
-      - uses: actions/checkout@v7
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
-
-      - name: Deploy server to Elastic Beanstalk
-        env:
-          APP: ${{ vars.EB_APPLICATION }}
-          ENVIRONMENT: ${{ vars.EB_ENVIRONMENT }}
-          BUCKET: ${{ vars.EB_ARTIFACT_BUCKET }}
-          VERSION: ${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
-        run: |
-          (cd server && zip -qr ../server.zip . -x "node_modules/*" "tests/*" ".env*")
-          aws s3 cp server.zip "s3://$BUCKET/$VERSION.zip"
-          aws elasticbeanstalk create-application-version \
-            --application-name "$APP" --version-label "$VERSION" \
-            --source-bundle S3Bucket="$BUCKET",S3Key="$VERSION.zip"
-          aws elasticbeanstalk update-environment \
-            --environment-name "$ENVIRONMENT" --version-label "$VERSION"
-          aws elasticbeanstalk wait environment-updated --environment-names "$ENVIRONMENT"
-          DEPLOYED=$(aws elasticbeanstalk describe-environments --environment-names "$ENVIRONMENT" \
-            --query 'Environments[0].VersionLabel' --output text)
-          test "$DEPLOYED" = "$VERSION"
-
       - uses: actions/download-artifact@v8
         with:
           name: client-dist
           path: client-dist
 
-      - name: Deploy client to S3 and CloudFront
-        run: |
-          aws s3 sync client-dist "s3://${{ vars.CLIENT_BUCKET }}" --delete
-          aws cloudfront create-invalidation \
-            --distribution-id "${{ vars.CLOUDFRONT_ID }}" --paths "/*"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Check that the live API responds
+      - name: Upload client to S3 and refresh CloudFront
+        env:
+          BUCKET: ${{ vars.CLIENT_BUCKET }}
+          DISTRIBUTION: ${{ vars.CLOUDFRONT_ID }}
+        run: |
+          test -f client-dist/index.html
+          aws s3 sync client-dist "s3://$BUCKET" --delete
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*"
+
+      - name: Check that the live site serves the new version
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           test -n "$SITE_URL"
-          curl --fail --silent --show-error --retry 10 --retry-delay 10 --retry-all-errors \
-            "$SITE_URL/api/health" | grep -q '"status":"ok"'
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$SITE_URL/" | cmp -s - client-dist/index.html; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The live index.html does not match this build"
+          exit 1
