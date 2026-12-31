@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      - name: Use the project's npm version
+        run: npm install -g npm@11.19.1
       - run: npm ci && npm test
         working-directory: server
       - run: npm ci && npm run lint && npm test && npm run build
@@ -70,3 +72,11 @@ jobs:
           aws s3 sync client-dist "s3://${{ vars.CLIENT_BUCKET }}" --delete
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.CLOUDFRONT_ID }}" --paths "/*"
+
+      - name: Check that the live API responds
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          test -n "$SITE_URL"
+          curl --fail --silent --show-error --retry 10 --retry-delay 10 --retry-all-errors \
+            "$SITE_URL/api/health" | grep -q '"status":"ok"'
