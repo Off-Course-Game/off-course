@@ -1,0 +1,3 @@
+Original procedural fish sprites created for OFF COURSE (not third-party assets).
+Generator: tools/generate-fish.py. No external image inputs.
+Register this generated asset set in the project asset catalog before merging.

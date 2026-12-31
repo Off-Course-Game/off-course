@@ -1,0 +1,373 @@
+﻿.screen {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  overflow: auto;
+  background:
+    linear-gradient(#0c222435, #0a222760),
+    url('/assets/ui/bg-landing.webp') center / cover no-repeat;
+  color: #f3dfb2;
+  font-family: Georgia, serif;
+}
+
+.layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  grid-template-areas: "artwork main";
+  align-items: stretch;
+  width: 96cqw;
+  height: 94cqh;
+  max-width: 1800px;
+  flex-shrink: 0;
+}
+
+.main {
+  grid-area: main;
+  position: static;
+  display: grid;
+  grid-template-rows: 18% minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  text-align: center;
+}
+
+.logo {
+  position: absolute;
+  top: -1cqh;
+  left: 50%;
+  width: min(34cqw, 65cqh);
+  height: 18cqh;
+  object-fit: contain;
+  transform: translateX(-50%);
+  z-index: 4;
+  filter: drop-shadow(0 4px 5px #0009);
+}
+
+.panel[data-variant='result'] {
+  grid-row: 2;
+  position: relative;
+  box-sizing: border-box;
+  width: 88%;
+  justify-self: center;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  aspect-ratio: auto;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 7px 9px #0008);
+}
+
+.panel > .content {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqh;
+  padding: 10cqh 9cqi 6cqh;
+  text-align: center;
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(10cqi, 12cqh);
+  transform: translate(-50%, -48%);
+  z-index: 2;
+}
+
+.compass {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.header {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 1.5cqh 0 0;
+  font-size: min(4.8cqi, 5.6cqh);
+  line-height: 1.08;
+  color: #edc477;
+  text-transform: uppercase;
+  transform: translateY(1cqh);
+  text-shadow:
+    0 2px 0 #593610,
+    0 3px 3px #071a1a;
+}
+
+.subtitle {
+  box-sizing: border-box;
+  width: 78%;
+  margin: 1.5cqh auto 0;
+  padding: 1.8cqh 3cqi;
+  color: #30251d;
+  font-size: min(2.2cqi, 2.7cqh);
+  font-weight: bold;
+  font-style: italic;
+  line-height: 1.15;
+  background:
+    url('/assets/ui/buttons/button-parchment.png')
+    center / 100% 100% no-repeat;
+}
+
+.divider {
+  display: block;
+  width: 26%;
+  height: 3.5cqh;
+  margin: 0.5cqh auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2cqi;
+  width: 100%;
+  text-align: left;
+}
+
+.columns h2 {
+  margin: 0 0 1.5cqh;
+  font-size: min(3cqi, 3.6cqh);
+  line-height: 1.15;
+  color: #edc477;
+  text-align: center;
+  text-shadow: 0 2px 2px #071919;
+}
+
+.achievements,
+.metrics {
+  min-width: 0;
+}
+
+.metrics {
+  padding-left: 2cqi;
+  border-left: 1px solid #b58b4c;
+}
+
+.achievementList,
+.metricList {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqh;
+  padding: 0;
+  margin: 0;
+}
+
+.achievementList {
+  list-style: none;
+}
+
+.achievement {
+  width: 94%;
+  align-self: center;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 1cqi;
+  min-height: 7cqh;
+  padding: 0.8cqh 1.4cqi;
+  background:
+    url('/assets/ui/buttons/button-parchment.png')
+    center / 100% 100% no-repeat;
+  color: #173e40;
+  font-size: min(1.8cqi, 2.3cqh);
+  line-height: 1.15;
+  font-weight: bold;
+}
+
+.achievement img {
+  width: min(4cqi, 5cqh);
+  flex: none;
+  filter: drop-shadow(0 2px 2px #59391080);
+}
+
+.metric {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqi;
+  min-height: 5.4cqh;
+  padding: 0.6cqh 1cqi;
+  background: #102e2e99;
+  border: 1px solid #b58b4c;
+  border-radius: 5px;
+}
+
+.metric dt {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqi;
+  font-size: min(1.65cqi, 2.1cqh);
+  line-height: 1.15;
+}
+
+.metric dt img {
+  width: min(3cqi, 3.8cqh);
+  flex: none;
+}
+
+.metric dd {
+  margin: 0;
+  color: #edc477;
+  font-size: min(2cqi, 2.5cqh);
+  font-weight: bold;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 2cqh;
+  transform: translateY(-1.5cqh);
+  flex-shrink: 0;
+}
+
+.actions button {
+  width: min(42cqi, 42cqh);
+  max-width: 100%;
+}
+
+.artwork {
+  grid-area: artwork;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+}
+
+.character {
+  position: absolute;
+  display: block;
+  left: -1%;
+  bottom: 2%;
+  width: 88%;
+  height: 96%;
+  object-fit: contain;
+  object-position: bottom left;
+  filter: drop-shadow(0 8px 8px #0008);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.treasure {
+  position: absolute;
+  display: block;
+  right: -9%;
+  bottom: 0;
+  width: 92%;
+  height: 43%;
+  object-fit: contain;
+  object-position: bottom right;
+  filter:
+    drop-shadow(0 0 18px #d9a83b55)
+    drop-shadow(0 8px 6px #0008);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (max-width: 800px),
+       (max-height: 420px) {
+  .screen {
+    align-items: safe center;
+  }
+
+  .layout {
+    width: 96cqw;
+    height: auto;
+    min-height: 640px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 480px 240px;
+    grid-template-areas:
+      "main"
+      "artwork";
+  }
+
+  .main {
+    grid-template-rows: 16% minmax(0, 1fr);
+  }
+
+  .panel > .content {
+    gap: 5px;
+    padding: 48px 8cqi 32px;
+  }
+
+  .title {
+    font-size: clamp(20px, 5cqi, 40px);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .columns h2 {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .achievement,
+  .metric {
+    min-height: 34px;
+  }
+
+  .achievement,
+  .metric dt,
+  .metric dd {
+    font-size: 12px;
+  }
+
+  .actions button {
+    width: 220px;
+  }
+
+  .character {
+    left: 8%;
+    width: 42%;
+    height: 100%;
+  }
+
+  .treasure {
+    right: 8%;
+    width: 55%;
+    height: 80%;
+  }
+}
+
+@media (max-width: 480px) {
+  .layout {
+    grid-template-rows: 650px 220px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .metrics {
+    border-left: 0;
+    padding-left: 0;
+  }
+}

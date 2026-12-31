@@ -1,0 +1,224 @@
+/* Main pause menu container */
+
+.container {
+  position: relative;
+
+  width: min(1100px, 82vw, 140dvh);
+
+  box-sizing: border-box;
+  padding: 0;
+}
+
+/* Shared panel customization */
+
+.panel {
+  width: 100%;
+  max-width: none;
+}
+
+.panel .content {
+  justify-content: center;
+  align-items: center;
+
+  padding: 13.5cqi 15cqi 13cqi;
+
+  gap: 1.5cqi;
+}
+
+/* Title - same settings as the exit dialog */
+
+.title {
+  margin: 0;
+
+  font-family: var(--font-ui);
+  font-size: clamp(18px, 3.8cqi, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+
+  color: var(--color-gold-light);
+
+  text-align: center;
+}
+
+/* Map and subtitle banner */
+
+.illustration {
+  position: relative;
+
+  width: 50cqi;
+  flex-shrink: 0;
+
+  padding-top: 3cqi;
+}
+
+.map {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+.banner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+
+  width: 90%;
+  height: auto;
+
+  transform: translate(-50%, -10%);
+
+  z-index: 1;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Action buttons */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  width: 100%;
+  gap: 1.5cqi;
+
+  align-items: center;
+  position: relative;
+  z-index: 3;
+}
+
+.actions > button {
+  --button-width: 100%;
+  --button-content-max: 10cqi;
+  --button-font-size: clamp(13px, 2.2cqi, 20px);
+
+  width: 100%;
+  min-width: 0;
+
+  aspect-ratio: 4.3 / 1;
+
+  padding: 0;
+
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Resume */
+
+.actions > button.resumeButton[data-variant] {
+}
+
+/* Restart */
+
+.actions > button.restartButton[data-variant] {
+}
+
+/* Main Menu */
+
+.actions > button.exitButton[data-variant] {
+}
+
+/* Button icons */
+
+.buttonIcon {
+  display: block;
+
+  width: 1.25em;
+  height: 1.25em;
+
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Decorative captain character */
+
+.captain {
+  position: absolute;
+
+  left: -11%;
+  bottom: 12%;
+
+  height: 92%;
+  width: auto;
+  max-width: 36%;
+  max-height: none;
+
+  object-fit: contain;
+  object-position: left bottom;
+
+  z-index: 2;
+
+  user-select: none;
+  pointer-events: none;
+}
+/* Close button */
+
+.closeButton {
+  position: absolute;
+
+  top: 8cqi;
+  right: -4cqi;
+
+  width: 44px;
+  aspect-ratio: 1;
+
+  padding: 0;
+  border: none;
+
+  background-color: transparent;
+  background-image:
+    url("/assets/ui/buttons/exit-close-button.png");
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  cursor: pointer;
+
+  z-index: 2;
+
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
+}
+
+/* Close button interaction states */
+
+.closeButton:not(:disabled):hover {
+  filter: brightness(1.15);
+
+  transform: scale(1.06);
+}
+
+.closeButton:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.closeButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .closeButton {
+    transition: none;
+  }
+
+  .closeButton:not(:disabled):hover,
+  .closeButton:not(:disabled):active {
+    transform: none;
+  }
+}

@@ -1,0 +1,20 @@
+OFF COURSE — ASSET LICENSE INFORMATION
+
+Asset: Stylized Low Poly Tools
+Creator: zisongbr (uploader); original attribution notice: fmoreira
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/stylized-low-poly-tools
+Source checked: 2026-12-07
+Status: APPROVED (source-level)
+
+Scope / matching original files:
+low_poly_tools.zip; Icons/axe.png; Icons/hammer.png; Icons/hoe.png; Icons/Pickaxe.png; Icons/shovel.png; render/render_hammer.png
+
+Permissions: Use, modification and redistribution, including commercial use, public GitHub repositories and browser-game deployment.
+
+Attribution: Not required; voluntary credit welcome.
+
+Notes: Only selected PNG tool images are included in the Off Course asset library. Original Blender, FBX and texture source files are not required for gameplay.
+
+This is project documentation of the original license, not a new license or a grant of rights. Preserve original notices and verify that local files match the documented source before distribution.

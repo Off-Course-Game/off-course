@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OFF COURSE | HUD Sandbox (development only)</title>
+    <style>
+        html, body, #hud-sandbox-root { margin: 0; min-height: 100%; }
+        body { background: #30251b; color: #f4e2b8; }
+        .hud-sandbox { min-height: 100vh; min-height: 100svh; display: flex;
+            flex-direction: column; align-items: center; font: 14px system-ui, sans-serif; }
+        .hud-sandbox *, .hud-sandbox *::before { box-sizing: border-box; }
+        .hud-sandbox__tools { width: min(1100px, 100%); padding: 12px; display: grid; gap: 10px; }
+        .hud-sandbox__tools h1 { font: bold 22px Georgia, serif; margin: 0; text-align: center; }
+        .hud-sandbox__row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center; }
+        .hud-sandbox__tools button, .hud-sandbox__tools select, .hud-sandbox__dialog button {
+            font: inherit; color: #f4e2b8; background: #153e40; border: 1px solid #a98950;
+            border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+        .hud-sandbox__tools button[aria-pressed="true"] { background: #e5bd74; color: #183537; }
+        .hud-sandbox__tools button:disabled { opacity: .5; cursor: not-allowed; }
+        .hud-sandbox__tools input:not([type="checkbox"]), .hud-sandbox__tools select { max-width: 100%; }
+        .hud-sandbox__tools :focus-visible, .hud-sandbox__dialog :focus-visible { outline: 2px solid #f9d68c; outline-offset: 2px; }
+        .hud-sandbox__fields { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+        .hud-sandbox__field { display: grid; gap: 3px; }
+        .hud-sandbox__field input:not([type="checkbox"]) { width: 135px; }
+        .hud-sandbox__field input[type="text"] { width: 170px; }
+        .hud-sandbox__field input[type="range"] { accent-color: #d6a957; }
+        .hud-sandbox__tools details { background: #102c2c; border: 1px solid #a98950; border-radius: 6px; padding: 10px; }
+        .hud-sandbox__tools summary { cursor: pointer; margin-bottom: 6px; }
+        .hud-sandbox__note { text-align: center; margin: 0; font-size: 12px; }
+        .hud-sandbox__space { flex: 1; min-height: 40px; }
+        .hud-sandbox__viewport { width: 100%; max-width: 100%; min-width: 0; }
+        .hud-sandbox__dialog { width: min(420px, 90vw); background: #103b3d; color: #f4e2b8;
+            border: 1px solid #c59a52; border-radius: 10px; padding: 20px; }
+        .hud-sandbox__dialog::backdrop { background: #0009; }
+        .hud-sandbox__dialog h2 { margin-top: 0; }
+        .hud-sandbox__dialog button { margin-right: 6px; }
+    </style>
+</head>
+<body>
+    <div id="hud-sandbox-root"></div>
+    <script type="module">
+        if (import.meta.env.DEV) {
+            import('./src/HUDSandbox.jsx');
+        } else {
+            document.getElementById('hud-sandbox-root').textContent = 'Development only.';
+        }
+    </script>
+</body>
+</html>

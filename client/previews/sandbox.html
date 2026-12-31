@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Off Course - Sandbox Test</title>
+
+    <style>
+        body {
+            background: #101820;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+            border: 1px solid #64748b;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px 5px 10px 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Off Course - Sandbox Smoke Test</h1>
+
+    <div id="sandbox-root"></div>
+
+    <script type="module" src="/src/game/sandboxSmokeTest.jsx"></script>
+</body>
+
+</html>

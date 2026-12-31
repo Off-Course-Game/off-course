@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Player Test</title>
+</head>
+<body>
+    <div id="game-container"></div>
+
+    <script type="module">
+        import Phaser from "phaser";
+        import PlayerTestScene from "./PlayerTestScene.js";
+
+        const config = {
+            type: Phaser.AUTO,
+            width: 800,
+            height: 600,
+            parent: "game-container",
+            backgroundColor: "#34495e",
+            scene: [PlayerTestScene],
+            physics: {
+                default: "arcade",
+                arcade: {
+                    gravity: { x: 0, y: 0 },
+                    debug: true
+                }
+            }
+        };
+
+        new Phaser.Game(config);
+    </script>
+</body>
+</html>

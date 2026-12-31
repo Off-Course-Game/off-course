@@ -1,0 +1,28 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+
+  box-sizing: border-box;
+
+  width: 100vw;
+  height: 100dvh;
+
+  max-width: none;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: inherit;
+
+  display: grid;
+  place-items: center;
+
+  overflow: visible;
+}
+
+.overlay::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
