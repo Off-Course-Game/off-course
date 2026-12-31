@@ -126,6 +126,10 @@ export function AuthForm({
       setLoading(false);
     }
 
+    if (user && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+
     if (user) onAuthenticated?.(user);
   }
 
