@@ -8,6 +8,8 @@ import { authErrorMessage } from "../utils/authErrors.js";
 import PlayerSidebar from "../components/player-status/PlayerSidebar.jsx";
 import WorldMap from "../components/player-status/WorldMap.jsx";
 import SettingsDialog from "../components/menus/SettingsDialog.jsx";
+import ModalOverlay from "../components/menus/ModalOverlay.jsx";
+import OnboardingPage from "./OnboardingPage.jsx";
 
 //import { MOCK_LEVEL_STATUSES } from "../mocks/mockProgress.js";
 
@@ -27,6 +29,7 @@ function PlayerStatusPage() {
   const selectedStage = availableStage ? Number(availableStage) : null;
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
 
   // Navigate only to an available stage.
   function handleStageSelect(stageId) {
@@ -75,10 +78,7 @@ function PlayerStatusPage() {
         selectedStage={selectedStage}
         onStageSelect={handleStageSelect}
         onSaveCharacterName={handleSaveCharacterName}
-        // TODO: Navigate to the instructions page once implemented. onOpenInstructions={() => navigate("/instructions")}
-        onOpenInstructions={() =>
-          window.alert("Game instructions are not available yet.")
-        }
+        onOpenInstructions={() => setIsInstructionsOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onLogout={handleLogout}
       />
@@ -91,6 +91,12 @@ function PlayerStatusPage() {
 
       {isSettingsOpen && (
         <SettingsDialog onClose={() => setIsSettingsOpen(false)} />
+      )}
+
+      {isInstructionsOpen && (
+        <ModalOverlay ariaLabel="Game instructions">
+          <OnboardingPage onClose={() => setIsInstructionsOpen(false)} />
+        </ModalOverlay>
       )}
     </div>
   );

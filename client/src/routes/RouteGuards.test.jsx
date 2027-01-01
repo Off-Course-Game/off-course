@@ -9,19 +9,20 @@ import {
   GuestOnlyRoute,
   ProtectedRoute,
   TutorialCompletedRoute,
+  TutorialPendingRoute,
 } from "./RouteGuards.jsx";
 
 vi.mock("../hooks/useAuth.js", () => ({ useAuth: vi.fn() }));
 
 afterEach(cleanup);
 
-function setSession(isAuthenticated) {
+function setSession(isAuthenticated, tutorialCompleted = true) {
   vi.mocked(useAuth).mockReturnValue({
     isAuthenticated,
     status: isAuthenticated ? "authenticated" : "anonymous",
     revision: 1,
     error: null,
-    user: isAuthenticated ? { tutorialCompleted: false } : null,
+    user: isAuthenticated ? { tutorialCompleted } : null,
     requestProtected: vi.fn().mockResolvedValue({
       progress: {
         currentLevel: 1,
@@ -45,6 +46,9 @@ function renderRoutes(path) {
           <Route path="/login" element={<h1>Login</h1>} />
         </Route>
         <Route element={<ProtectedRoute />}>
+          <Route element={<TutorialPendingRoute />}>
+            <Route path="/onboarding" element={<h1>Introduction</h1>} />
+          </Route>
           <Route element={<TutorialCompletedRoute />}>
             <Route path="/status" element={<h1>Player Status</h1>} />
           </Route>
@@ -77,10 +81,21 @@ describe("RouteGuards", () => {
     },
   );
 
-  // Temporary E03 behavior: update when mandatory onboarding is restored.
-  it("allows authenticated access before tutorial completion while onboarding is deferred", async () => {
-    setSession(true);
-    renderRoutes("/status");
+  it.each(["/", "/login", "/status"])(
+    "sends a new player from %s to the introduction",
+    async (path) => {
+      setSession(true, false);
+      renderRoutes(path);
+
+      expect(
+        await screen.findByRole("heading", { name: "Introduction" }),
+      ).toBeTruthy();
+    },
+  );
+
+  it("does not show the introduction again", async () => {
+    setSession(true, true);
+    renderRoutes("/onboarding");
 
     expect(
       await screen.findByRole("heading", { name: "Player Status" }),

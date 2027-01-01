@@ -33,6 +33,15 @@ vi.mock("../hooks/useProgress.js", () => ({
   }),
 }));
 
+// jsdom does not implement the native dialog used by the real overlay.
+vi.mock("../components/menus/ModalOverlay.jsx", () => ({
+  default: ({ children, ariaLabel }) => (
+    <div role="dialog" aria-label={ariaLabel}>
+      {children}
+    </div>
+  ),
+}));
+
 const requestProtected = vi.fn();
 const refreshSession = vi.fn();
 const logout = vi.fn();
@@ -130,6 +139,22 @@ describe("PlayerStatusPage", () => {
     expect(screen.getByRole("textbox", { name: "Character name" }).value).toBe(
       "Captain",
     );
+  });
+
+  it("opens the game instructions and closes them with the X button", () => {
+    renderStatus();
+
+    fireEvent.click(screen.getByRole("button", { name: /instructions/i }));
+    expect(
+      screen.getByRole("dialog", { name: "Game instructions" }),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close instructions" }),
+    );
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(requestProtected).not.toHaveBeenCalled();
   });
 
   it("logs out using the shared authentication system and returns home", async () => {

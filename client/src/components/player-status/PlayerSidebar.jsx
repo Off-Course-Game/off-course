@@ -103,11 +103,6 @@ function PlayerSidebar({
                   event.preventDefault();
                   handleSaveName();
                 }
-                if (event.key === "Escape") {
-                  setNameDraft(characterName);
-                  setIsEditing(false);
-                  setError("");
-                }
               }}
             />
           ) : (
